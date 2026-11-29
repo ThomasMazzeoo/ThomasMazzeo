@@ -124,23 +124,16 @@ html, body {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 0.15s ease, filter 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
-.btn-back:hover {
-  border-color: var(--accent);
-}
-
-.header-title-wrap {
-  min-width: 0;
-}
+.btn-back:hover { border-color: var(--accent); }
 
 .header-title {
   margin: 0;
-  font-size: clamp(0.98rem, 1.5vw, 1.2rem);
+  font-size: clamp(0.98rem, 1.5vw, 1.18rem);
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--text-primary);
 }
 
 .header-sub {
@@ -156,21 +149,6 @@ html, body {
   flex-wrap: wrap;
 }
 
-.counter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--c-ptot);
-  background: var(--c-ptot-bg);
-  color: var(--c-ptot);
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-}
-
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -184,18 +162,25 @@ html, body {
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
-.icon-btn:hover {
-  border-color: var(--accent);
-}
+.icon-btn:hover { border-color: var(--accent); }
 
-/* ── MAIN CONTAINER & TABS ── */
+/* ── MAIN SHELL & TOP 2-VIEW TABS ── */
 .main-shell {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 14px 16px 36px;
+  padding: 14px 16px 40px;
+}
+
+.top-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .tabs-bar {
@@ -203,7 +188,6 @@ html, body {
   border: 1px solid var(--border-ui);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 14px;
   padding: 0 8px;
 }
 
@@ -212,28 +196,24 @@ html, body {
   overflow-x: auto;
   scrollbar-width: thin;
   gap: 4px;
-  scroll-snap-type: inline proximity;
 }
 
 [role="tab"] {
   position: relative;
   flex: none;
-  scroll-snap-align: start;
   background: transparent;
   border: 0;
   color: var(--text-secondary);
   font-family: var(--font-main);
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 12px 16px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 11px 16px;
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.15s ease;
 }
 
-[role="tab"]:hover {
-  color: var(--text-primary);
-}
+[role="tab"]:hover { color: var(--text-primary); }
 
 [role="tab"][aria-selected="true"] {
   color: var(--accent);
@@ -252,25 +232,139 @@ html, body {
   border-radius: 6px;
 }
 
-/* No padding/margin/border/background directly on [role="tabpanel"] due to hidden="until-found" */
+.progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--c-ptot-bg);
+  border: 1px solid var(--c-ptot);
+  color: var(--c-ptot);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 .panel-inner {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-/* ── CARDS & TYPOGRAPHY ── */
+/* ── COLLAPSIBLE THEORY DRAWER (modern-web-guidance: accordion) ── */
+.theory-drawer,
+.hint-drawer {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-ui);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+
+.hint-drawer {
+  margin-top: 10px;
+  margin-bottom: 0;
+  background: var(--bg-subtle);
+  box-shadow: none;
+}
+
+.theory-drawer > summary,
+.hint-drawer > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7ch;
+  padding: 12px 16px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 12px;
+}
+
+.hint-drawer > summary {
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.theory-drawer > summary::-webkit-details-marker,
+.hint-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.theory-drawer > summary::before,
+.hint-drawer > summary::before {
+  content: "";
+  inline-size: 1em;
+  block-size: 1em;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.theory-drawer[open] > summary::before,
+.hint-drawer[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theory-drawer > summary::before,
+  .hint-drawer > summary::before {
+    transition: rotate 0.2s ease;
+  }
+}
+
+.theory-drawer > summary:hover,
+.hint-drawer > summary:hover {
+  background: var(--accent-bg);
+}
+
+.theory-drawer::details-content,
+.hint-drawer::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.theory-drawer:not([open])::details-content,
+.hint-drawer:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theory-drawer::details-content,
+  .hint-drawer::details-content {
+    transition: block-size 0.28s ease-in-out, content-visibility 0.28s allow-discrete, display 0.28s allow-discrete;
+  }
+}
+
+.theory-body {
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.hint-body {
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+/* ── CARDS & GRIDS ── */
 .card {
   background: var(--bg-panel);
   border: 1px solid var(--border-ui);
   border-radius: 14px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   box-shadow: var(--shadow-sm);
 }
 
 .card-title {
   margin: 0 0 10px;
-  font-size: 1.08rem;
+  font-size: 1.03rem;
   font-weight: 800;
   color: var(--text-primary);
   display: flex;
@@ -281,30 +375,36 @@ html, body {
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 @media (max-width: 960px) {
-  .grid-2, .grid-3 {
-    grid-template-columns: 1fr;
-  }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
 
 .formula-box {
   background: var(--bg-subtle);
   border: 1px solid var(--border-light);
   border-left: 4px solid var(--accent);
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin: 10px 0;
-  font-size: 1.02rem;
+  border-radius: 8px;
+  padding: 9px 12px;
+  margin: 8px 0;
+  font-size: 0.96rem;
   overflow-x: auto;
+}
+
+.mini-theory-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px 14px;
 }
 
 .badge {
@@ -313,9 +413,8 @@ html, body {
   gap: 5px;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .badge-blue { background: var(--c-p1-bg); color: var(--c-p1); }
@@ -330,95 +429,177 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 10px;
   border: none;
   background: var(--accent);
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.12s ease;
+  transition: filter 0.15s ease;
 }
 
-body.dark-mode .btn-primary {
-  color: #082f49;
-}
-
+body.dark-mode .btn-primary { color: #082f49; }
 .btn-primary:hover { filter: brightness(1.08); }
-.btn-primary:active { transform: translateY(1px); }
-.btn-primary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-}
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 14px;
+  padding: 8px 13px;
   border-radius: 10px;
   border: 1px solid var(--border-ui);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:hover { border-color: var(--accent); }
+
+.btn-success {
+  background: var(--c-ptot);
+  color: #ffffff;
+}
+body.dark-mode .btn-success { color: #052e16; }
+
+/* ── MISSION STEPPER & 3-STEP GUIDE ── */
+.mission-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mission-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-ui);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 700;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.btn-secondary:hover {
+.mission-pill:hover { border-color: var(--accent); color: var(--text-primary); }
+
+.mission-pill.active {
   border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
 }
 
-.btn-record {
-  background: var(--c-ptot);
-  color: #ffffff;
-  width: 100%;
-  padding: 12px 16px;
-  font-size: 0.96rem;
+.mission-pill.done:not(.active) {
+  border-color: var(--c-ptot);
+  background: var(--c-ptot-bg);
+  color: var(--c-ptot);
 }
 
-body.dark-mode .btn-record {
-  color: #052e16;
+.guide-card {
+  border-left: 5px solid var(--accent);
+  padding: 14px 16px;
 }
 
-/* ── THEORY PHASE 1 ── */
-.sign-axis-box {
-  background: var(--bg-subtle);
+.guide-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .steps-grid { grid-template-columns: 1fr; }
+}
+
+.step-box {
+  padding: 10px 12px;
+  border-radius: 10px;
   border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 14px;
-  margin-top: 10px;
+  background: var(--bg-subtle);
+  opacity: 0.72;
 }
 
-.collision-type-card {
-  border-top: 4px solid var(--accent);
+.step-box.current {
+  opacity: 1;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-bg);
 }
-.collision-type-card.elastic { border-top-color: var(--c-ptot); }
-.collision-type-card.inelastic { border-top-color: var(--c-amber); }
-.collision-type-card.total-inelastic { border-top-color: var(--c-warn); }
 
-/* ── SIMULATOR PHASE 2 ── */
+.step-box.completed {
+  opacity: 1;
+  border-color: var(--c-ptot);
+  background: var(--c-ptot-bg);
+}
+
+.step-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.step-desc {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+}
+
+.target-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.target-chip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+}
+
+.target-chip.ok {
+  border-color: var(--c-ptot);
+  background: var(--c-ptot-bg);
+  color: var(--c-ptot);
+}
+
+/* ── SIMULATOR WORKSPACE ── */
 .sim-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+  gap: 14px;
   align-items: start;
 }
 
 @media (max-width: 1040px) {
-  .sim-workspace {
-    grid-template-columns: 1fr;
-  }
-}
-
-.canvas-card {
-  padding: 14px 16px;
+  .sim-workspace { grid-template-columns: 1fr; }
 }
 
 .canvas-topbar {
@@ -450,24 +631,8 @@ body.dark-mode .btn-record {
   background: var(--c-p1);
 }
 
-.status-chip.impact .status-dot {
-  background: var(--c-warn);
-}
-
-.status-chip.after .status-dot {
-  background: var(--c-ptot);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .status-chip.impact .status-dot {
-    animation: pulse-dot 0.9s ease-in-out 2;
-  }
-}
-
-@keyframes pulse-dot {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.45); opacity: 0.65; }
-}
+.status-chip.impact .status-dot { background: var(--c-warn); }
+.status-chip.after .status-dot { background: var(--c-ptot); }
 
 .canvas-toggles {
   display: flex;
@@ -486,7 +651,6 @@ body.dark-mode .btn-record {
 }
 
 .canvas-frame {
-  position: relative;
   width: 100%;
   border: 1px solid var(--border-ui);
   border-radius: 12px;
@@ -497,13 +661,7 @@ body.dark-mode .btn-record {
 #simCanvas {
   display: block;
   width: 100%;
-  height: 300px;
-}
-
-@media (max-width: 640px) {
-  #simCanvas {
-    height: 250px;
-  }
+  height: 280px;
 }
 
 .playback-bar {
@@ -540,31 +698,137 @@ body.dark-mode .btn-record {
   cursor: pointer;
 }
 
-.speed-btn + .speed-btn {
-  border-left: 1px solid var(--border-ui);
-}
+.speed-btn + .speed-btn { border-left: 1px solid var(--border-ui); }
 
 .speed-btn[aria-pressed="true"] {
   background: var(--accent);
   color: #ffffff;
 }
-
-body.dark-mode .speed-btn[aria-pressed="true"] {
-  color: #082f49;
-}
+body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
 .alert-banner {
   margin-top: 10px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: 10px;
   border: 1px solid var(--c-warn);
   background: var(--c-warn-bg);
   color: var(--c-warn);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
 }
 
-/* ── PRESETS & CONTROLS ── */
+/* ── ACTIVE STUDENT CHECK CARD ("TOCCA A TE!") ── */
+.active-check-card {
+  border: 2px solid var(--accent);
+  background: var(--bg-panel);
+}
+
+.active-check-card.verified {
+  border-color: var(--c-ptot);
+}
+
+.measured-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 680px) {
+  .measured-strip { grid-template-columns: 1fr; }
+}
+
+.measured-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.check-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .check-form-grid { grid-template-columns: 1fr; }
+}
+
+.calc-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.calc-input-wrap input {
+  width: 135px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.calc-input-wrap input:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.k-choice-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.k-choice-btn {
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.k-choice-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.check-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.check-feedback.error {
+  background: var(--c-warn-bg);
+  border: 1px solid var(--c-warn);
+  color: var(--c-warn);
+}
+
+.check-feedback.success {
+  background: var(--c-ptot-bg);
+  border: 1px solid var(--c-ptot);
+  color: var(--c-ptot);
+}
+
+/* ── CONTROLS ASIDE ── */
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -573,17 +837,16 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 }
 
 .mode-btn {
-  padding: 9px 10px;
+  padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid var(--border-ui);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .mode-btn[aria-pressed="true"] {
@@ -594,49 +857,32 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 
 .param-box {
   border-radius: 10px;
-  padding: 11px 12px;
+  padding: 10px 12px;
   margin-bottom: 10px;
   border: 1px solid var(--border-light);
 }
 
-.param-box.cart1 {
-  background: var(--c-p1-bg);
-  border-color: rgba(37, 99, 235, 0.25);
-}
-
-.param-box.cart2 {
-  background: var(--c-p2-bg);
-  border-color: rgba(234, 88, 12, 0.25);
-}
-
-.param-box.spring-box {
-  background: var(--c-kin-bg);
-  border-color: rgba(124, 58, 237, 0.25);
-}
+.param-box.cart1 { background: var(--c-p1-bg); border-color: rgba(37, 99, 235, 0.25); }
+.param-box.cart2 { background: var(--c-p2-bg); border-color: rgba(234, 88, 12, 0.25); }
+.param-box.spring-box { background: var(--c-kin-bg); border-color: rgba(124, 58, 237, 0.25); }
 
 .param-header {
   font-size: 0.84rem;
   font-weight: 800;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  margin-bottom: 7px;
 }
 
 .control-row {
   display: grid;
-  grid-template-columns: 78px 1fr 78px;
+  grid-template-columns: 76px 1fr 76px;
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
 }
-
-.control-row:last-child {
-  margin-bottom: 0;
-}
+.control-row:last-child { margin-bottom: 0; }
 
 .control-row label {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-family: var(--font-mono);
 }
@@ -655,46 +901,21 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   background: var(--bg-panel);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 600;
   text-align: right;
-}
-
-.preset-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.preset-pill {
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-ui);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.77rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.preset-pill:hover, .preset-pill.active {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-  color: var(--accent);
 }
 
 /* ── BEFORE/AFTER TABLE & BARS ── */
 .amaldi-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-family: var(--font-mono);
 }
 
 .amaldi-table th, .amaldi-table td {
-  padding: 8px 10px;
+  padding: 7px 9px;
   border-bottom: 1px solid var(--border-light);
   text-align: right;
 }
@@ -707,9 +928,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 
 .amaldi-table thead th {
   font-family: var(--font-main);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
   color: var(--text-muted);
   background: var(--bg-subtle);
 }
@@ -724,55 +944,41 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 @media (max-width: 640px) {
-  .conservation-grid {
-    grid-template-columns: 1fr;
-  }
+  .conservation-grid { grid-template-columns: 1fr; }
 }
 
 .stat-callout {
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: 10px;
   border: 1px solid var(--border-light);
   background: var(--bg-subtle);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
-
-.stat-callout.ok {
-  border-color: var(--c-ptot);
-  background: var(--c-ptot-bg);
-}
-
-.stat-callout.dissipated {
-  border-color: var(--c-warn);
-  background: var(--c-warn-bg);
-}
-
-.stat-callout.boost {
-  border-color: var(--c-kin);
-  background: var(--c-kin-bg);
-}
+.stat-callout.ok { border-color: var(--c-ptot); background: var(--c-ptot-bg); }
+.stat-callout.dissipated { border-color: var(--c-warn); background: var(--c-warn-bg); }
+.stat-callout.boost { border-color: var(--c-kin); background: var(--c-kin-bg); }
 
 .bar-chart-block {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .bar-row {
   display: grid;
-  grid-template-columns: 115px 1fr 82px;
+  grid-template-columns: 112px 1fr 82px;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
 }
 
 .bar-track {
-  height: 12px;
+  height: 11px;
   background: var(--bg-subtle);
   border-radius: 999px;
   overflow: hidden;
@@ -787,59 +993,10 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar-fill {
-    transition: none;
-  }
+  .bar-fill { transition: none; }
 }
 
-/* ── PROTOCOL PHASE 3 ── */
-.progress-wrap {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 12px 14px;
-}
-
-.progress-bar-bg {
-  height: 12px;
-  background: var(--border-light);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-top: 8px;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  background: var(--c-ptot);
-  width: 0%;
-  transition: width 0.3s ease;
-}
-
-.protocol-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-@media (max-width: 860px) {
-  .protocol-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.protocol-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  border-left: 4px solid var(--accent);
-}
-
-.protocol-card.done {
-  border-left-color: var(--c-ptot);
-}
-
-/* ── DATA TABLE PHASE 4 (modern-web-guidance: responsive-table) ── */
+/* ── DATA TABLE VIEW (modern-web-guidance: responsive-table) ── */
 .export-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -855,9 +1012,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 }
 
 @media (max-width: 720px) {
-  .student-meta-grid {
-    grid-template-columns: 1fr;
-  }
+  .student-meta-grid { grid-template-columns: 1fr; }
 }
 
 .field-group {
@@ -892,11 +1047,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   background: var(--bg-panel);
 }
 
-.table-wrapper:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .data-table {
   width: 100%;
   border-collapse: separate;
@@ -911,7 +1061,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   font-family: var(--font-main);
   font-weight: 800;
   font-size: 0.94rem;
-  color: var(--text-primary);
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-ui);
 }
@@ -972,16 +1121,13 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     display: block;
   }
 
-  .data-table thead {
-    display: none;
-  }
+  .data-table thead { display: none; }
 
   .data-table tr {
     margin: 10px;
     border: 1px solid var(--border-ui);
     border-radius: 10px;
     overflow: hidden;
-    background: var(--bg-panel);
   }
 
   .data-table tbody th {
@@ -1054,64 +1200,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 
 .empty-state {
   text-align: center;
-  padding: 28px 16px;
+  padding: 26px 16px;
   color: var(--text-muted);
-}
-
-/* ── QUIZ PHASE 5 ── */
-.quiz-q {
-  margin-bottom: 14px;
-}
-
-.quiz-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-
-@media (max-width: 680px) {
-  .quiz-options {
-    grid-template-columns: 1fr;
-  }
-}
-
-.quiz-opt {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border-ui);
-  background: var(--bg-subtle);
-  color: var(--text-primary);
-  text-align: left;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.quiz-opt:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-.quiz-opt.correct {
-  border-color: var(--c-ptot);
-  background: var(--c-ptot-bg);
-  color: var(--c-ptot);
-}
-
-.quiz-opt.wrong {
-  border-color: var(--c-warn);
-  background: var(--c-warn-bg);
-  color: var(--c-warn);
-}
-
-.quiz-feedback {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 0.86rem;
-  background: var(--bg-subtle);
-  border-left: 4px solid var(--accent);
 }
 
 /* ── TOAST ── */
@@ -1133,56 +1223,24 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
+.toast.show { opacity: 1; transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
-    transform: none;
-    transition: opacity 0.15s ease;
-  }
+  .toast { transform: none; transition: opacity 0.15s ease; }
 }
 
-/* ── PRINT A4 STYLESHEET ── */
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-  .app-header,
-  .tabs-bar,
-  .no-print,
-  .btn-del-row,
-  .data-table th:last-child,
-  .data-table td:last-child {
+  body { background: #fff !important; color: #000 !important; }
+  .app-header, .top-bar-row, .theory-drawer, .no-print, .btn-del-row,
+  .data-table th:last-child, .data-table td:last-child {
     display: none !important;
   }
-  [role="tabpanel"] {
-    display: none !important;
-  }
-  #panel-dati {
-    display: block !important;
-    visibility: visible !important;
-  }
-  .main-shell {
-    max-width: 100%;
-    padding: 0;
-  }
-  .card {
-    border: 1px solid #999;
-    box-shadow: none;
-    page-break-inside: avoid;
-  }
-  .table-wrapper {
-    max-block-size: none;
-    overflow: visible;
-    border: 1px solid #666;
-  }
-  .data-table {
-    font-size: 9pt;
-  }
+  [role="tabpanel"] { display: none !important; }
+  #panel-dati { display: block !important; }
+  .main-shell { max-width: 100%; padding: 0; }
+  .card { border: 1px solid #999; box-shadow: none; }
+  .table-wrapper { max-block-size: none; overflow: visible; border: 1px solid #666; }
+  .data-table { font-size: 9pt; }
 }
 </style>
 </head>
@@ -1191,136 +1249,129 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 <header class="app-header">
   <div class="header-left">
     <a href="/#iss-giordano-bruno" class="btn-back">← ISS Giordano Bruno · 2° Classi</a>
-    <div class="header-title-wrap">
-      <h1 class="header-title">🔬 Laboratorio Virtuale — Gli Urti (Cap. 12, L'Amaldi.verde)</h1>
-      <p class="header-sub">Rotaia a cuscino d'aria · Quantità di moto ed energia cinetica · Raccolta dati per la relazione</p>
+    <div>
+      <h1 class="header-title">🔬 Laboratorio Virtuale: Gli Urti (Cap. 12, L'Amaldi.verde)</h1>
+      <p class="header-sub">Esperienza guidata su rotaia a cuscino d'aria · Raccolta dati per la relazione di laboratorio</p>
     </div>
   </div>
   <div class="header-actions">
-    <button type="button" class="counter-pill" id="btnJumpData" title="Vai alla tabella dei dati raccolti">
-      📊 Prove registrate: <span id="headerTrialCount">0</span>
-    </button>
-    <button type="button" class="icon-btn" id="btnAudio" aria-pressed="true" title="Attiva o disattiva effetto sonoro dell'urto">
-      🔊 Audio ON
-    </button>
-    <button type="button" class="icon-btn" id="btnTheme" aria-pressed="false" title="Cambia tema chiaro/scuro">
-      🌙 Scuro
-    </button>
+    <button type="button" class="icon-btn" id="btnAudio" aria-pressed="true">🔊 Audio ON</button>
+    <button type="button" class="icon-btn" id="btnTheme" aria-pressed="false">🌙 Scuro</button>
   </div>
 </header>
 
 <main class="main-shell">
-  <nav class="tabs-bar" aria-label="Fasi del laboratorio">
-    <div class="tablist" role="tablist" aria-label="Fasi dell'esperienza di laboratorio">
-      <button type="button" role="tab" id="tab-teoria" aria-selected="true" tabindex="0">1 · Teoria &amp; Segni</button>
-      <button type="button" role="tab" id="tab-sim" aria-selected="false" tabindex="-1">2 · Simulatore Rotaia</button>
-      <button type="button" role="tab" id="tab-protocollo" aria-selected="false" tabindex="-1">3 · Protocollo Guidato</button>
-      <button type="button" role="tab" id="tab-dati" aria-selected="false" tabindex="-1">4 · Tabella Dati &amp; Export</button>
-      <button type="button" role="tab" id="tab-verifica" aria-selected="false" tabindex="-1">5 · Verifica Rapida</button>
+  <!-- BARRA PRINCIPALE A 2 SCHEDE FOCALIZZATE -->
+  <div class="top-bar-row">
+    <nav class="tabs-bar" aria-label="Viste del laboratorio">
+      <div class="tablist" role="tablist" aria-label="Sezioni del laboratorio">
+        <button type="button" role="tab" id="tab-lab" aria-selected="true" tabindex="0">🔬 Laboratorio Guidato</button>
+        <button type="button" role="tab" id="tab-dati" aria-selected="false" tabindex="-1">📊 Tabella Dati &amp; Export (<span id="tabTrialCount">0</span>)</button>
+      </div>
+    </nav>
+    <div class="progress-pill" id="progressPill">
+      🎯 Prove completate: <span id="progressCount">0 / 5</span>
     </div>
-  </nav>
+  </div>
 
-  <!-- ══════════════════ FASE 1: TEORIA ══════════════════ -->
-  <section role="tabpanel" id="panel-teoria" aria-labelledby="tab-teoria" tabindex="0">
-    <div class="panel-inner">
-      <div class="grid-2">
-        <article class="card">
-          <h2 class="card-title">📐 Quantità di moto e sistema isolato</h2>
-          <p>Secondo <em>L'Amaldi.verde</em> (Cap. 12, pp. 374–378), la <strong>quantità di moto</strong> $\vec{p}$ di un corpo di massa $m$ che si muove con velocità $\vec{v}$ è il vettore:</p>
-          <div class="formula-box">$$\vec{p} = m\,\vec{v} \qquad \text{unità SI: } \text{kg}\cdot\text{m/s}$$</div>
-          <p>Per un sistema formato da due carrelli sulla rotaia a cuscino d'aria, la <strong>quantità di moto totale</strong> è la somma vettoriale:</p>
-          <div class="formula-box">$$\vec{p}_{\text{tot}} = \vec{p}_1 + \vec{p}_2 = m_1\vec{v}_1 + m_2\vec{v}_2$$</div>
-          <p>Durante un urto agiscono forze interne intensissime per un intervallo $\Delta t$ brevissimo, mentre le forze esterne sono trascurabili (sulla rotaia orizzontale il peso è equilibrato dalla spinta dell'aria). Perciò <strong>in ogni urto la quantità di moto totale si conserva</strong>:</p>
-          <div class="formula-box">$$\vec{p}_{\text{tot},i} = \vec{p}_{\text{tot},f}$$</div>
-        </article>
+  <!-- TENDINA RICHIAMI TEORICI (CHIUSA DI DEFAULT) -->
+  <details class="theory-drawer" id="theoryDrawer">
+    <summary>📖 Richiami di Teoria e Formule (L'Amaldi.verde · Cap. 12) — Clicca per aprire/chiudere</summary>
+    <div class="theory-body">
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="mini-theory-card">
+          <strong>1. Quantità di moto &amp; Conservazione (pp. 374–379)</strong>
+          <div class="formula-box">$$\vec{p} = m\vec{v} \quad [\text{kg}\cdot\text{m/s}] \qquad \vec{p}_{\text{tot}} = m_1\vec{v}_1 + m_2\vec{v}_2$$</div>
+          <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-secondary);">
+            Sulla rotaia senza attrito, le forze esterne si equilibrano: durante l'urto il sistema è isolato e si conserva sempre la quantità di moto totale: <strong>$\vec{p}_{\text{tot},i} = \vec{p}_{\text{tot},f}$</strong>.
+          </p>
+        </div>
 
-        <article class="card">
-          <h2 class="card-title">🧭 Regola dei segni sull'asse $x$ &amp; Energia cinetica</h2>
-          <p>Nel moto lungo una retta (la nostra rotaia) i vettori diventano numeri dotati di segno:</p>
-          <div class="sign-axis-box">
-            <svg viewBox="0 0 460 95" width="100%" height="95" role="img" aria-label="Asse x con verso positivo a destra e negativo a sinistra">
-              <line x1="25" y1="48" x2="435" y2="48" stroke="currentColor" stroke-width="2.5"/>
-              <polygon points="435,48 422,41 422,55" fill="currentColor"/>
-              <text x="442" y="53" font-size="15" font-weight="700" fill="currentColor">x</text>
-              <line x1="230" y1="36" x2="230" y2="60" stroke="currentColor" stroke-width="2"/>
-              <text x="230" y="76" font-size="12" text-anchor="middle" fill="currentColor">0</text>
-              <!-- Arrow left -->
-              <line x1="175" y1="24" x2="75" y2="24" stroke="#ea580c" stroke-width="4"/>
-              <polygon points="75,24 90,17 90,31" fill="#ea580c"/>
-              <text x="125" y="15" font-size="13" font-weight="700" text-anchor="middle" fill="#ea580c">Verso sinistra (−)</text>
-              <!-- Arrow right -->
-              <line x1="285" y1="24" x2="385" y2="24" stroke="#2563eb" stroke-width="4"/>
-              <polygon points="385,24 370,17 370,31" fill="#2563eb"/>
-              <text x="335" y="15" font-size="13" font-weight="700" text-anchor="middle" fill="#2563eb">Verso destra (+)</text>
-            </svg>
-            <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-secondary);">
-              Un carrello che va verso sinistra ha velocità $v &lt; 0$ e quantità di moto $p &lt; 0$. Sostituire sempre i valori <strong>con il loro segno</strong>!
-            </p>
-          </div>
-          <p style="margin-top:12px;">L'<strong>energia cinetica</strong> di ciascun carrello è sempre positiva o nulla (scalare):</p>
-          <div class="formula-box">$$K = \frac{1}{2}m v^2 \qquad K_{\text{tot}} = K_1 + K_2 \qquad [\text{Joule, J}]$$</div>
-        </article>
+        <div class="mini-theory-card">
+          <strong>2. Regola dei segni sull'asse $x$ &amp; Energia cinetica</strong>
+          <svg viewBox="0 0 420 62" width="100%" height="62" role="img" aria-label="Asse x: destra positiva, sinistra negativa" style="margin-top:6px;">
+            <line x1="20" y1="34" x2="400" y2="34" stroke="currentColor" stroke-width="2"/>
+            <polygon points="400,34 388,28 388,40" fill="currentColor"/>
+            <text x="408" y="38" font-size="13" font-weight="700" fill="currentColor">x</text>
+            <line x1="165" y1="16" x2="75" y2="16" stroke="#ea580c" stroke-width="3.5"/>
+            <polygon points="75,16 88,10 88,22" fill="#ea580c"/>
+            <text x="120" y="10" font-size="11.5" font-weight="700" text-anchor="middle" fill="#ea580c">Sinistra (−)</text>
+            <line x1="255" y1="16" x2="345" y2="16" stroke="#2563eb" stroke-width="3.5"/>
+            <polygon points="345,16 332,10 332,22" fill="#2563eb"/>
+            <text x="300" y="10" font-size="11.5" font-weight="700" text-anchor="middle" fill="#2563eb">Destra (+)</text>
+          </svg>
+          <div class="formula-box" style="margin-top:4px;">$$K = \frac{1}{2}m v^2 \qquad K_{\text{tot}} = K_1 + K_2 \quad [\text{J}]$$</div>
+        </div>
       </div>
 
       <div class="grid-3">
-        <article class="card collision-type-card elastic">
-          <div class="badge badge-green">Tipo 1 · e = 1</div>
-          <h3 style="margin:8px 0 6px;">Urto Elastico (p. 379)</h3>
-          <p style="font-size:0.9rem; color:var(--text-secondary);">Si conservano <strong>sia la quantità di moto totale sia l'energia cinetica totale</strong>:</p>
-          <div class="formula-box" style="font-size:0.9rem;">
-            $$p_{\text{tot},i} = p_{\text{tot},f}$$
-            $$K_{\text{tot},i} = K_{\text{tot},f} \quad (\Delta K = 0\text{ J})$$
-          </div>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0;">
-            <strong>Caso notevole (Amaldi):</strong> con due carrelli di <strong>massa uguale</strong> ($m_1 = m_2$) e il secondo inizialmente fermo ($v_{2,i}=0$), dopo l'urto il primo si ferma e il secondo parte con la stessa velocità $v_1$!
-          </p>
-        </article>
-
-        <article class="card collision-type-card inelastic">
-          <div class="badge badge-amber">Tipo 2 · 0 &lt; e &lt; 1</div>
-          <h3 style="margin:8px 0 6px;">Urto Anelastico (p. 380)</h3>
-          <p style="font-size:0.9rem; color:var(--text-secondary);">La quantità di moto totale si conserva, ma <strong>l'energia cinetica diminuisce</strong>:</p>
-          <div class="formula-box" style="font-size:0.9rem;">
-            $$p_{\text{tot},i} = p_{\text{tot},f}$$
-            $$K_{\text{tot},f} &lt; K_{\text{tot},i} \quad (\Delta K &lt; 0)$$
-          </div>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0;">
-            Una parte dell'energia cinetica si trasforma in calore, deformazione permanente dei respingenti e suono dell'urto.
-          </p>
-        </article>
-
-        <article class="card collision-type-card total-inelastic">
-          <div class="badge badge-red">Tipo 3 · e = 0</div>
-          <h3 style="margin:8px 0 6px;">Urto Totalmente Anelastico (p. 380)</h3>
-          <p style="font-size:0.9rem; color:var(--text-secondary);">I due carrelli <strong>rimangono attaccati</strong> dopo l'urto, formando un unico corpo di massa $m_1 + m_2$ e velocità comune $\vec{v}_f$:</p>
-          <div class="formula-box" style="font-size:0.9rem;">
-            $$v_f = \frac{m_1 v_{1,i} + m_2 v_{2,i}}{m_1 + m_2}$$
-          </div>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0;">
-            È l'urto che dissipa la <strong>massima frazione possibile</strong> di energia cinetica compatibile con la conservazione di $\vec{p}_{\text{tot}}$.
-          </p>
-        </article>
-      </div>
-
-      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-        <div>
-          <strong>📌 Obiettivo del Laboratorio di oggi</strong>
-          <p style="margin:4px 0 0; font-size:0.9rem; color:var(--text-secondary);">
-            Eseguirai le prove guidate sulla rotaia virtuale, osserverai cosa accade a $\vec{p}_{\text{tot}}$ e a $K_{\text{tot}}$ prima e dopo l'urto e registrerai i dati nella tabella (esportabile in Excel / PDF) per la tua futura relazione di laboratorio.
-          </p>
+        <div class="mini-theory-card">
+          <span class="badge badge-green">Urto Elastico (e = 1)</span>
+          <p style="margin:6px 0 0; font-size:0.84rem;">Si conservano sia $p_{\text{tot}}$ sia $K_{\text{tot}}$ ($\Delta K = 0\text{ J}$). Se $m_1=m_2$ e $v_{2,i}=0$, i carrelli si scambiano le velocità.</p>
         </div>
-        <button type="button" class="btn-primary" id="btnStartLab">Inizia l'Esperienza → Vai al Simulatore</button>
+        <div class="mini-theory-card">
+          <span class="badge badge-amber">Urto Anelastico (0 &lt; e &lt; 1)</span>
+          <p style="margin:6px 0 0; font-size:0.84rem;">$p_{\text{tot}}$ si conserva, ma $K_{\text{tot},f} &lt; K_{\text{tot},i}$: parte dell'energia si dissipa in calore e deformazione.</p>
+        </div>
+        <div class="mini-theory-card">
+          <span class="badge badge-red">Totalmente Anelastico (e = 0)</span>
+          <p style="margin:6px 0 0; font-size:0.84rem;">I carrelli restano attaccati con velocità comune $v_f = \frac{m_1 v_{1,i} + m_2 v_{2,i}}{m_1 + m_2}$. Massima dissipazione di $K$.</p>
+        </div>
       </div>
     </div>
-  </section>
+  </details>
 
-  <!-- ══════════════════ FASE 2: SIMULATORE ══════════════════ -->
-  <section role="tabpanel" id="panel-sim" aria-labelledby="tab-sim" hidden="until-found">
+  <!-- ══════════════════ VISTA 1: LABORATORIO GUIDATO ══════════════════ -->
+  <section role="tabpanel" id="panel-lab" aria-labelledby="tab-lab" tabindex="0">
     <div class="panel-inner">
+      <!-- STEPPER MISSIONI -->
+      <div class="mission-stepper" id="missionStepper" role="group" aria-label="Prove guidate del laboratorio"></div>
+
+      <!-- GUIDA CHIARA IN 3 PASSI ("COSA DEVI FARE ORA") -->
+      <section class="card guide-card" aria-label="Istruzioni operative della prova">
+        <div class="guide-header">
+          <div>
+            <strong id="missionTitle" style="font-size:1rem;">Prova 1 · Urto elastico con masse uguali</strong>
+            <p id="missionGoal" style="margin:2px 0 0; font-size:0.86rem; color:var(--text-secondary);"></p>
+          </div>
+          <button type="button" class="btn-secondary" id="btnAutoFill" title="Imposta automaticamente i cursori per questa prova">
+            ✨ Imposta per me
+          </button>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-box current" id="step1Box">
+            <div class="step-title">
+              <span>1️⃣ Passo 1 · Imposta i carrelli</span>
+              <span id="step1State">In corso</span>
+            </div>
+            <p class="step-desc" id="step1Desc">Regola tipo di urto, masse e velocità a destra finché tutti i valori diventano verdi:</p>
+            <div class="target-chips" id="targetChips"></div>
+          </div>
+
+          <div class="step-box" id="step2Box">
+            <div class="step-title">
+              <span>2️⃣ Passo 2 · Avvia e osserva</span>
+              <span id="step2State">In attesa</span>
+            </div>
+            <p class="step-desc" id="step2Desc">Premi <strong>▶ Avvia Urto</strong> sulla rotaia e osserva le velocità finali $v_{1,f}$ e $v_{2,f}$ dopo lo scontro.</p>
+          </div>
+
+          <div class="step-box" id="step3Box">
+            <div class="step-title">
+              <span>3️⃣ Passo 3 · Calcola e Registra</span>
+              <span id="step3State">In attesa</span>
+            </div>
+            <p class="step-desc" id="step3Desc">Calcola tu $p_{\text{tot},f}$ nel riquadro sotto la rotaia, indica cosa succede a $K_{\text{tot}}$ e salva i dati.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKSPACE: ROTAIA + CONTROLLI -->
       <div class="sim-workspace">
-        <!-- COLONNA SINISTRA: CANVAS + TABELLA AMALDI + GRAFICI -->
         <div style="display:flex; flex-direction:column; gap:14px;">
-          <section class="card canvas-card" aria-label="Banco ottico e rotaia a cuscino d'aria">
+          <!-- ROTAIA ANIMATA -->
+          <section class="card" style="padding:14px 16px;" aria-label="Rotaia a cuscino d'aria">
             <div class="canvas-topbar">
               <div class="status-chip" id="simPhaseChip">
                 <span class="status-dot" aria-hidden="true"></span>
@@ -1334,7 +1385,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
             </div>
 
             <div class="canvas-frame">
-              <canvas id="simCanvas" width="900" height="300"></canvas>
+              <canvas id="simCanvas" width="900" height="280"></canvas>
             </div>
 
             <div class="playback-bar">
@@ -1343,7 +1394,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
                 <button type="button" class="btn-secondary" id="btnReset">↺ Reset</button>
               </div>
               <div class="playback-right">
-                <span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Velocità animazione:</span>
+                <span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Rallentatore:</span>
                 <div class="speed-group" role="group" aria-label="Velocità di riproduzione">
                   <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1×</button>
                   <button type="button" class="speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
@@ -1353,15 +1404,59 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
             </div>
 
             <div class="alert-banner" id="noCollisionAlert" hidden>
-              ⚠️ Con questi valori i carrelli non si scontrano ($v_{1,i} \le v_{2,i}$)! Imposta $v_{1,i} &gt; v_{2,i}$ per farli urtare, oppure scegli una prova guidata.
+              ⚠️ Con questi valori i carrelli non si scontrano ($v_{1,i} \le v_{2,i}$)! Aumenta $v_{1,i}$ o riduci $v_{2,i}$.
             </div>
           </section>
 
-          <!-- TABELLA PRIMA / DOPO STILE L'AMALDI.VERDE -->
-          <section class="card">
+          <!-- RIQUADRO ATTIVO STUDENTE ("TOCCA A TE!") -->
+          <section class="card active-check-card" id="activeCheckCard" hidden>
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-              <h2 class="card-title" style="margin:0;">📊 Confronto Prima / Dopo l'Urto (Stile L'Amaldi.verde, p. 379)</h2>
-              <span class="badge badge-blue" id="simModeBadge">Urto Elastico (e = 1)</span>
+              <h2 class="card-title" style="margin:0;">✏️ Tocca a te! Verifica i risultati per registrare la prova</h2>
+              <span class="badge badge-blue" id="checkStatusBadge">Attività richiesta</span>
+            </div>
+
+            <div class="measured-strip" id="measuredStrip"></div>
+
+            <div class="check-form-grid">
+              <div>
+                <label for="inpStudentPtot" style="font-size:0.86rem; font-weight:700;">
+                  1) Calcola la quantità di moto totale finale $p_{\text{tot},f} = m_1 v_{1,f} + m_2 v_{2,f}$:
+                </label>
+                <div class="calc-input-wrap">
+                  <input type="text" id="inpStudentPtot" inputmode="decimal" placeholder="es. +2,00">
+                  <span style="font-family:var(--font-mono); font-size:0.86rem; font-weight:700;">kg·m/s</span>
+                </div>
+                <details class="hint-drawer" id="hintDrawer">
+                  <summary>💡 Aiuto calcolo (mostra sostituzione)</summary>
+                  <div class="hint-body" id="hintCalcBody"></div>
+                </details>
+              </div>
+
+              <div>
+                <div style="font-size:0.86rem; font-weight:700;">
+                  2) Confronta $K_{\text{tot},i}$ e $K_{\text{tot},f}$: cosa è successo all'energia cinetica?
+                </div>
+                <div class="k-choice-grid" role="group" aria-label="Cosa succede all'energia cinetica">
+                  <button type="button" class="k-choice-btn" data-k="conserved" aria-pressed="false">✅ Si è conservata ($\Delta K = 0\text{ J}$)</button>
+                  <button type="button" class="k-choice-btn" data-k="dissipated" aria-pressed="false">🔥 Si è dissipata ($K_{\text{tot},f} &lt; K_{\text{tot},i}$)</button>
+                  <button type="button" class="k-choice-btn" data-k="boosted" aria-pressed="false">⚡ È aumentata grazie alla molla ($K_{\text{tot},f} &gt; K_{\text{tot},i}$)</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+              <button type="button" class="btn-primary btn-success" id="btnVerifyRecord">✔ Verifica e Registra nella Tabella</button>
+              <button type="button" class="btn-primary" id="btnNextMission" hidden>Prossima Prova →</button>
+            </div>
+
+            <div class="check-feedback" id="checkFeedback" hidden></div>
+          </section>
+
+          <!-- TABELLA PRIMA / DOPO (SBLOCCATA DOPO LA VERIFICA ATTIVA) -->
+          <section class="card" id="amaldiResultCard" hidden>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+              <h2 class="card-title" style="margin:0;">📊 Scheda Completa Prima / Dopo (L'Amaldi.verde, p. 379)</h2>
+              <span class="badge badge-green">✅ Prova verificata e salvata</span>
             </div>
 
             <div style="overflow-x:auto;">
@@ -1411,12 +1506,12 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 
             <div class="conservation-grid">
               <div class="stat-callout ok" id="calloutP">
-                <div><strong>Quantità di moto totale ($\Delta p_{\text{tot}}$):</strong> <span id="valDeltaP" style="font-family:var(--font-mono);">0,00 kg·m/s</span></div>
-                <div id="msgConsP" style="font-weight:700; margin-top:3px;">✅ Quantità di moto CONSERVATA</div>
+                <div><strong>Quantità di moto ($\Delta p_{\text{tot}}$):</strong> <span id="valDeltaP" style="font-family:var(--font-mono);">0,00 kg·m/s</span></div>
+                <div style="font-weight:700; margin-top:2px;">✅ Quantità di moto CONSERVATA</div>
               </div>
               <div class="stat-callout ok" id="calloutK">
                 <div><strong>Energia cinetica ($\Delta K$):</strong> <span id="valDeltaK" style="font-family:var(--font-mono);">0,00 J</span></div>
-                <div id="msgConsK" style="font-weight:700; margin-top:3px;">✅ Energia cinetica CONSERVATA</div>
+                <div id="msgConsK" style="font-weight:700; margin-top:2px;">✅ Energia cinetica CONSERVATA</div>
               </div>
             </div>
 
@@ -1440,29 +1535,27 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
           </section>
         </div>
 
-        <!-- COLONNA DESTRA: CONTROLLI + PRESET + REGISTRA -->
+        <!-- COLONNA DESTRA: CONTROLLI -->
         <aside class="card">
-          <h2 class="card-title">🎛️ Parametri dell'Esperimento</h2>
+          <h2 class="card-title">🎛️ Pannello Controllo Carrelli</h2>
 
           <div class="mode-grid" role="group" aria-label="Tipo di urto">
             <button type="button" class="mode-btn" data-mode="elastic" aria-pressed="true">🟢 Elastico ($e = 1$)</button>
             <button type="button" class="mode-btn" data-mode="inelastic" aria-pressed="false">🟡 Anelastico</button>
             <button type="button" class="mode-btn" data-mode="total_inelastic" aria-pressed="false">🔴 Tot. Anelastico ($e = 0$)</button>
-            <button type="button" class="mode-btn" data-mode="spring" aria-pressed="false">🌀 Molla (Amaldi p. 377)</button>
+            <button type="button" class="mode-btn" data-mode="spring" aria-pressed="false">🌀 Molla (p. 377)</button>
           </div>
 
           <div class="param-box" id="elasticityRow" hidden style="background:var(--c-amber-bg); border-color:rgba(217,119,6,0.3);">
             <div class="control-row">
               <label for="rngE">Elast. e</label>
-              <input type="range" id="rngE" min="0.1" max="0.9" step="0.05" value="0.5">
-              <input type="number" id="numE" min="0.1" max="0.9" step="0.05" value="0.5">
+              <input type="range" id="rngE" min="0.1" max="0.9" step="0.05" value="0.50">
+              <input type="number" id="numE" min="0.1" max="0.9" step="0.05" value="0.50">
             </div>
           </div>
 
           <div class="param-box cart1">
-            <div class="param-header" style="color:var(--c-p1);">
-              <span>■ Carrello 1 (Sinistra)</span>
-            </div>
+            <div class="param-header" style="color:var(--c-p1);">■ Carrello 1 (Sinistra)</div>
             <div class="control-row">
               <label for="rngM1">m₁ (kg)</label>
               <input type="range" id="rngM1" min="0.2" max="5.0" step="0.05" value="1.00">
@@ -1470,15 +1563,13 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
             </div>
             <div class="control-row" id="rowV1">
               <label for="rngV1">v₁,i (m/s)</label>
-              <input type="range" id="rngV1" min="-5.0" max="5.0" step="0.1" value="2.0">
-              <input type="number" id="numV1" min="-5.0" max="5.0" step="0.1" value="2.0">
+              <input type="range" id="rngV1" min="-5.0" max="5.0" step="0.1" value="1.0">
+              <input type="number" id="numV1" min="-5.0" max="5.0" step="0.1" value="1.0">
             </div>
           </div>
 
           <div class="param-box cart2">
-            <div class="param-header" style="color:var(--c-p2);">
-              <span>■ Carrello 2 (Destra)</span>
-            </div>
+            <div class="param-header" style="color:var(--c-p2);">■ Carrello 2 (Destra)</div>
             <div class="control-row">
               <label for="rngM2">m₂ (kg)</label>
               <input type="range" id="rngM2" min="0.2" max="5.0" step="0.05" value="1.00">
@@ -1492,9 +1583,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
           </div>
 
           <div class="param-box spring-box" id="springEnergyBox" hidden>
-            <div class="param-header" style="color:var(--c-kin);">
-              <span>🌀 Molla compressa (carrelli fermi: v₁,i = v₂,i = 0)</span>
-            </div>
+            <div class="param-header" style="color:var(--c-kin);">🌀 Molla compressa (carrelli fermi: v₁,i = v₂,i = 0)</div>
             <div class="control-row">
               <label for="rngEspring">E_molla (J)</label>
               <input type="range" id="rngEspring" min="0.2" max="5.0" step="0.05" value="0.75">
@@ -1502,45 +1591,15 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
             </div>
           </div>
 
-          <div style="margin:12px 0;">
-            <strong style="font-size:0.83rem; color:var(--text-secondary);">⚡ Preset Prove Guidate:</strong>
-            <div class="preset-strip" id="presetStrip"></div>
-          </div>
-
-          <button type="button" class="btn-primary btn-record" id="btnRecordTrial" disabled>
-            📥 Registra Prova nella Tabella Dati
-          </button>
-          <p id="recordHint" style="margin:7px 0 0; font-size:0.79rem; color:var(--text-muted); text-align:center;">
-            Premi <strong>Avvia Urto</strong> e attendi lo scontro per sbloccare la registrazione dei dati.
+          <p style="margin:6px 0 0; font-size:0.8rem; color:var(--text-muted);">
+            Suggerimento: usa il cursore o scrivi direttamente il numero nella casella a destra.
           </p>
         </aside>
       </div>
     </div>
   </section>
 
-  <!-- ══════════════════ FASE 3: PROTOCOLLO GUIDATO ══════════════════ -->
-  <section role="tabpanel" id="panel-protocollo" aria-labelledby="tab-protocollo" hidden="until-found">
-    <div class="panel-inner">
-      <div class="card progress-wrap">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h2 class="card-title" style="margin:0;">📋 Protocollo Sperimentale Guidato (per la Relazione)</h2>
-            <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-secondary);">
-              Carica ogni prova nel simulatore, osserva i vettori e i numeri Prima/Dopo, poi clicca <strong>Registra Prova</strong> per popolare automaticamente la tua tabella dati.
-            </p>
-          </div>
-          <span class="badge badge-green" id="protocolProgressLabel">0 / 5 prove obbligatorie registrate</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="protocolProgressBar"></div>
-        </div>
-      </div>
-
-      <div class="protocol-grid" id="protocolCards"></div>
-    </div>
-  </section>
-
-  <!-- ══════════════════ FASE 4: TABELLA DATI & EXPORT ══════════════════ -->
+  <!-- ══════════════════ VISTA 2: TABELLA DATI & EXPORT ══════════════════ -->
   <section role="tabpanel" id="panel-dati" aria-labelledby="tab-dati" hidden="until-found">
     <div class="panel-inner">
       <section class="card">
@@ -1566,7 +1625,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
           <div>
             <h2 class="card-title" style="margin:0;">📑 Tabella Raccolta Dati Sperimentali</h2>
             <p style="margin:2px 0 0; font-size:0.84rem; color:var(--text-muted);">
-              I dati vengono salvati automaticamente sul PC del browser e formattati con virgola decimale italiana.
+              Ogni prova verificata viene salvata qui automaticamente per la tua relazione di laboratorio.
             </p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -1603,25 +1662,9 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
           </table>
         </div>
         <div class="empty-state" id="dataEmptyState">
-          Nessuna prova ancora registrata. Vai nella scheda <strong>2 · Simulatore Rotaia</strong> o <strong>3 · Protocollo Guidato</strong>, esegui un urto e premi <em>Registra Prova</em>.
+          Nessuna prova ancora registrata. Completa i 3 passi nella scheda <strong>🔬 Laboratorio Guidato</strong> per salvare i tuoi dati!
         </div>
       </section>
-    </div>
-  </section>
-
-  <!-- ══════════════════ FASE 5: VERIFICA RAPIDA ══════════════════ -->
-  <section role="tabpanel" id="panel-verifica" aria-labelledby="tab-verifica" hidden="until-found">
-    <div class="panel-inner">
-      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-        <div>
-          <h2 class="card-title" style="margin:0;">✅ Verifica Rapida prima della Relazione</h2>
-          <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-secondary);">
-            4 domande di autoverifica basate sui concetti de <em>L'Amaldi.verde</em> (Cap. 12) e sui dati appena osservati.
-          </p>
-        </div>
-        <span class="badge badge-purple" id="quizScoreBadge">Punteggio: 0 / 4</span>
-      </div>
-      <div id="quizContainer"></div>
     </div>
   </section>
 </main>
@@ -1633,7 +1676,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   'use strict';
 
   /* ─────────────────────────────────────────────────────────────────
-     1. FORMATTAZIONE ITALIANA & UTILITÀ
+     1. FORMATTAZIONE ITALIANA & PARSING INPUT
      ───────────────────────────────────────────────────────────────── */
   const fmt = (n, dec = 2) => {
     const val = Math.abs(n) < 1e-9 ? 0 : n;
@@ -1646,6 +1689,13 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     return val > 0 ? `+${str}` : str;
   };
 
+  const parseItalianFloat = (str) => {
+    if (typeof str !== 'string') return NaN;
+    const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+    if (!cleaned) return NaN;
+    return Number(cleaned);
+  };
+
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -1656,7 +1706,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   }
 
   /* ─────────────────────────────────────────────────────────────────
-     2. ACCESSIBLE TABS (modern-web-guidance: tabs + hidden="until-found")
+     2. ACCESSIBLE 2-TAB NAVIGATION
      ───────────────────────────────────────────────────────────────── */
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
@@ -1667,17 +1717,12 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
       tab.tabIndex = active ? 0 : -1;
       const panel = panels[idx];
-      if (active) {
-        panel.removeAttribute('hidden');
-      } else {
-        panel.setAttribute('hidden', 'until-found');
-      }
+      if (active) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', 'until-found');
     });
     targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (focus) targetTab.focus();
-    if (targetTab.id === 'tab-sim') {
-      requestAnimationFrame(() => resizeCanvas());
-    }
+    if (targetTab.id === 'tab-lab') requestAnimationFrame(() => resizeCanvas());
   }
 
   tabs.forEach((tab, idx) => {
@@ -1699,15 +1744,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     panel.addEventListener('beforematch', () => selectTab(tabs[idx]));
   });
 
-  document.getElementById('btnStartLab').addEventListener('click', () => {
-    selectTab(document.getElementById('tab-sim'), { focus: true });
-  });
-  document.getElementById('btnJumpData').addEventListener('click', () => {
-    selectTab(document.getElementById('tab-dati'), { focus: true });
-  });
-
   /* ─────────────────────────────────────────────────────────────────
-     3. TEMA & AUDIO WEB API
+     3. TEMA & AUDIO
      ───────────────────────────────────────────────────────────────── */
   const btnTheme = document.getElementById('btnTheme');
   const btnAudio = document.getElementById('btnAudio');
@@ -1734,18 +1772,16 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-
       if (mode === 'elastic') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(640, now);
         osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
-        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.start(now);
         osc.stop(now + 0.095);
@@ -1761,110 +1797,152 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(190, now);
         osc.frequency.exponentialRampToValueAtTime(65, now + 0.11);
-        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.setValueAtTime(0.26, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now);
         osc.stop(now + 0.13);
       }
-    } catch (_) {
-      /* Audio API blocked or unavailable */
-    }
+    } catch (_) {}
   }
 
   /* ─────────────────────────────────────────────────────────────────
-     4. PRESET & PROTOCOLLO GUIDATO (6 PROVE)
+     4. MISSIONI GUIDATE + MODALITÀ LIBERA
      ───────────────────────────────────────────────────────────────── */
-  const PRESETS = [
+  const MISSIONS = [
     {
       id: 'p1',
-      shortLabel: 'Prova 1: Elastico (m₁ = m₂)',
-      title: 'Prova 1 — Urto elastico con masse uguali (secondo carrello fermo)',
+      pillLabel: 'Prova 1 · Elastico (m₁=m₂)',
+      title: 'Prova 1 · Urto elastico con masse uguali (bersaglio fermo)',
+      goal: 'Obiettivo: verificare cosa accade alle velocità quando m₁ = m₂ e il secondo carrello è fermo (L\'Amaldi.verde, p. 379).',
       mandatory: true,
-      objective: 'Verificare il caso classico de L\'Amaldi.verde (p. 379): quando m₁ = m₂ e v₂,i = 0, i due carrelli si scambiano le velocità.',
-      observe: 'Il carrello 1 blu si arresta (v₁,f = 0) e il carrello 2 arancione parte con v₂,f = +2,00 m/s. p_tot e K_tot restano identiche.',
-      mode: 'elastic', e: 1, m1: 1.0, v1: 2.0, m2: 1.0, v2: 0.0, eSpring: 0.75
+      target: { mode: 'elastic', e: 1.0, m1: 1.0, v1: 2.0, m2: 1.0, v2: 0.0 }
     },
     {
       id: 'p2',
-      shortLabel: 'Prova 2: Elastico Frontale',
-      title: 'Prova 2 — Urto elastico frontale con masse diverse',
+      pillLabel: 'Prova 2 · Elastico Frontale',
+      title: 'Prova 2 · Urto elastico frontale con masse diverse',
+      goal: 'Obiettivo: applicare la regola dei segni (+ destra / − sinistra) e verificare che p_tot e K_tot si conservano anche con m₁ ≠ m₂.',
       mandatory: true,
-      objective: 'Studiare un urto frontale con versi opposti (regola dei segni sull\'asse x) e verificare che Δp_tot = 0 e ΔK = 0 anche se m₁ ≠ m₂.',
-      observe: 'Il carrello leggero (1,0 kg) rimbalza all\'indietro (segno negativo) mentre p_tot resta costante pari a 0,00 kg·m/s.',
-      mode: 'elastic', e: 1, m1: 1.0, v1: 3.0, m2: 2.0, v2: -1.5, eSpring: 0.75
+      target: { mode: 'elastic', e: 1.0, m1: 1.0, v1: 3.0, m2: 2.0, v2: -1.5 }
     },
     {
       id: 'p3',
-      shortLabel: 'Prova 3: Tot. Anelastico (fermo)',
-      title: 'Prova 3 — Urto totalmente anelastico su bersaglio fermo',
+      pillLabel: 'Prova 3 · Tot. Anelastico',
+      title: 'Prova 3 · Urto totalmente anelastico su bersaglio fermo',
+      goal: 'Obiettivo: vedere i carrelli agganciarsi a velocità comune v_f e misurare quanta energia cinetica viene dissipata.',
       mandatory: true,
-      objective: 'Verificare la formula v_f = (m₁v₁,i + m₂v₂,i)/(m₁ + m₂) quando i carrelli restano agganciati e misurare l\'energia dissipata.',
-      observe: 'I due carrelli proseguono uniti a v_f = +2,00 m/s. La quantità di moto è conservata (+6,00 kg·m/s), ma si dissipa il 33,3% di K.',
-      mode: 'total_inelastic', e: 0, m1: 2.0, v1: 3.0, m2: 1.0, v2: 0.0, eSpring: 0.75
+      target: { mode: 'total_inelastic', e: 0.0, m1: 2.0, v1: 3.0, m2: 1.0, v2: 0.0 }
     },
     {
       id: 'p4',
-      shortLabel: 'Prova 4: Tot. Anelastico Frontale',
-      title: 'Prova 4 — Urto totalmente anelastico frontale',
+      pillLabel: 'Prova 4 · Tot. Anel. Frontale',
+      title: 'Prova 4 · Urto totalmente anelastico frontale',
+      goal: 'Obiettivo: sommare algebricamente quantità di moto di segno opposto quando i due carrelli restano attaccati.',
       mandatory: true,
-      objective: 'Applicare la somma algebrica con velocità opposte quando i due carrelli restano uniti dopo lo scontro.',
-      observe: 'p₁,i = +6,00 e p₂,i = -5,00 → p_tot = +1,00 kg·m/s. Dopo l\'urto procedono insieme lentamente verso destra (+0,25 m/s) dissipando quasi tutta K.',
-      mode: 'total_inelastic', e: 0, m1: 1.5, v1: 4.0, m2: 2.5, v2: -2.0, eSpring: 0.75
+      target: { mode: 'total_inelastic', e: 0.0, m1: 1.5, v1: 4.0, m2: 2.5, v2: -2.0 }
     },
     {
       id: 'p5',
-      shortLabel: 'Prova 5: Parz. Anelastico',
-      title: 'Prova 5 — Urto parzialmente anelastico (e = 0,50)',
+      pillLabel: 'Prova 5 · Parz. Anelastico',
+      title: 'Prova 5 · Urto parzialmente anelastico (e = 0,50)',
+      goal: 'Obiettivo: confrontare un urto reale intermedio in cui i carrelli si separano ma parte di K si trasforma in calore.',
       mandatory: true,
-      objective: 'Confrontare un urto reale con deformazione parziale rispetto al caso elastico e a quello totalmente anelastico.',
-      observe: 'I carrelli si separano dopo l\'urto, p_tot si conserva esattamente, ma una quota intermedia di energia cinetica viene dissipata.',
-      mode: 'inelastic', e: 0.5, m1: 1.2, v1: 3.0, m2: 1.8, v2: -1.0, eSpring: 0.75
+      target: { mode: 'inelastic', e: 0.5, m1: 1.2, v1: 3.0, m2: 1.8, v2: -1.0 }
     },
     {
       id: 'p6',
-      shortLabel: 'Prova 6: Molla (Amaldi p. 377)',
-      title: 'Prova 6 (Approfondimento) — Disintegrazione con molla (Amaldi p. 377)',
+      pillLabel: 'Prova 6 · Molla (Bonus)',
+      title: 'Prova 6 (Bonus) · Disintegrazione con molla (Amaldi, p. 377)',
+      goal: 'Obiettivo: osservare due carrelli fermi (p_tot,i = 0) spinti da una molla interna: massa metà → velocità doppia!',
       mandatory: false,
-      objective: 'Osservare due carrelli inizialmente fermi (p_tot,i = 0) spinti da una molla interna: il carrello con massa metà acquista velocità doppia!',
-      observe: 'Con m₁ = 0,50 kg e m₂ = 0,25 kg, tagliando il filo partono in versi opposti con v₂,f = 2·|v₁,f| e p_tot,f = 0,00 kg·m/s.',
-      mode: 'spring', e: 1, m1: 0.5, v1: 0.0, m2: 0.25, v2: 0.0, eSpring: 0.75
+      target: { mode: 'spring', e: 1.0, m1: 0.5, v1: 0.0, m2: 0.25, v2: 0.0, eSpring: 0.75 }
+    },
+    {
+      id: 'free',
+      pillLabel: '🧪 Modalità Libera',
+      title: 'Modalità Libera · Crea il tuo esperimento personalizzato',
+      goal: 'Obiettivo: imposta masse, velocità e tipo di urto a tua scelta, osserva l\'urto, verifica p_tot,f e aggiungi la prova ai tuoi dati.',
+      mandatory: false,
+      target: null
     }
   ];
 
   /* ─────────────────────────────────────────────────────────────────
-     5. STATO DEL SIMULATORE & MOTORE FISICO
+     5. STATO & FISICA
      ───────────────────────────────────────────────────────────────── */
-  const TRACK_MIN = -2.0; // metri
-  const TRACK_MAX = 2.0;  // metri
-  const CART_HALF_LEN = 0.22; // metri (semilarghezza fisica per contatto a distanza 0.44 m)
+  const TRACK_MIN = -2.0;
+  const TRACK_MAX = 2.0;
+  const CART_HALF_LEN = 0.22;
   const STORAGE_KEY = 'gb_urti_lab_data_v1';
   const META_KEY = 'gb_urti_lab_meta_v1';
 
   const state = {
-    mode: 'elastic', // 'elastic' | 'inelastic' | 'total_inelastic' | 'spring'
+    missionId: 'p1',
+    mode: 'elastic',
     e: 1.0,
-    m1: 1.0,
-    v1i: 2.0,
+    m1: 1.5,
+    v1i: 1.0,
     m2: 1.0,
     v2i: 0.0,
     eSpring: 0.75,
-    activePresetId: 'p1',
 
-    // Dinamica corrente
-    phase: 'before', // 'before' | 'after'
+    phase: 'before',
+    verified: false,
+    selectedKChoice: null,
     playing: false,
     speedFactor: 1,
-    x1: -1.05,
-    x2: 0.35,
-    v1: 2.0,
+    x1: -1.15,
+    x2: 0.25,
+    v1: 1.0,
     v2: 0.0,
     v1f: 0.0,
-    v2f: 2.0,
+    v2f: 0.0,
     impactFlash: 0,
     particles: [],
     lastTs: null,
     rafId: null
   };
+
+  let recordedTrials = [];
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) recordedTrials = JSON.parse(saved);
+  } catch (_) {
+    recordedTrials = [];
+  }
+
+  function getActiveMission() {
+    return MISSIONS.find(m => m.id === state.missionId) || MISSIONS[0];
+  }
+
+  function checkMissionTargets() {
+    const m = getActiveMission();
+    if (!m.target) {
+      const ok = state.mode === 'spring' || state.v1i > state.v2i + 1e-6;
+      return { allOk: ok, checks: [] };
+    }
+    const t = m.target;
+    const eq = (a, b) => Math.abs(a - b) < 0.025;
+    const modeNames = {
+      elastic: 'Elastico',
+      inelastic: `Anelastico e=${fmt(t.e, 2)}`,
+      total_inelastic: 'Tot. Anelastico',
+      spring: 'Molla'
+    };
+    const modeOk = state.mode === t.mode && (t.mode !== 'inelastic' || eq(state.e, t.e));
+    const checks = [
+      { label: `Tipo: ${modeNames[t.mode]}`, ok: modeOk },
+      { label: `m₁ = ${fmt(t.m1, 2)} kg`, ok: eq(state.m1, t.m1) },
+      { label: `m₂ = ${fmt(t.m2, 2)} kg`, ok: eq(state.m2, t.m2) }
+    ];
+    if (t.mode === 'spring') {
+      checks.push({ label: `E_molla = ${fmt(t.eSpring, 2)} J`, ok: eq(state.eSpring, t.eSpring) });
+    } else {
+      checks.push({ label: `v₁,i = ${fmtSigned(t.v1, 1)} m/s`, ok: eq(state.v1i, t.v1) });
+      checks.push({ label: `v₂,i = ${fmtSigned(t.v2, 1)} m/s`, ok: eq(state.v2i, t.v2) });
+    }
+    return { allOk: checks.every(c => c.ok), checks };
+  }
 
   function computeAnalyticalOutcomes() {
     const { mode, m1, m2, v1i, v2i, eSpring } = state;
@@ -1875,9 +1953,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     }
     const e = mode === 'elastic' ? 1 : (mode === 'total_inelastic' ? 0 : state.e);
     const canCollide = v1i > v2i + 1e-6;
-    if (!canCollide) {
-      return { v1f: v1i, v2f: v2i, canCollide: false };
-    }
+    if (!canCollide) return { v1f: v1i, v2f: v2i, canCollide: false };
     const v1f = (m1 * v1i + m2 * v2i - m2 * e * (v1i - v2i)) / (m1 + m2);
     const v2f = (m1 * v1i + m2 * v2i + m1 * e * (v1i - v2i)) / (m1 + m2);
     return { v1f, v2f, canCollide: true };
@@ -1886,6 +1962,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   function resetSimulation() {
     state.playing = false;
     state.phase = 'before';
+    state.verified = false;
+    state.selectedKChoice = null;
     state.impactFlash = 0;
     state.particles = [];
     state.lastTs = null;
@@ -1902,7 +1980,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       state.v1 = 0;
       state.v2 = 0;
     } else {
-      // Posizioni iniziali scelte in modo che l'urto avvenga vicino al centro rotaia
       if (state.v1i > 0 && state.v2i <= 0) {
         state.x1 = -1.15;
         state.x2 = state.v2i === 0 ? 0.25 : 0.95;
@@ -1921,17 +1998,143 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     state.v1f = res.v1f;
     state.v2f = res.v2f;
 
+    document.getElementById('inpStudentPtot').value = '';
+    document.getElementById('checkFeedback').hidden = true;
+    document.getElementById('btnNextMission').hidden = true;
+    document.getElementById('hintDrawer').open = false;
+    document.querySelectorAll('.k-choice-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+
     updateControlsVisibility();
+    updateGuideUI();
+    updateActiveCheckCard();
     updateTelemetry();
     updatePlaybackUI();
     drawScene();
   }
 
+  function selectMission(missionId) {
+    state.missionId = missionId;
+    const m = getActiveMission();
+    if (m.target) {
+      // Parti con valori neutri NON precompilati così lo studente regola attivamente i cursori
+      state.mode = m.target.mode === 'spring' ? 'spring' : 'elastic';
+      state.e = m.target.mode === 'inelastic' ? 0.30 : (m.target.mode === 'total_inelastic' ? 0 : 1.0);
+      state.m1 = m.target.m1 === 1.5 ? 1.0 : 1.5;
+      state.m2 = m.target.m2 === 1.5 ? 1.0 : 1.5;
+      state.v1i = m.target.mode === 'spring' ? 0.0 : 1.0;
+      state.v2i = 0.0;
+      state.eSpring = m.target.mode === 'spring' ? 1.20 : 0.75;
+    }
+    setInputsFromState();
+    renderMissionStepper();
+    resetSimulation();
+  }
+
+  document.getElementById('btnAutoFill').addEventListener('click', () => {
+    const m = getActiveMission();
+    if (!m.target) return;
+    const t = m.target;
+    state.mode = t.mode;
+    state.e = t.e;
+    state.m1 = t.m1;
+    state.v1i = t.v1;
+    state.m2 = t.m2;
+    state.v2i = t.v2;
+    if (t.eSpring !== undefined) state.eSpring = t.eSpring;
+    setInputsFromState();
+    resetSimulation();
+    showToast('Parametri impostati! Ora premi ▶ Avvia Urto.');
+  });
+
   /* ─────────────────────────────────────────────────────────────────
-     6. SYNC CONTROLLI UI <-> STATO
+     6. RENDER MISSION STEPPER & 3-STEP GUIDE
+     ───────────────────────────────────────────────────────────────── */
+  function renderMissionStepper() {
+    const doneIds = new Set(recordedTrials.map(r => r.presetId).filter(Boolean));
+    const mandatoryCount = MISSIONS.filter(m => m.mandatory).length;
+    const mandatoryDone = MISSIONS.filter(m => m.mandatory && doneIds.has(m.id)).length;
+    document.getElementById('progressCount').textContent = `${mandatoryDone} / ${mandatoryCount}`;
+    document.getElementById('tabTrialCount').textContent = recordedTrials.length;
+
+    const stepper = document.getElementById('missionStepper');
+    stepper.innerHTML = '';
+    MISSIONS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isDone = doneIds.has(m.id);
+      const isActive = m.id === state.missionId;
+      btn.className = `mission-pill ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`;
+      btn.textContent = `${isDone ? '✅ ' : ''}${m.pillLabel}`;
+      btn.addEventListener('click', () => selectMission(m.id));
+      stepper.appendChild(btn);
+    });
+  }
+
+  function updateGuideUI() {
+    const m = getActiveMission();
+    document.getElementById('missionTitle').textContent = m.title;
+    document.getElementById('missionGoal').textContent = m.goal;
+    document.getElementById('btnAutoFill').hidden = !m.target;
+
+    const { allOk, checks } = checkMissionTargets();
+    const chipsDiv = document.getElementById('targetChips');
+    chipsDiv.innerHTML = '';
+
+    if (m.target) {
+      document.getElementById('step1Desc').textContent = 'Regola tipo e cursori a destra finché tutti i valori diventano verdi:';
+      checks.forEach(c => {
+        const span = document.createElement('span');
+        span.className = `target-chip ${c.ok ? 'ok' : ''}`;
+        span.textContent = `${c.ok ? '✓ ' : ''}${c.label}`;
+        chipsDiv.appendChild(span);
+      });
+    } else {
+      document.getElementById('step1Desc').textContent = 'Imposta liberamente tipo di urto, masse e velocità (con v₁,i > v₂,i).';
+    }
+
+    const s1 = document.getElementById('step1Box');
+    const s2 = document.getElementById('step2Box');
+    const s3 = document.getElementById('step3Box');
+    const st1 = document.getElementById('step1State');
+    const st2 = document.getElementById('step2State');
+    const st3 = document.getElementById('step3State');
+
+    s1.className = 'step-box';
+    s2.className = 'step-box';
+    s3.className = 'step-box';
+
+    if (!allOk) {
+      s1.classList.add('current');
+      st1.textContent = 'In corso';
+      st2.textContent = 'In attesa';
+      st3.textContent = 'In attesa';
+    } else if (state.phase === 'before') {
+      s1.classList.add('completed');
+      s2.classList.add('current');
+      st1.textContent = '✅ Pronto';
+      st2.textContent = 'Premi Avvia Urto';
+      st3.textContent = 'In attesa';
+    } else if (!state.verified) {
+      s1.classList.add('completed');
+      s2.classList.add('completed');
+      s3.classList.add('current');
+      st1.textContent = '✅ Pronto';
+      st2.textContent = '✅ Eseguito';
+      st3.textContent = 'Tocca a te!';
+    } else {
+      s1.classList.add('completed');
+      s2.classList.add('completed');
+      s3.classList.add('completed');
+      st1.textContent = '✅ Pronto';
+      st2.textContent = '✅ Eseguito';
+      st3.textContent = '✅ Registrata';
+    }
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     7. CONTROLLI UI <-> STATO
      ───────────────────────────────────────────────────────────────── */
   const elModeBtns = Array.from(document.querySelectorAll('.mode-btn'));
-  const elModeBadge = document.getElementById('simModeBadge');
   const elElasticityRow = document.getElementById('elasticityRow');
   const elSpringBox = document.getElementById('springEnergyBox');
   const elRowV1 = document.getElementById('rowV1');
@@ -1954,19 +2157,11 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode ? 'true' : 'false');
     });
 
-    const modeLabels = {
-      elastic: 'Urto Elastico (e = 1)',
-      inelastic: `Urto Anelastico (e = ${fmt(state.e, 2)})`,
-      total_inelastic: 'Urto Totalmente Anelastico (e = 0)',
-      spring: 'Disintegrazione con Molla (Amaldi p. 377)'
-    };
-    elModeBadge.textContent = modeLabels[state.mode];
-
     const { canCollide } = computeAnalyticalOutcomes();
     elNoColAlert.hidden = isSpring || canCollide;
   }
 
-  function bindPair(rangeId, numId, key, dec = 1) {
+  function bindPair(rangeId, numId, key, dec) {
     const r = document.getElementById(rangeId);
     const n = document.getElementById(numId);
     const sync = (rawVal) => {
@@ -1978,8 +2173,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       r.value = v;
       n.value = v.toFixed(dec);
       state[key] = v;
-      state.activePresetId = null;
-      refreshPresetActive();
       resetSimulation();
     };
     r.addEventListener('input', () => sync(r.value));
@@ -2014,63 +2207,158 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       if (state.mode === 'elastic') state.e = 1;
       else if (state.mode === 'total_inelastic') state.e = 0;
       else if (state.mode === 'inelastic' && (state.e <= 0 || state.e >= 1)) state.e = 0.5;
-      state.activePresetId = null;
-      refreshPresetActive();
       setInputsFromState();
       resetSimulation();
     });
   });
 
-  function loadPreset(preset) {
-    state.mode = preset.mode;
-    state.e = preset.e;
-    state.m1 = preset.m1;
-    state.v1i = preset.v1;
-    state.m2 = preset.m2;
-    state.v2i = preset.v2;
-    state.eSpring = preset.eSpring;
-    state.activePresetId = preset.id;
-    refreshPresetActive();
-    setInputsFromState();
-    resetSimulation();
+  /* ─────────────────────────────────────────────────────────────────
+     8. ATTIVITÀ STUDENTE & VERIFICA ATTIVA ("TOCCA A TE!")
+     ───────────────────────────────────────────────────────────────── */
+  function updateActiveCheckCard() {
+    const checkCard = document.getElementById('activeCheckCard');
+    const resultCard = document.getElementById('amaldiResultCard');
+
+    if (state.phase !== 'after') {
+      checkCard.hidden = true;
+      resultCard.hidden = true;
+      return;
+    }
+
+    checkCard.hidden = false;
+    checkCard.className = `card active-check-card ${state.verified ? 'verified' : ''}`;
+    document.getElementById('checkStatusBadge').textContent = state.verified ? '✅ Verificata' : 'Attività richiesta';
+    document.getElementById('checkStatusBadge').className = `badge ${state.verified ? 'badge-green' : 'badge-blue'}`;
+
+    const { m1, m2, v1i, v2i, v1f, v2f } = state;
+    const kti = 0.5 * m1 * v1i * v1i + 0.5 * m2 * v2i * v2i;
+    const ktf = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
+    const pti = m1 * v1i + m2 * v2i;
+
+    document.getElementById('measuredStrip').innerHTML = `
+      <div class="measured-box" style="border-left:4px solid var(--c-p1);">
+        <strong>Carrello 1:</strong><br>m₁ = ${fmt(m1, 2)} kg · v₁,f = <strong>${fmtSigned(v1f, 2)} m/s</strong>
+      </div>
+      <div class="measured-box" style="border-left:4px solid var(--c-p2);">
+        <strong>Carrello 2:</strong><br>m₂ = ${fmt(m2, 2)} kg · v₂,f = <strong>${fmtSigned(v2f, 2)} m/s</strong>
+      </div>
+      <div class="measured-box" style="border-left:4px solid var(--c-kin);">
+        <strong>Confronto K:</strong><br>K_i = ${fmt(kti, 2)} J → <strong>K_f = ${fmt(ktf, 2)} J</strong>
+      </div>
+    `;
+
+    const p1f = m1 * v1f;
+    const p2f = m2 * v2f;
+    document.getElementById('hintCalcBody').innerHTML = `
+      p_tot,f = (${fmt(m1, 2)})·(${fmtSigned(v1f, 2)}) + (${fmt(m2, 2)})·(${fmtSigned(v2f, 2)}) =
+      <strong>${fmtSigned(p1f, 2)} + (${fmtSigned(p2f, 2)})</strong> kg·m/s.<br>
+      <em>Controllo incrociato:</em> prima dell'urto p_tot,i valeva <strong>${fmtSigned(pti, 2)} kg·m/s</strong>!
+    `;
+
+    resultCard.hidden = !state.verified;
   }
 
-  const presetStrip = document.getElementById('presetStrip');
-  PRESETS.forEach(p => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'preset-pill';
-    b.dataset.presetId = p.id;
-    b.textContent = p.shortLabel;
-    b.addEventListener('click', () => loadPreset(p));
-    presetStrip.appendChild(b);
+  document.querySelectorAll('.k-choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.selectedKChoice = btn.dataset.k;
+      document.querySelectorAll('.k-choice-btn').forEach(b => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+    });
   });
 
-  function refreshPresetActive() {
-    presetStrip.querySelectorAll('.preset-pill').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.presetId === state.activePresetId);
-    });
-  }
+  document.getElementById('btnVerifyRecord').addEventListener('click', () => {
+    if (state.phase !== 'after') return;
+    const { m1, m2, v1i, v2i, v1f, v2f, mode, e } = state;
+    const ptf = m1 * v1f + m2 * v2f;
+    const pti = m1 * v1i + m2 * v2i;
+    const kti = 0.5 * m1 * v1i * v1i + 0.5 * m2 * v2i * v2i;
+    const ktf = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
+    const dK = ktf - kti;
+
+    const fb = document.getElementById('checkFeedback');
+    const userP = parseItalianFloat(document.getElementById('inpStudentPtot').value);
+    if (Number.isNaN(userP)) {
+      fb.hidden = false;
+      fb.className = 'check-feedback error';
+      fb.textContent = '⚠️ Inserisci un numero per p_tot,f (usa la virgola o il punto, es. +2,00 o 0,00).';
+      return;
+    }
+
+    if (Math.abs(userP - ptf) > 0.06) {
+      fb.hidden = false;
+      fb.className = 'check-feedback error';
+      if (Math.abs(Math.abs(userP) - Math.abs(ptf)) <= 0.06 && Math.abs(ptf) > 0.06) {
+        fb.textContent = '❌ Il valore numerico è giusto ma il SEGNO è sbagliato! Ricorda: verso destra è +, verso sinistra è −.';
+      } else {
+        fb.textContent = `❌ Controlla il calcolo: p_tot,f = m₁·v₁,f + m₂·v₂,f = (${fmt(m1, 2)})·(${fmtSigned(v1f, 2)}) + (${fmt(m2, 2)})·(${fmtSigned(v2f, 2)}). Apri "💡 Aiuto calcolo" se ti serve!`;
+      }
+      return;
+    }
+
+    const expectedK = mode === 'spring' ? 'boosted' : (Math.abs(dK) < 0.02 ? 'conserved' : 'dissipated');
+    if (!state.selectedKChoice) {
+      fb.hidden = false;
+      fb.className = 'check-feedback error';
+      fb.textContent = '⚠️ Scegli una delle 3 opzioni su cosa è successo all\'energia cinetica K_tot.';
+      return;
+    }
+
+    if (state.selectedKChoice !== expectedK) {
+      fb.hidden = false;
+      fb.className = 'check-feedback error';
+      fb.textContent = `❌ Riguarda il riquadro viola: prima era K_i = ${fmt(kti, 2)} J e dopo è K_f = ${fmt(ktf, 2)} J. È rimasta uguale, è diminuita o è aumentata?`;
+      return;
+    }
+
+    // Risposta corretta! Registra prova se non già registrata in questo run
+    if (!state.verified) {
+      state.verified = true;
+      const pctLoss = mode === 'spring' ? 0 : (kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0);
+      recordedTrials.push({
+        id: Date.now(),
+        presetId: state.missionId,
+        tipo: getModeShortName(mode, e),
+        m1, v1i, m2, v2i, v1f, v2f,
+        pti, ptf, kti, ktf, dK, pctLoss
+      });
+      saveTrials();
+    }
+
+    fb.hidden = false;
+    fb.className = 'check-feedback success';
+    fb.textContent = '🎉 Perfetto! Hai verificato correttamente la conservazione di p_tot e il bilancio di K_tot. I dati sono stati salvati in Tabella Dati!';
+
+    const curIdx = MISSIONS.findIndex(m => m.id === state.missionId);
+    const nextBtn = document.getElementById('btnNextMission');
+    if (curIdx >= 0 && curIdx < MISSIONS.length - 1) {
+      nextBtn.hidden = false;
+      nextBtn.textContent = `Vai a ${MISSIONS[curIdx + 1].pillLabel} →`;
+    } else {
+      nextBtn.hidden = true;
+    }
+
+    updateGuideUI();
+    updateActiveCheckCard();
+    showToast(`✅ Prova #${recordedTrials.length} registrata nella Tabella Dati!`);
+  });
+
+  document.getElementById('btnNextMission').addEventListener('click', () => {
+    const curIdx = MISSIONS.findIndex(m => m.id === state.missionId);
+    if (curIdx >= 0 && curIdx < MISSIONS.length - 1) {
+      selectMission(MISSIONS[curIdx + 1].id);
+    }
+  });
 
   /* ─────────────────────────────────────────────────────────────────
-     7. TELEMETRIA PRIMA / DOPO & GRAFICI A BARRE
+     9. TELEMETRIA TABELLA PRIMA / DOPO & BARRE
      ───────────────────────────────────────────────────────────────── */
   function updateTelemetry() {
     const { m1, m2, v1i, v2i, v1f, v2f, mode } = state;
-    const p1i = m1 * v1i;
-    const p2i = m2 * v2i;
-    const pti = p1i + p2i;
-    const p1f = m1 * v1f;
-    const p2f = m2 * v2f;
-    const ptf = p1f + p2f;
-
-    const k1i = 0.5 * m1 * v1i * v1i;
-    const k2i = 0.5 * m2 * v2i * v2i;
-    const kti = k1i + k2i;
-    const k1f = 0.5 * m1 * v1f * v1f;
-    const k2f = 0.5 * m2 * v2f * v2f;
-    const ktf = k1f + k2f;
-
+    const p1i = m1 * v1i, p2i = m2 * v2i, pti = p1i + p2i;
+    const p1f = m1 * v1f, p2f = m2 * v2f, ptf = p1f + p2f;
+    const k1i = 0.5 * m1 * v1i * v1i, k2i = 0.5 * m2 * v2i * v2i, kti = k1i + k2i;
+    const k1f = 0.5 * m1 * v1f * v1f, k2f = 0.5 * m2 * v2f * v2f, ktf = k1f + k2f;
     const dP = ptf - pti;
     const dK = ktf - kti;
     const pctLoss = kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0;
@@ -2102,7 +2390,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     calloutK.className = 'stat-callout';
     if (mode === 'spring') {
       calloutK.classList.add('boost');
-      msgK.textContent = `⚡ Energia elastica della molla convertita in K (+${fmt(dK)} J)`;
+      msgK.textContent = `⚡ Energia elastica convertita in K (+${fmt(dK)} J)`;
     } else if (Math.abs(dK) < 0.005) {
       calloutK.classList.add('ok');
       msgK.textContent = '✅ Energia cinetica CONSERVATA (urto elastico)';
@@ -2111,7 +2399,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       msgK.textContent = `🔥 Energia dissipata: ${fmt(Math.abs(dK))} J (${fmt(pctLoss, 1)}%)`;
     }
 
-    // Barre animate
     const maxP = Math.max(Math.abs(pti), Math.abs(ptf), 0.1);
     const maxK = Math.max(kti, ktf, 0.1);
     document.getElementById('barPBefore').style.width = `${Math.min(100, (Math.abs(pti) / maxP) * 100)}%`;
@@ -2123,7 +2410,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   }
 
   /* ─────────────────────────────────────────────────────────────────
-     8. ANIMAZIONE CANVAS ROTAIA A CUSCINO D'ARIA
+     10. CANVAS ROTAIA & ANIMAZIONE ANALITICA
      ───────────────────────────────────────────────────────────────── */
   const canvas = document.getElementById('simCanvas');
   const ctx = canvas.getContext('2d');
@@ -2146,19 +2433,16 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 
   function worldToPx(xMeters, width) {
     const margin = 44;
-    const span = width - margin * 2;
-    return margin + ((xMeters - TRACK_MIN) / (TRACK_MAX - TRACK_MIN)) * span;
+    return margin + ((xMeters - TRACK_MIN) / (TRACK_MAX - TRACK_MIN)) * (width - margin * 2);
   }
 
   function spawnImpactParticles(cx, cy, color) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     for (let i = 0; i < 14; i++) {
       const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
       const spd = 45 + Math.random() * 85;
       state.particles.push({
-        x: cx,
-        y: cy,
+        x: cx, y: cy,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 20,
         life: 1.0,
@@ -2197,12 +2481,11 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
 
   function drawCart(xPx, trackY, mass, color, label, bumperType, isLeft, coupled) {
     const w = 64 + Math.min(26, mass * 4.5);
-    const h = 38 + Math.min(18, mass * 3.2);
+    const h = 36 + Math.min(18, mass * 3.2);
     const x0 = xPx - w / 2;
     const y0 = trackY - h - 8;
 
     ctx.save();
-    // Pesi impilati proporzionali alla massa
     const weights = Math.max(1, Math.min(4, Math.round(mass)));
     ctx.fillStyle = document.body.classList.contains('dark-mode') ? '#334155' : '#cbd5e1';
     for (let i = 0; i < weights; i++) {
@@ -2210,13 +2493,11 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       ctx.fillRect(xPx - ww / 2, y0 - (i + 1) * 5, ww, 4);
     }
 
-    // Corpo carrello
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.roundRect(x0, y0, w, h, 8);
     ctx.fill();
 
-    // Etichetta massa
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 13px Inter, sans-serif';
     ctx.textAlign = 'center';
@@ -2224,11 +2505,9 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     ctx.font = '600 11px "IBM Plex Mono", monospace';
     ctx.fillText(`${fmt(mass, 2)} kg`, xPx, y0 + h / 2 + 13);
 
-    // Pattini ad aria
     ctx.fillStyle = '#475569';
     ctx.fillRect(x0 + 8, trackY - 8, w - 16, 6);
 
-    // Respingente sul lato d'urto
     const bx = isLeft ? x0 + w : x0;
     const by = y0 + h / 2;
     if (bumperType === 'elastic') {
@@ -2245,25 +2524,22 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       ctx.fillRect(bx + (isLeft ? 0 : -6), by - 10, 6, 20);
     }
     ctx.restore();
-    return { topY: y0 - weights * 5, midY: y0 + h / 2, w };
+    return { topY: y0 - weights * 5 };
   }
 
   function drawScene() {
     const rect = canvas.getBoundingClientRect();
     const W = rect.width || 900;
-    const H = rect.height || 300;
+    const H = rect.height || 280;
     const dark = document.body.classList.contains('dark-mode');
 
     ctx.clearRect(0, 0, W, H);
-
-    // Sfondo griglia leggera
     ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
-    const trackY = H - 62;
+    const trackY = H - 58;
     const margin = 44;
 
-    // Righello e asse x graduato
     ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
     ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
     ctx.lineWidth = 1;
@@ -2279,49 +2555,43 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       ctx.fillText(`${fmt(m, 1)} m`, px, trackY + 34);
     }
 
-    // Freccia +x
-    drawArrow(W - 115, trackY + 46, 70, dark ? '#38bdf8' : '#0284c7', '+x');
+    drawArrow(W - 115, trackY + 44, 70, dark ? '#38bdf8' : '#0284c7', '+x');
 
-    // Fotocellule ottiche a -0.80 m e +0.80 m
     [-0.8, 0.8].forEach((gx, idx) => {
       const px = worldToPx(gx, W);
       ctx.save();
       ctx.strokeStyle = dark ? 'rgba(56,189,248,0.4)' : 'rgba(2,132,199,0.35)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(px, 42);
+      ctx.moveTo(px, 40);
       ctx.lineTo(px, trackY);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = dark ? '#1e293b' : '#e2e8f0';
-      ctx.fillRect(px - 14, 24, 28, 16);
+      ctx.fillRect(px - 14, 22, 28, 16);
       ctx.fillStyle = dark ? '#38bdf8' : '#0284c7';
       ctx.font = '700 10px "IBM Plex Mono", monospace';
-      ctx.fillText(`F${idx + 1}`, px, 35);
+      ctx.fillText(`F${idx + 1}`, px, 33);
       ctx.restore();
     });
 
-    // Barra rotaia a cuscino d'aria
     const grad = ctx.createLinearGradient(0, trackY, 0, trackY + 12);
     grad.addColorStop(0, dark ? '#475569' : '#94a3b8');
     grad.addColorStop(1, dark ? '#1e293b' : '#cbd5e1');
     ctx.fillStyle = grad;
     ctx.fillRect(margin - 12, trackY, W - (margin - 12) * 2, 11);
 
-    // Fori aria compressa
     ctx.fillStyle = dark ? '#38bdf8' : '#0284c7';
     for (let px = margin; px <= W - margin; px += 22) {
       ctx.fillRect(px - 1, trackY + 4, 2, 2);
     }
 
-    // Posizioni dei carrelli
     const px1 = worldToPx(state.x1, W);
     const px2 = worldToPx(state.x2, W);
     const col1 = dark ? '#60a5fa' : '#2563eb';
     const col2 = dark ? '#fb923c' : '#ea580c';
     const coupled = state.mode === 'total_inelastic' && state.phase === 'after';
 
-    // Molla & filo rosso se modalità Disintegrazione prima dell'esplosione
     if (state.mode === 'spring' && state.phase === 'before') {
       const midX = (px1 + px2) / 2;
       ctx.save();
@@ -2347,23 +2617,18 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     const c1 = drawCart(px1, trackY, state.m1, col1, 'm₁', state.mode, true, coupled);
     const c2 = drawCart(px2, trackY, state.m2, col2, 'm₂', state.mode, false, coupled);
 
-    // Vettori velocità
     if (chkVel.checked) {
-      const scaleV = 22;
-      drawArrow(px1, c1.topY - 14, state.v1 * scaleV, col1, `v₁=${fmtSigned(state.v1, 2)}`);
-      drawArrow(px2, c2.topY - 14, state.v2 * scaleV, col2, `v₂=${fmtSigned(state.v2, 2)}`);
+      drawArrow(px1, c1.topY - 14, state.v1 * 22, col1, `v₁=${fmtSigned(state.v1, 2)}`);
+      drawArrow(px2, c2.topY - 14, state.v2 * 22, col2, `v₂=${fmtSigned(state.v2, 2)}`);
     }
 
-    // Vettori quantità di moto
     if (chkMom.checked) {
-      const scaleP = 12;
       const p1 = state.m1 * state.v1;
       const p2 = state.m2 * state.v2;
-      drawArrow(px1, c1.topY - 36, p1 * scaleP, dark ? '#4ade80' : '#16a34a', `p₁=${fmtSigned(p1, 2)}`);
-      drawArrow(px2, c2.topY - 36, p2 * scaleP, dark ? '#4ade80' : '#16a34a', `p₂=${fmtSigned(p2, 2)}`);
+      drawArrow(px1, c1.topY - 36, p1 * 12, dark ? '#4ade80' : '#16a34a', `p₁=${fmtSigned(p1, 2)}`);
+      drawArrow(px2, c2.topY - 36, p2 * 12, dark ? '#4ade80' : '#16a34a', `p₂=${fmtSigned(p2, 2)}`);
     }
 
-    // Centro di massa (CM)
     if (chkCM.checked) {
       const xCM = (state.m1 * state.x1 + state.m2 * state.x2) / (state.m1 + state.m2);
       const pxCM = worldToPx(xCM, W);
@@ -2378,7 +2643,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       ctx.restore();
     }
 
-    // Shockwave / particelle impatto
     if (state.impactFlash > 0) {
       const midPx = (px1 + px2) / 2;
       ctx.save();
@@ -2401,25 +2665,19 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       ctx.restore();
     });
 
-    // Telemetria live sovrapposta in alto
     ctx.save();
     ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
     ctx.font = '700 12px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`v₁ = ${fmtSigned(state.v1)} m/s   v₂ = ${fmtSigned(state.v2)} m/s`, 16, 18);
+    ctx.fillText(`v₁ = ${fmtSigned(state.v1)} m/s   v₂ = ${fmtSigned(state.v2)} m/s`, 16, 17);
     ctx.textAlign = 'right';
     const ptNow = state.m1 * state.v1 + state.m2 * state.v2;
-    ctx.fillText(`p_tot = ${fmtSigned(ptNow)} kg·m/s`, W - 16, 18);
+    ctx.fillText(`p_tot = ${fmtSigned(ptNow)} kg·m/s`, W - 16, 17);
     ctx.restore();
   }
 
-  /* ─────────────────────────────────────────────────────────────────
-     9. LOOP ANIMAZIONE & COLLISION DETECTION ANALITICA
-     ───────────────────────────────────────────────────────────────── */
   const btnPlayPause = document.getElementById('btnPlayPause');
   const btnReset = document.getElementById('btnReset');
-  const btnRecordTrial = document.getElementById('btnRecordTrial');
-  const recordHint = document.getElementById('recordHint');
   const simPhaseChip = document.getElementById('simPhaseChip');
   const simPhaseLabel = document.getElementById('simPhaseLabel');
 
@@ -2435,12 +2693,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     } else {
       simPhaseLabel.textContent = 'PRIMA DELL\'URTO';
     }
-
-    const canRecord = state.phase === 'after';
-    btnRecordTrial.disabled = !canRecord;
-    recordHint.textContent = canRecord
-      ? '✅ Dati pronti! Clicca il pulsante verde per salvare questa prova nella tabella.'
-      : 'Premi Avvia Urto e attendi lo scontro per sbloccare la registrazione dei dati.';
   }
 
   function stepAnimation(ts) {
@@ -2451,16 +2703,17 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     const dt = rawDt * state.speedFactor;
 
     const W = canvas.getBoundingClientRect().width || 900;
-    const trackY = (canvas.getBoundingClientRect().height || 300) - 62;
+    const trackY = (canvas.getBoundingClientRect().height || 280) - 58;
 
     if (state.mode === 'spring' && state.phase === 'before') {
-      // Scatto immediato della molla all'avvio
       state.phase = 'after';
       state.v1 = state.v1f;
       state.v2 = state.v2f;
       state.impactFlash = 1.0;
       playCollisionSound('spring');
       spawnImpactParticles(worldToPx(0, W), trackY - 26, '#7c3aed');
+      updateGuideUI();
+      updateActiveCheckCard();
       updatePlaybackUI();
     } else if (state.phase === 'before') {
       const nextX1 = state.x1 + state.v1 * dt;
@@ -2468,7 +2721,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       const gap = nextX2 - nextX1;
       const contactDist = CART_HALF_LEN * 2;
       if (gap <= contactDist && state.v1 > state.v2) {
-        // Sotto-passo analitico al momento esatto del contatto
         const curGap = state.x2 - state.x1 - contactDist;
         const relV = state.v1 - state.v2;
         const dtHit = Math.max(0, Math.min(dt, curGap / relV));
@@ -2485,6 +2737,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
         playCollisionSound(state.mode);
         const midPx = worldToPx((x1Hit + x2Hit) / 2, W);
         spawnImpactParticles(midPx, trackY - 26, state.mode === 'elastic' ? '#16a34a' : '#ea580c');
+        updateGuideUI();
+        updateActiveCheckCard();
         updatePlaybackUI();
       } else {
         state.x1 = nextX1;
@@ -2498,7 +2752,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
       }
     }
 
-    // Aggiorna particelle e flash
     if (state.impactFlash > 0) {
       state.impactFlash = Math.max(0, state.impactFlash - rawDt * 2.2);
       if (state.impactFlash === 0) updatePlaybackUI();
@@ -2511,7 +2764,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     });
     state.particles = state.particles.filter(pt => pt.life > 0);
 
-    // Stop automatico ai finecorsa della rotaia
     if (state.x1 < TRACK_MIN + 0.12 || state.x2 > TRACK_MAX - 0.12) {
       state.x1 = Math.max(TRACK_MIN + 0.12, Math.min(TRACK_MAX - 0.56, state.x1));
       state.x2 = Math.min(TRACK_MAX - 0.12, Math.max(TRACK_MIN + 0.56, state.x2));
@@ -2537,9 +2789,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     state.playing = !state.playing;
     state.lastTs = null;
     updatePlaybackUI();
-    if (state.playing) {
-      state.rafId = requestAnimationFrame(stepAnimation);
-    }
+    if (state.playing) state.rafId = requestAnimationFrame(stepAnimation);
   });
 
   btnReset.addEventListener('click', () => resetSimulation());
@@ -2554,24 +2804,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     10. RACCOLTA DATI, PROTOCOLLO GUIDATO & EXPORT EXCEL / CSV / STAMPA
+     11. TABELLA RACCOLTA DATI & EXPORT
      ───────────────────────────────────────────────────────────────── */
-  let recordedTrials = [];
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) recordedTrials = JSON.parse(saved);
-  } catch (_) {
-    recordedTrials = [];
-  }
-
-  function saveTrials() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(recordedTrials));
-    } catch (_) {}
-    renderDataTable();
-    renderProtocolCards();
-  }
-
   function getModeShortName(mode, e) {
     if (mode === 'elastic') return 'Elastico (e=1)';
     if (mode === 'total_inelastic') return 'Tot. Anelastico (e=0)';
@@ -2579,33 +2813,18 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     return `Anelastico (e=${fmt(e, 2)})`;
   }
 
-  btnRecordTrial.addEventListener('click', () => {
-    if (state.phase !== 'after') return;
-    const { m1, m2, v1i, v2i, v1f, v2f, mode, e } = state;
-    const pti = m1 * v1i + m2 * v2i;
-    const ptf = m1 * v1f + m2 * v2f;
-    const kti = 0.5 * m1 * v1i * v1i + 0.5 * m2 * v2i * v2i;
-    const ktf = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
-    const dK = ktf - kti;
-    const pctLoss = mode === 'spring' ? 0 : (kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0);
-
-    recordedTrials.push({
-      id: Date.now(),
-      presetId: state.activePresetId,
-      tipo: getModeShortName(mode, e),
-      m1, v1i, m2, v2i, v1f, v2f,
-      pti, ptf, kti, ktf, dK, pctLoss
-    });
-    saveTrials();
-    showToast(`✅ Prova #${recordedTrials.length} registrata nella Tabella Dati!`);
-  });
+  function saveTrials() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recordedTrials));
+    } catch (_) {}
+    renderDataTable();
+    renderMissionStepper();
+  }
 
   function renderDataTable() {
-    document.getElementById('headerTrialCount').textContent = recordedTrials.length;
     const tbody = document.getElementById('dataTableBody');
     const empty = document.getElementById('dataEmptyState');
     tbody.innerHTML = '';
-
     if (recordedTrials.length === 0) {
       empty.hidden = false;
       return;
@@ -2658,46 +2877,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     });
   }
 
-  function renderProtocolCards() {
-    const donePresetIds = new Set(recordedTrials.map(r => r.presetId).filter(Boolean));
-    const mandatoryCount = PRESETS.filter(p => p.mandatory).length;
-    const mandatoryDone = PRESETS.filter(p => p.mandatory && donePresetIds.has(p.id)).length;
-
-    document.getElementById('protocolProgressLabel').textContent = `${mandatoryDone} / ${mandatoryCount} prove obbligatorie registrate`;
-    document.getElementById('protocolProgressBar').style.width = `${(mandatoryDone / mandatoryCount) * 100}%`;
-
-    const container = document.getElementById('protocolCards');
-    container.innerHTML = '';
-
-    PRESETS.forEach(p => {
-      const isDone = donePresetIds.has(p.id);
-      const card = document.createElement('article');
-      card.className = `card protocol-card ${isDone ? 'done' : ''}`;
-      card.innerHTML = `
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <span class="badge ${p.mandatory ? 'badge-blue' : 'badge-purple'}">${p.mandatory ? 'Obbligatoria' : 'Approfondimento'}</span>
-            <span class="badge ${isDone ? 'badge-green' : 'badge-amber'}">${isDone ? '✅ Registrata' : '⏳ Da eseguire'}</span>
-          </div>
-          <h3 style="margin:0 0 6px; font-size:0.98rem;">${p.title}</h3>
-          <p style="margin:0 0 6px; font-size:0.86rem; color:var(--text-secondary);"><strong>Obiettivo:</strong> ${p.objective}</p>
-          <p style="margin:0 0 8px; font-size:0.84rem; color:var(--text-muted);"><strong>Parametri:</strong> m₁=${fmt(p.m1, 2)} kg, v₁,i=${fmtSigned(p.v1, 1)} m/s, m₂=${fmt(p.m2, 2)} kg, v₂,i=${fmtSigned(p.v2, 1)} m/s${p.mode === 'spring' ? `, E_molla=${fmt(p.eSpring, 2)} J` : ''}</p>
-          <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);"><strong>Cosa osservare:</strong> ${p.observe}</p>
-        </div>
-        <div style="margin-top:8px;">
-          <button type="button" class="btn-primary" style="width:100%;">▶ Carica nel Simulatore</button>
-        </div>
-      `;
-      card.querySelector('button').addEventListener('click', () => {
-        loadPreset(p);
-        selectTab(document.getElementById('tab-sim'), { focus: true });
-        showToast(`Caricata ${p.shortLabel}. Premi "Avvia Urto"!`);
-      });
-      container.appendChild(card);
-    });
-  }
-
-  // Metadati studente salvati localmente
   const inpName = document.getElementById('inpStudentName');
   const inpClass = document.getElementById('inpStudentClass');
   const inpDate = document.getElementById('inpStudentDate');
@@ -2713,9 +2892,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     el.addEventListener('input', () => {
       try {
         localStorage.setItem(META_KEY, JSON.stringify({
-          name: inpName.value,
-          cls: inpClass.value,
-          date: inpDate.value
+          name: inpName.value, cls: inpClass.value, date: inpDate.value
         }));
       } catch (_) {}
     });
@@ -2758,9 +2935,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
     showToast('⬇️ File CSV scaricato!');
   });
 
-  document.getElementById('btnPrintData').addEventListener('click', () => {
-    window.print();
-  });
+  document.getElementById('btnPrintData').addEventListener('click', () => window.print());
 
   document.getElementById('btnClearData').addEventListener('click', () => {
     if (!recordedTrials.length) return;
@@ -2772,88 +2947,11 @@ body.dark-mode .speed-btn[aria-pressed="true"] {
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     11. VERIFICA RAPIDA (4 QUESITI AMALDI)
+     12. AVVIO
      ───────────────────────────────────────────────────────────────── */
-  const QUESTIONS = [
-    {
-      q: '1. Un carrello di massa m₁ = 2,0 kg viaggia verso destra (+3,0 m/s) e un carrello m₂ = 2,0 kg viaggia verso sinistra (−3,0 m/s). Quanto vale la quantità di moto totale p_tot?',
-      opts: ['+12,0 kg·m/s', '0,00 kg·m/s', '+6,0 kg·m/s', '−6,0 kg·m/s'],
-      ans: 1,
-      exp: 'p₁ = +2,0 · 3,0 = +6,0 kg·m/s; p₂ = 2,0 · (−3,0) = −6,0 kg·m/s. La somma vettoriale è p_tot = +6,0 + (−6,0) = 0,00 kg·m/s.'
-    },
-    {
-      q: '2. In un urto isolato sulla rotaia senza attrito, quale grandezza fisica si conserva SEMPRE (sia negli urti elastici sia in quelli anelastici)?',
-      opts: ['L\'energia cinetica totale K_tot', 'La velocità di ciascun carrello', 'La quantità di moto totale p_tot', 'La somma delle masse al quadrato'],
-      ans: 2,
-      exp: 'Come afferma L\'Amaldi.verde (p. 379), in ogni urto tra corpi isolati si conserva sempre la quantità di moto totale p_tot. L\'energia cinetica K_tot si conserva solo negli urti elastici.'
-    },
-    {
-      q: '3. Un carrello m₁ = 2,0 kg a velocità v₁,i = +3,0 m/s urta in modo totalmente anelastico un carrello fermo m₂ = 1,0 kg. Con che velocità v_f ripartono attaccati?',
-      opts: ['+1,5 m/s', '+2,0 m/s', '+3,0 m/s', '+6,0 m/s'],
-      ans: 1,
-      exp: 'Dalla formula dell\'urto totalmente anelastico: v_f = (m₁v₁,i + m₂v₂,i)/(m₁ + m₂) = (2,0 · 3,0 + 0)/(2,0 + 1,0) = 6,0 / 3,0 = +2,0 m/s.'
-    },
-    {
-      q: '4. Dai dati raccolti misuri K_tot,i = 10,0 J prima dell\'urto e K_tot,f = 6,0 J dopo l\'urto, con p_tot,i = p_tot,f. Che tipo di urto è avvenuto?',
-      opts: ['Urto elastico perfetto', 'Urto impossibile fisicamente', 'Urto anelastico (4,0 J dissipati)', 'Disintegrazione esplosiva'],
-      ans: 2,
-      exp: 'Poiché p_tot si conserva ma K_tot diminuisce (ΔK = −4,0 J, pari al 40% dissipato in calore/deformazione), si tratta di un urto anelastico.'
-    }
-  ];
-
-  const answeredState = new Array(QUESTIONS.length).fill(null);
-
-  function renderQuiz() {
-    const container = document.getElementById('quizContainer');
-    container.innerHTML = '';
-    QUESTIONS.forEach((item, qi) => {
-      const card = document.createElement('article');
-      card.className = 'card quiz-q';
-      const title = document.createElement('p');
-      title.style.fontWeight = '700';
-      title.style.margin = '0';
-      title.textContent = item.q;
-      card.appendChild(title);
-
-      const optsDiv = document.createElement('div');
-      optsDiv.className = 'quiz-options';
-      const fb = document.createElement('div');
-      fb.className = 'quiz-feedback';
-      fb.hidden = true;
-
-      item.opts.forEach((optText, oi) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'quiz-opt';
-        b.textContent = optText;
-        b.addEventListener('click', () => {
-          answeredState[qi] = oi === item.ans;
-          optsDiv.querySelectorAll('button').forEach((btn, bi) => {
-            btn.disabled = true;
-            if (bi === item.ans) btn.classList.add('correct');
-            else if (bi === oi) btn.classList.add('wrong');
-          });
-          fb.hidden = false;
-          fb.innerHTML = `${oi === item.ans ? '<strong>✅ Esatto!</strong>' : '<strong>❌ Non proprio.</strong>'} ${item.exp}`;
-          const score = answeredState.filter(x => x === true).length;
-          document.getElementById('quizScoreBadge').textContent = `Punteggio: ${score} / ${QUESTIONS.length}`;
-        });
-        optsDiv.appendChild(b);
-      });
-
-      card.appendChild(optsDiv);
-      card.appendChild(fb);
-      container.appendChild(card);
-    });
-  }
-
-  /* ─────────────────────────────────────────────────────────────────
-     12. INIZIALIZZAZIONE
-     ───────────────────────────────────────────────────────────────── */
-  loadPreset(PRESETS[0]);
+  selectMission('p1');
   renderDataTable();
-  renderProtocolCards();
-  renderQuiz();
+  resizeCanvas();
 
   if (typeof renderMathInElement === 'function') {
     renderMathInElement(document.body, {
