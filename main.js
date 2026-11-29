@@ -1130,6 +1130,26 @@ const MATERIE = [
 
                 ]
 
+              },
+
+              {
+
+                title: "💥 03. Laboratorio Virtuale: Gli Urti e la Quantità di Moto",
+
+                topics: [
+
+                  {
+
+                    title: "🔬 Simulatore & Esperienza di Laboratorio: Gli Urti (Cap. 12)",
+
+                    desc: "Laboratorio interattivo guidato per PC basato su L'Amaldi.verde (Cap. 12): rotaia a cuscino d'aria animata, urti elastici, anelastici, totalmente anelastici e disintegrazione con molla, tabella Prima/Dopo in tempo reale, protocollo passo-passo ed esportazione dati (Excel/CSV/Stampa) per la relazione di laboratorio.",
+
+                    url: "/fisica/giordano-bruno/laboratorio-urti-simulatore.html"
+
+                  }
+
+                ]
+
               }
 
             ]

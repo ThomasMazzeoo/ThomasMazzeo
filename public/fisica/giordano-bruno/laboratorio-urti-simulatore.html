@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio Virtuale: Gli Urti e la Quantità di Moto — ISS Giordano Bruno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  --bg-page: #f1f5f9;
+  --bg-panel: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-canvas: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-ui: #cbd5e1;
+  --border-light: #e2e8f0;
+  --accent: #0284c7;
+  --accent-bg: #e0f2fe;
+
+  --c-p1: #2563eb;
+  --c-p1-bg: #eff6ff;
+  --c-p2: #ea580c;
+  --c-p2-bg: #fff7ed;
+  --c-ptot: #16a34a;
+  --c-ptot-bg: #f0fdf4;
+  --c-kin: #7c3aed;
+  --c-kin-bg: #f5f3ff;
+  --c-warn: #dc2626;
+  --c-warn-bg: #fef2f2;
+  --c-amber: #d97706;
+  --c-amber-bg: #fffbeb;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+body.dark-mode {
+  --bg-page: #090d16;
+  --bg-panel: #111827;
+  --bg-subtle: #1e293b;
+  --bg-canvas: #0f172a;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-ui: #334155;
+  --border-light: #1f2937;
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.14);
+
+  --c-p1: #60a5fa;
+  --c-p1-bg: rgba(59, 130, 246, 0.14);
+  --c-p2: #fb923c;
+  --c-p2-bg: rgba(249, 115, 22, 0.14);
+  --c-ptot: #4ade80;
+  --c-ptot-bg: rgba(34, 197, 94, 0.14);
+  --c-kin: #a78bfa;
+  --c-kin-bg: rgba(139, 92, 246, 0.14);
+  --c-warn: #f87171;
+  --c-warn-bg: rgba(239, 68, 68, 0.14);
+  --c-amber: #fbbf24;
+  --c-amber-bg: rgba(245, 158, 11, 0.14);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── HEADER ── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-ui);
+  box-shadow: var(--shadow-sm);
+  padding: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+
+.btn-back:hover {
+  border-color: var(--accent);
+}
+
+.header-title-wrap {
+  min-width: 0;
+}
+
+.header-title {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.5vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.header-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--c-ptot);
+  background: var(--c-ptot-bg);
+  color: var(--c-ptot);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+}
+
+/* ── MAIN CONTAINER & TABS ── */
+.main-shell {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 14px 16px 36px;
+}
+
+.tabs-bar {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-ui);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  padding: 0 8px;
+}
+
+.tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 4px;
+  scroll-snap-type: inline proximity;
+}
+
+[role="tab"] {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 12px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+[role="tab"]:hover {
+  color: var(--text-primary);
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 0 8px;
+  border-block-end: 3px solid var(--accent);
+}
+
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+
+/* No padding/margin/border/background directly on [role="tabpanel"] due to hidden="until-found" */
+.panel-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── CARDS & TYPOGRAPHY ── */
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-ui);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .grid-2, .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formula-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  font-size: 1.02rem;
+  overflow-x: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badge-blue { background: var(--c-p1-bg); color: var(--c-p1); }
+.badge-orange { background: var(--c-p2-bg); color: var(--c-p2); }
+.badge-green { background: var(--c-ptot-bg); color: var(--c-ptot); }
+.badge-purple { background: var(--c-kin-bg); color: var(--c-kin); }
+.badge-red { background: var(--c-warn-bg); color: var(--c-warn); }
+.badge-amber { background: var(--c-amber-bg); color: var(--c-amber); }
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+body.dark-mode .btn-primary {
+  color: #082f49;
+}
+
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.btn-record {
+  background: var(--c-ptot);
+  color: #ffffff;
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 0.96rem;
+}
+
+body.dark-mode .btn-record {
+  color: #052e16;
+}
+
+/* ── THEORY PHASE 1 ── */
+.sign-axis-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 10px;
+}
+
+.collision-type-card {
+  border-top: 4px solid var(--accent);
+}
+.collision-type-card.elastic { border-top-color: var(--c-ptot); }
+.collision-type-card.inelastic { border-top-color: var(--c-amber); }
+.collision-type-card.total-inelastic { border-top-color: var(--c-warn); }
+
+/* ── SIMULATOR PHASE 2 ── */
+.sim-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1040px) {
+  .sim-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.canvas-card {
+  padding: 14px 16px;
+}
+
+.canvas-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c-p1);
+}
+
+.status-chip.impact .status-dot {
+  background: var(--c-warn);
+}
+
+.status-chip.after .status-dot {
+  background: var(--c-ptot);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-chip.impact .status-dot {
+    animation: pulse-dot 0.9s ease-in-out 2;
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.65; }
+}
+
+.canvas-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.canvas-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--border-ui);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+#simCanvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+
+@media (max-width: 640px) {
+  #simCanvas {
+    height: 250px;
+  }
+}
+
+.playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.playback-left, .playback-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.speed-group {
+  display: inline-flex;
+  border: 1px solid var(--border-ui);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.speed-btn {
+  border: 0;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.speed-btn + .speed-btn {
+  border-left: 1px solid var(--border-ui);
+}
+
+.speed-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+body.dark-mode .speed-btn[aria-pressed="true"] {
+  color: #082f49;
+}
+
+.alert-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--c-warn);
+  background: var(--c-warn-bg);
+  color: var(--c-warn);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* ── PRESETS & CONTROLS ── */
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mode-btn {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mode-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.param-box {
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border-light);
+}
+
+.param-box.cart1 {
+  background: var(--c-p1-bg);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.param-box.cart2 {
+  background: var(--c-p2-bg);
+  border-color: rgba(234, 88, 12, 0.25);
+}
+
+.param-box.spring-box {
+  background: var(--c-kin-bg);
+  border-color: rgba(124, 58, 237, 0.25);
+}
+
+.param-header {
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.control-row:last-child {
+  margin-bottom: 0;
+}
+
+.control-row label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.control-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.control-row input[type="number"] {
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.preset-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-pill:hover, .preset-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ── BEFORE/AFTER TABLE & BARS ── */
+.amaldi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  font-family: var(--font-mono);
+}
+
+.amaldi-table th, .amaldi-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: right;
+}
+
+.amaldi-table th:first-child, .amaldi-table td:first-child {
+  text-align: left;
+  font-family: var(--font-main);
+  font-weight: 700;
+}
+
+.amaldi-table thead th {
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+}
+
+.amaldi-table tr.total-row td {
+  font-weight: 800;
+  background: var(--bg-subtle);
+  border-top: 2px solid var(--border-ui);
+}
+
+.conservation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .conservation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  font-size: 0.85rem;
+}
+
+.stat-callout.ok {
+  border-color: var(--c-ptot);
+  background: var(--c-ptot-bg);
+}
+
+.stat-callout.dissipated {
+  border-color: var(--c-warn);
+  background: var(--c-warn-bg);
+}
+
+.stat-callout.boost {
+  border-color: var(--c-kin);
+  background: var(--c-kin-bg);
+}
+
+.bar-chart-block {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 115px 1fr 82px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.bar-track {
+  height: 12px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: 0%;
+  transition: width 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill {
+    transition: none;
+  }
+}
+
+/* ── PROTOCOL PHASE 3 ── */
+.progress-wrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.progress-bar-bg {
+  height: 12px;
+  background: var(--border-light);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--c-ptot);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.protocol-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .protocol-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.protocol-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  border-left: 4px solid var(--accent);
+}
+
+.protocol-card.done {
+  border-left-color: var(--c-ptot);
+}
+
+/* ── DATA TABLE PHASE 4 (modern-web-guidance: responsive-table) ── */
+.export-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.student-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .student-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.field-group input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(540px, 72vh);
+  container-type: inline-size;
+  border: 1px solid var(--border-ui);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.83rem;
+  font-family: var(--font-mono);
+}
+
+.data-table caption {
+  text-align: left;
+  padding: 10px 14px;
+  font-family: var(--font-main);
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-ui);
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.data-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 0.76rem;
+  border-bottom: 2px solid var(--border-ui);
+  text-align: right;
+}
+
+.data-table thead th:first-child,
+.data-table thead th:nth-child(2) {
+  text-align: left;
+}
+
+.data-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  text-align: left;
+  font-weight: 800;
+  color: var(--accent);
+  border-right: 1px solid var(--border-light);
+}
+
+.data-table tbody td:nth-child(2) {
+  text-align: left;
+  font-family: var(--font-main);
+  font-weight: 600;
+}
+
+@container (width < 680px) {
+  .data-table,
+  .data-table thead,
+  .data-table tbody,
+  .data-table tr,
+  .data-table th,
+  .data-table td {
+    display: block;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tr {
+    margin: 10px;
+    border: 1px solid var(--border-ui);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-panel);
+  }
+
+  .data-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--accent-bg);
+    border-right: none;
+    border-bottom: 1px solid var(--border-ui);
+  }
+
+  .data-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .data-table {
+    --label-2: "Tipo di urto";
+    --label-3: "m₁ (kg)";
+    --label-4: "v₁,i (m/s)";
+    --label-5: "m₂ (kg)";
+    --label-6: "v₂,i (m/s)";
+    --label-7: "v₁,f (m/s)";
+    --label-8: "v₂,f (m/s)";
+    --label-9: "p_tot,i (kg·m/s)";
+    --label-10: "p_tot,f (kg·m/s)";
+    --label-11: "K_tot,i (J)";
+    --label-12: "K_tot,f (J)";
+    --label-13: "ΔK (J)";
+    --label-14: "% Dissipata";
+    --label-15: "Azioni";
+  }
+
+  .data-table td::before {
+    font-family: var(--font-main);
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 12px;
+  }
+
+  .data-table td:nth-child(2)::before { content: var(--label-2) ": "; }
+  .data-table td:nth-child(3)::before { content: var(--label-3) ": "; }
+  .data-table td:nth-child(4)::before { content: var(--label-4) ": "; }
+  .data-table td:nth-child(5)::before { content: var(--label-5) ": "; }
+  .data-table td:nth-child(6)::before { content: var(--label-6) ": "; }
+  .data-table td:nth-child(7)::before { content: var(--label-7) ": "; }
+  .data-table td:nth-child(8)::before { content: var(--label-8) ": "; }
+  .data-table td:nth-child(9)::before { content: var(--label-9) ": "; }
+  .data-table td:nth-child(10)::before { content: var(--label-10) ": "; }
+  .data-table td:nth-child(11)::before { content: var(--label-11) ": "; }
+  .data-table td:nth-child(12)::before { content: var(--label-12) ": "; }
+  .data-table td:nth-child(13)::before { content: var(--label-13) ": "; }
+  .data-table td:nth-child(14)::before { content: var(--label-14) ": "; }
+  .data-table td:nth-child(15)::before { content: var(--label-15) ": "; }
+}
+
+.btn-del-row {
+  border: 1px solid var(--border-ui);
+  background: var(--c-warn-bg);
+  color: var(--c-warn);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-muted);
+}
+
+/* ── QUIZ PHASE 5 ── */
+.quiz-q {
+  margin-bottom: 14px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 680px) {
+  .quiz-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.quiz-opt {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.quiz-opt.correct {
+  border-color: var(--c-ptot);
+  background: var(--c-ptot-bg);
+  color: var(--c-ptot);
+}
+
+.quiz-opt.wrong {
+  border-color: var(--c-warn);
+  background: var(--c-warn-bg);
+  color: var(--c-warn);
+}
+
+.quiz-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  background: var(--bg-subtle);
+  border-left: 4px solid var(--accent);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transform: none;
+    transition: opacity 0.15s ease;
+  }
+}
+
+/* ── PRINT A4 STYLESHEET ── */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .app-header,
+  .tabs-bar,
+  .no-print,
+  .btn-del-row,
+  .data-table th:last-child,
+  .data-table td:last-child {
+    display: none !important;
+  }
+  [role="tabpanel"] {
+    display: none !important;
+  }
+  #panel-dati {
+    display: block !important;
+    visibility: visible !important;
+  }
+  .main-shell {
+    max-width: 100%;
+    padding: 0;
+  }
+  .card {
+    border: 1px solid #999;
+    box-shadow: none;
+    page-break-inside: avoid;
+  }
+  .table-wrapper {
+    max-block-size: none;
+    overflow: visible;
+    border: 1px solid #666;
+  }
+  .data-table {
+    font-size: 9pt;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <a href="/#iss-giordano-bruno" class="btn-back">← ISS Giordano Bruno · 2° Classi</a>
+    <div class="header-title-wrap">
+      <h1 class="header-title">🔬 Laboratorio Virtuale — Gli Urti (Cap. 12, L'Amaldi.verde)</h1>
+      <p class="header-sub">Rotaia a cuscino d'aria · Quantità di moto ed energia cinetica · Raccolta dati per la relazione</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="counter-pill" id="btnJumpData" title="Vai alla tabella dei dati raccolti">
+      📊 Prove registrate: <span id="headerTrialCount">0</span>
+    </button>
+    <button type="button" class="icon-btn" id="btnAudio" aria-pressed="true" title="Attiva o disattiva effetto sonoro dell'urto">
+      🔊 Audio ON
+    </button>
+    <button type="button" class="icon-btn" id="btnTheme" aria-pressed="false" title="Cambia tema chiaro/scuro">
+      🌙 Scuro
+    </button>
+  </div>
+</header>
+
+<main class="main-shell">
+  <nav class="tabs-bar" aria-label="Fasi del laboratorio">
+    <div class="tablist" role="tablist" aria-label="Fasi dell'esperienza di laboratorio">
+      <button type="button" role="tab" id="tab-teoria" aria-selected="true" tabindex="0">1 · Teoria &amp; Segni</button>
+      <button type="button" role="tab" id="tab-sim" aria-selected="false" tabindex="-1">2 · Simulatore Rotaia</button>
+      <button type="button" role="tab" id="tab-protocollo" aria-selected="false" tabindex="-1">3 · Protocollo Guidato</button>
+      <button type="button" role="tab" id="tab-dati" aria-selected="false" tabindex="-1">4 · Tabella Dati &amp; Export</button>
+      <button type="button" role="tab" id="tab-verifica" aria-selected="false" tabindex="-1">5 · Verifica Rapida</button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════ FASE 1: TEORIA ══════════════════ -->
+  <section role="tabpanel" id="panel-teoria" aria-labelledby="tab-teoria" tabindex="0">
+    <div class="panel-inner">
+      <div class="grid-2">
+        <article class="card">
+          <h2 class="card-title">📐 Quantità di moto e sistema isolato</h2>
+          <p>Secondo <em>L'Amaldi.verde</em> (Cap. 12, pp. 374–378), la <strong>quantità di moto</strong> $\vec{p}$ di un corpo di massa $m$ che si muove con velocità $\vec{v}$ è il vettore:</p>
+          <div class="formula-box">$$\vec{p} = m\,\vec{v} \qquad \text{unità SI: } \text{kg}\cdot\text{m/s}$$</div>
+          <p>Per un sistema formato da due carrelli sulla rotaia a cuscino d'aria, la <strong>quantità di moto totale</strong> è la somma vettoriale:</p>
+          <div class="formula-box">$$\vec{p}_{\text{tot}} = \vec{p}_1 + \vec{p}_2 = m_1\vec{v}_1 + m_2\vec{v}_2$$</div>
+          <p>Durante un urto agiscono forze interne intensissime per un intervallo $\Delta t$ brevissimo, mentre le forze esterne sono trascurabili (sulla rotaia orizzontale il peso è equilibrato dalla spinta dell'aria). Perciò <strong>in ogni urto la quantità di moto totale si conserva</strong>:</p>
+          <div class="formula-box">$$\vec{p}_{\text{tot},i} = \vec{p}_{\text{tot},f}$$</div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">🧭 Regola dei segni sull'asse $x$ &amp; Energia cinetica</h2>
+          <p>Nel moto lungo una retta (la nostra rotaia) i vettori diventano numeri dotati di segno:</p>
+          <div class="sign-axis-box">
+            <svg viewBox="0 0 460 95" width="100%" height="95" role="img" aria-label="Asse x con verso positivo a destra e negativo a sinistra">
+              <line x1="25" y1="48" x2="435" y2="48" stroke="currentColor" stroke-width="2.5"/>
+              <polygon points="435,48 422,41 422,55" fill="currentColor"/>
+              <text x="442" y="53" font-size="15" font-weight="700" fill="currentColor">x</text>
+              <line x1="230" y1="36" x2="230" y2="60" stroke="currentColor" stroke-width="2"/>
+              <text x="230" y="76" font-size="12" text-anchor="middle" fill="currentColor">0</text>
+              <!-- Arrow left -->
+              <line x1="175" y1="24" x2="75" y2="24" stroke="#ea580c" stroke-width="4"/>
+              <polygon points="75,24 90,17 90,31" fill="#ea580c"/>
+              <text x="125" y="15" font-size="13" font-weight="700" text-anchor="middle" fill="#ea580c">Verso sinistra (−)</text>
+              <!-- Arrow right -->
+              <line x1="285" y1="24" x2="385" y2="24" stroke="#2563eb" stroke-width="4"/>
+              <polygon points="385,24 370,17 370,31" fill="#2563eb"/>
+              <text x="335" y="15" font-size="13" font-weight="700" text-anchor="middle" fill="#2563eb">Verso destra (+)</text>
+            </svg>
+            <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-secondary);">
+              Un carrello che va verso sinistra ha velocità $v &lt; 0$ e quantità di moto $p &lt; 0$. Sostituire sempre i valori <strong>con il loro segno</strong>!
+            </p>
+          </div>
+          <p style="margin-top:12px;">L'<strong>energia cinetica</strong> di ciascun carrello è sempre positiva o nulla (scalare):</p>
+          <div class="formula-box">$$K = \frac{1}{2}m v^2 \qquad K_{\text{tot}} = K_1 + K_2 \qquad [\text{Joule, J}]$$</div>
+        </article>
+      </div>
+
+      <div class="grid-3">
+        <article class="card collision-type-card elastic">
+          <div class="badge badge-green">Tipo 1 · e = 1</div>
+          <h3 style="margin:8px 0 6px;">Urto Elastico (p. 379)</h3>
+          <p style="font-size:0.9rem; color:var(--text-secondary);">Si conservano <strong>sia la quantità di moto totale sia l'energia cinetica totale</strong>:</p>
+          <div class="formula-box" style="font-size:0.9rem;">
+            $$p_{\text{tot},i} = p_{\text{tot},f}$$
+            $$K_{\text{tot},i} = K_{\text{tot},f} \quad (\Delta K = 0\text{ J})$$
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0;">
+            <strong>Caso notevole (Amaldi):</strong> con due carrelli di <strong>massa uguale</strong> ($m_1 = m_2$) e il secondo inizialmente fermo ($v_{2,i}=0$), dopo l'urto il primo si ferma e il secondo parte con la stessa velocità $v_1$!
+          </p>
+        </article>
+
+        <article class="card collision-type-card inelastic">
+          <div class="badge badge-amber">Tipo 2 · 0 &lt; e &lt; 1</div>
+          <h3 style="margin:8px 0 6px;">Urto Anelastico (p. 380)</h3>
+          <p style="font-size:0.9rem; color:var(--text-secondary);">La quantità di moto totale si conserva, ma <strong>l'energia cinetica diminuisce</strong>:</p>
+          <div class="formula-box" style="font-size:0.9rem;">
+            $$p_{\text{tot},i} = p_{\text{tot},f}$$
+            $$K_{\text{tot},f} &lt; K_{\text{tot},i} \quad (\Delta K &lt; 0)$$
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0;">
+            Una parte dell'energia cinetica si trasforma in calore, deformazione permanente dei respingenti e suono dell'urto.
+          </p>
+        </article>
+
+        <article class="card collision-type-card total-inelastic">
+          <div class="badge badge-red">Tipo 3 · e = 0</div>
+          <h3 style="margin:8px 0 6px;">Urto Totalmente Anelastico (p. 380)</h3>
+          <p style="font-size:0.9rem; color:var(--text-secondary);">I due carrelli <strong>rimangono attaccati</strong> dopo l'urto, formando un unico corpo di massa $m_1 + m_2$ e velocità comune $\vec{v}_f$:</p>
+          <div class="formula-box" style="font-size:0.9rem;">
+            $$v_f = \frac{m_1 v_{1,i} + m_2 v_{2,i}}{m_1 + m_2}$$
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0;">
+            È l'urto che dissipa la <strong>massima frazione possibile</strong> di energia cinetica compatibile con la conservazione di $\vec{p}_{\text{tot}}$.
+          </p>
+        </article>
+      </div>
+
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <strong>📌 Obiettivo del Laboratorio di oggi</strong>
+          <p style="margin:4px 0 0; font-size:0.9rem; color:var(--text-secondary);">
+            Eseguirai le prove guidate sulla rotaia virtuale, osserverai cosa accade a $\vec{p}_{\text{tot}}$ e a $K_{\text{tot}}$ prima e dopo l'urto e registrerai i dati nella tabella (esportabile in Excel / PDF) per la tua futura relazione di laboratorio.
+          </p>
+        </div>
+        <button type="button" class="btn-primary" id="btnStartLab">Inizia l'Esperienza → Vai al Simulatore</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ FASE 2: SIMULATORE ══════════════════ -->
+  <section role="tabpanel" id="panel-sim" aria-labelledby="tab-sim" hidden="until-found">
+    <div class="panel-inner">
+      <div class="sim-workspace">
+        <!-- COLONNA SINISTRA: CANVAS + TABELLA AMALDI + GRAFICI -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <section class="card canvas-card" aria-label="Banco ottico e rotaia a cuscino d'aria">
+            <div class="canvas-topbar">
+              <div class="status-chip" id="simPhaseChip">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="simPhaseLabel">PRIMA DELL'URTO</span>
+              </div>
+              <div class="canvas-toggles">
+                <label><input type="checkbox" id="chkVel" checked> Vettori $\vec{v}$</label>
+                <label><input type="checkbox" id="chkMom" checked> Vettori $\vec{p}$</label>
+                <label><input type="checkbox" id="chkCM"> Centro di massa (CM)</label>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="simCanvas" width="900" height="300"></canvas>
+            </div>
+
+            <div class="playback-bar">
+              <div class="playback-left">
+                <button type="button" class="btn-primary" id="btnPlayPause">▶ Avvia Urto</button>
+                <button type="button" class="btn-secondary" id="btnReset">↺ Reset</button>
+              </div>
+              <div class="playback-right">
+                <span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Velocità animazione:</span>
+                <div class="speed-group" role="group" aria-label="Velocità di riproduzione">
+                  <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1×</button>
+                  <button type="button" class="speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+                  <button type="button" class="speed-btn" data-speed="0.25" aria-pressed="false">0.25×</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert-banner" id="noCollisionAlert" hidden>
+              ⚠️ Con questi valori i carrelli non si scontrano ($v_{1,i} \le v_{2,i}$)! Imposta $v_{1,i} &gt; v_{2,i}$ per farli urtare, oppure scegli una prova guidata.
+            </div>
+          </section>
+
+          <!-- TABELLA PRIMA / DOPO STILE L'AMALDI.VERDE -->
+          <section class="card">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+              <h2 class="card-title" style="margin:0;">📊 Confronto Prima / Dopo l'Urto (Stile L'Amaldi.verde, p. 379)</h2>
+              <span class="badge badge-blue" id="simModeBadge">Urto Elastico (e = 1)</span>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="amaldi-table">
+                <thead>
+                  <tr>
+                    <th>Grandezza / Corpo</th>
+                    <th>v prima (m/s)</th>
+                    <th>v dopo (m/s)</th>
+                    <th>p prima (kg·m/s)</th>
+                    <th>p dopo (kg·m/s)</th>
+                    <th>K prima (J)</th>
+                    <th>K dopo (J)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span style="color:var(--c-p1);">■</span> Carrello 1 ($m_1$)</td>
+                    <td id="t-v1i">+2,00</td>
+                    <td id="t-v1f">0,00</td>
+                    <td id="t-p1i">+2,00</td>
+                    <td id="t-p1f">0,00</td>
+                    <td id="t-k1i">2,00</td>
+                    <td id="t-k1f">0,00</td>
+                  </tr>
+                  <tr>
+                    <td><span style="color:var(--c-p2);">■</span> Carrello 2 ($m_2$)</td>
+                    <td id="t-v2i">0,00</td>
+                    <td id="t-v2f">+2,00</td>
+                    <td id="t-p2i">0,00</td>
+                    <td id="t-p2f">+2,00</td>
+                    <td id="t-k2i">0,00</td>
+                    <td id="t-k2f">2,00</td>
+                  </tr>
+                  <tr class="total-row">
+                    <td>∑ Sistema Totale</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td id="t-pti">+2,00</td>
+                    <td id="t-ptf">+2,00</td>
+                    <td id="t-kti">2,00</td>
+                    <td id="t-ktf">2,00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="conservation-grid">
+              <div class="stat-callout ok" id="calloutP">
+                <div><strong>Quantità di moto totale ($\Delta p_{\text{tot}}$):</strong> <span id="valDeltaP" style="font-family:var(--font-mono);">0,00 kg·m/s</span></div>
+                <div id="msgConsP" style="font-weight:700; margin-top:3px;">✅ Quantità di moto CONSERVATA</div>
+              </div>
+              <div class="stat-callout ok" id="calloutK">
+                <div><strong>Energia cinetica ($\Delta K$):</strong> <span id="valDeltaK" style="font-family:var(--font-mono);">0,00 J</span></div>
+                <div id="msgConsK" style="font-weight:700; margin-top:3px;">✅ Energia cinetica CONSERVATA</div>
+              </div>
+            </div>
+
+            <div class="bar-chart-block" aria-label="Grafici a barre confronto quantità di moto ed energia">
+              <div class="bar-row">
+                <span>$p_{\text{tot},i}$ vs $p_{\text{tot},f}$</span>
+                <div class="bar-track"><div class="bar-fill" id="barPBefore" style="background:var(--c-ptot);"></div></div>
+                <span id="lblBarP" style="font-family:var(--font-mono); text-align:right;">2,00 / 2,00</span>
+              </div>
+              <div class="bar-row">
+                <span>$K_{\text{tot},i}$ (iniziale)</span>
+                <div class="bar-track"><div class="bar-fill" id="barKBefore" style="background:var(--c-kin);"></div></div>
+                <span id="lblBarKBefore" style="font-family:var(--font-mono); text-align:right;">2,00 J</span>
+              </div>
+              <div class="bar-row">
+                <span>$K_{\text{tot},f}$ (finale)</span>
+                <div class="bar-track"><div class="bar-fill" id="barKAfter" style="background:var(--c-p1);"></div></div>
+                <span id="lblBarKAfter" style="font-family:var(--font-mono); text-align:right;">2,00 J</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- COLONNA DESTRA: CONTROLLI + PRESET + REGISTRA -->
+        <aside class="card">
+          <h2 class="card-title">🎛️ Parametri dell'Esperimento</h2>
+
+          <div class="mode-grid" role="group" aria-label="Tipo di urto">
+            <button type="button" class="mode-btn" data-mode="elastic" aria-pressed="true">🟢 Elastico ($e = 1$)</button>
+            <button type="button" class="mode-btn" data-mode="inelastic" aria-pressed="false">🟡 Anelastico</button>
+            <button type="button" class="mode-btn" data-mode="total_inelastic" aria-pressed="false">🔴 Tot. Anelastico ($e = 0$)</button>
+            <button type="button" class="mode-btn" data-mode="spring" aria-pressed="false">🌀 Molla (Amaldi p. 377)</button>
+          </div>
+
+          <div class="param-box" id="elasticityRow" hidden style="background:var(--c-amber-bg); border-color:rgba(217,119,6,0.3);">
+            <div class="control-row">
+              <label for="rngE">Elast. e</label>
+              <input type="range" id="rngE" min="0.1" max="0.9" step="0.05" value="0.5">
+              <input type="number" id="numE" min="0.1" max="0.9" step="0.05" value="0.5">
+            </div>
+          </div>
+
+          <div class="param-box cart1">
+            <div class="param-header" style="color:var(--c-p1);">
+              <span>■ Carrello 1 (Sinistra)</span>
+            </div>
+            <div class="control-row">
+              <label for="rngM1">m₁ (kg)</label>
+              <input type="range" id="rngM1" min="0.2" max="5.0" step="0.05" value="1.00">
+              <input type="number" id="numM1" min="0.2" max="5.0" step="0.05" value="1.00">
+            </div>
+            <div class="control-row" id="rowV1">
+              <label for="rngV1">v₁,i (m/s)</label>
+              <input type="range" id="rngV1" min="-5.0" max="5.0" step="0.1" value="2.0">
+              <input type="number" id="numV1" min="-5.0" max="5.0" step="0.1" value="2.0">
+            </div>
+          </div>
+
+          <div class="param-box cart2">
+            <div class="param-header" style="color:var(--c-p2);">
+              <span>■ Carrello 2 (Destra)</span>
+            </div>
+            <div class="control-row">
+              <label for="rngM2">m₂ (kg)</label>
+              <input type="range" id="rngM2" min="0.2" max="5.0" step="0.05" value="1.00">
+              <input type="number" id="numM2" min="0.2" max="5.0" step="0.05" value="1.00">
+            </div>
+            <div class="control-row" id="rowV2">
+              <label for="rngV2">v₂,i (m/s)</label>
+              <input type="range" id="rngV2" min="-5.0" max="5.0" step="0.1" value="0.0">
+              <input type="number" id="numV2" min="-5.0" max="5.0" step="0.1" value="0.0">
+            </div>
+          </div>
+
+          <div class="param-box spring-box" id="springEnergyBox" hidden>
+            <div class="param-header" style="color:var(--c-kin);">
+              <span>🌀 Molla compressa (carrelli fermi: v₁,i = v₂,i = 0)</span>
+            </div>
+            <div class="control-row">
+              <label for="rngEspring">E_molla (J)</label>
+              <input type="range" id="rngEspring" min="0.2" max="5.0" step="0.05" value="0.75">
+              <input type="number" id="numEspring" min="0.2" max="5.0" step="0.05" value="0.75">
+            </div>
+          </div>
+
+          <div style="margin:12px 0;">
+            <strong style="font-size:0.83rem; color:var(--text-secondary);">⚡ Preset Prove Guidate:</strong>
+            <div class="preset-strip" id="presetStrip"></div>
+          </div>
+
+          <button type="button" class="btn-primary btn-record" id="btnRecordTrial" disabled>
+            📥 Registra Prova nella Tabella Dati
+          </button>
+          <p id="recordHint" style="margin:7px 0 0; font-size:0.79rem; color:var(--text-muted); text-align:center;">
+            Premi <strong>Avvia Urto</strong> e attendi lo scontro per sbloccare la registrazione dei dati.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ FASE 3: PROTOCOLLO GUIDATO ══════════════════ -->
+  <section role="tabpanel" id="panel-protocollo" aria-labelledby="tab-protocollo" hidden="until-found">
+    <div class="panel-inner">
+      <div class="card progress-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="card-title" style="margin:0;">📋 Protocollo Sperimentale Guidato (per la Relazione)</h2>
+            <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-secondary);">
+              Carica ogni prova nel simulatore, osserva i vettori e i numeri Prima/Dopo, poi clicca <strong>Registra Prova</strong> per popolare automaticamente la tua tabella dati.
+            </p>
+          </div>
+          <span class="badge badge-green" id="protocolProgressLabel">0 / 5 prove obbligatorie registrate</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="protocolProgressBar"></div>
+        </div>
+      </div>
+
+      <div class="protocol-grid" id="protocolCards"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ FASE 4: TABELLA DATI & EXPORT ══════════════════ -->
+  <section role="tabpanel" id="panel-dati" aria-labelledby="tab-dati" hidden="until-found">
+    <div class="panel-inner">
+      <section class="card">
+        <h2 class="card-title">🧑‍🔬 Intestazione Studente (inclusa nella stampa A4)</h2>
+        <div class="student-meta-grid">
+          <div class="field-group">
+            <label for="inpStudentName">Nome e Cognome</label>
+            <input type="text" id="inpStudentName" placeholder="Es. Marco Rossi">
+          </div>
+          <div class="field-group">
+            <label for="inpStudentClass">Classe (ISS Giordano Bruno)</label>
+            <input type="text" id="inpStudentClass" placeholder="Es. 2°A">
+          </div>
+          <div class="field-group">
+            <label for="inpStudentDate">Data esperienza</label>
+            <input type="date" id="inpStudentDate">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="export-toolbar no-print" style="margin-bottom:14px;">
+          <div>
+            <h2 class="card-title" style="margin:0;">📑 Tabella Raccolta Dati Sperimentali</h2>
+            <p style="margin:2px 0 0; font-size:0.84rem; color:var(--text-muted);">
+              I dati vengono salvati automaticamente sul PC del browser e formattati con virgola decimale italiana.
+            </p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn-secondary" id="btnCopyTsv">📋 Copia per Excel / Word</button>
+            <button type="button" class="btn-secondary" id="btnExportCsv">⬇️ Scarica CSV (Excel)</button>
+            <button type="button" class="btn-primary" id="btnPrintData">🖨️ Stampa Scheda Dati (A4)</button>
+            <button type="button" class="btn-secondary" id="btnClearData" style="color:var(--c-warn);">🗑️ Svuota Tabella</button>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="data-table-caption" class="table-wrapper">
+          <table class="data-table">
+            <caption id="data-table-caption">Dati sperimentali sugli urti — Classe 2ª ISS Giordano Bruno</caption>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tipo di urto</th>
+                <th>m₁ (kg)</th>
+                <th>v₁,i (m/s)</th>
+                <th>m₂ (kg)</th>
+                <th>v₂,i (m/s)</th>
+                <th>v₁,f (m/s)</th>
+                <th>v₂,f (m/s)</th>
+                <th>p_tot,i</th>
+                <th>p_tot,f</th>
+                <th>K_tot,i (J)</th>
+                <th>K_tot,f (J)</th>
+                <th>ΔK (J)</th>
+                <th>% Dissipata</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="dataEmptyState">
+          Nessuna prova ancora registrata. Vai nella scheda <strong>2 · Simulatore Rotaia</strong> o <strong>3 · Protocollo Guidato</strong>, esegui un urto e premi <em>Registra Prova</em>.
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ══════════════════ FASE 5: VERIFICA RAPIDA ══════════════════ -->
+  <section role="tabpanel" id="panel-verifica" aria-labelledby="tab-verifica" hidden="until-found">
+    <div class="panel-inner">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 class="card-title" style="margin:0;">✅ Verifica Rapida prima della Relazione</h2>
+          <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-secondary);">
+            4 domande di autoverifica basate sui concetti de <em>L'Amaldi.verde</em> (Cap. 12) e sui dati appena osservati.
+          </p>
+        </div>
+        <span class="badge badge-purple" id="quizScoreBadge">Punteggio: 0 / 4</span>
+      </div>
+      <div id="quizContainer"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ─────────────────────────────────────────────────────────────────
+     1. FORMATTAZIONE ITALIANA & UTILITÀ
+     ───────────────────────────────────────────────────────────────── */
+  const fmt = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    return val.toFixed(dec).replace('.', ',');
+  };
+
+  const fmtSigned = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    const str = val.toFixed(dec).replace('.', ',');
+    return val > 0 ? `+${str}` : str;
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     2. ACCESSIBLE TABS (modern-web-guidance: tabs + hidden="until-found")
+     ───────────────────────────────────────────────────────────────── */
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+  function selectTab(targetTab, { focus = false } = {}) {
+    tabs.forEach((tab, idx) => {
+      const active = tab === targetTab;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+      const panel = panels[idx];
+      if (active) {
+        panel.removeAttribute('hidden');
+      } else {
+        panel.setAttribute('hidden', 'until-found');
+      }
+    });
+    targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (focus) targetTab.focus();
+    if (targetTab.id === 'tab-sim') {
+      requestAnimationFrame(() => resizeCanvas());
+    }
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        selectTab(tabs[nextIdx], { focus: true });
+      }
+    });
+  });
+
+  panels.forEach((panel, idx) => {
+    panel.addEventListener('beforematch', () => selectTab(tabs[idx]));
+  });
+
+  document.getElementById('btnStartLab').addEventListener('click', () => {
+    selectTab(document.getElementById('tab-sim'), { focus: true });
+  });
+  document.getElementById('btnJumpData').addEventListener('click', () => {
+    selectTab(document.getElementById('tab-dati'), { focus: true });
+  });
+
+  /* ─────────────────────────────────────────────────────────────────
+     3. TEMA & AUDIO WEB API
+     ───────────────────────────────────────────────────────────────── */
+  const btnTheme = document.getElementById('btnTheme');
+  const btnAudio = document.getElementById('btnAudio');
+  let audioEnabled = true;
+  let audioCtx = null;
+
+  btnTheme.addEventListener('click', () => {
+    const dark = document.body.classList.toggle('dark-mode');
+    btnTheme.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btnTheme.textContent = dark ? '☀️ Chiaro' : '🌙 Scuro';
+    drawScene();
+  });
+
+  btnAudio.addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    btnAudio.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+    btnAudio.textContent = audioEnabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+  });
+
+  function playCollisionSound(mode) {
+    if (!audioEnabled) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (mode === 'elastic') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      } else if (mode === 'spring') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.11);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+    } catch (_) {
+      /* Audio API blocked or unavailable */
+    }
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     4. PRESET & PROTOCOLLO GUIDATO (6 PROVE)
+     ───────────────────────────────────────────────────────────────── */
+  const PRESETS = [
+    {
+      id: 'p1',
+      shortLabel: 'Prova 1: Elastico (m₁ = m₂)',
+      title: 'Prova 1 — Urto elastico con masse uguali (secondo carrello fermo)',
+      mandatory: true,
+      objective: 'Verificare il caso classico de L\'Amaldi.verde (p. 379): quando m₁ = m₂ e v₂,i = 0, i due carrelli si scambiano le velocità.',
+      observe: 'Il carrello 1 blu si arresta (v₁,f = 0) e il carrello 2 arancione parte con v₂,f = +2,00 m/s. p_tot e K_tot restano identiche.',
+      mode: 'elastic', e: 1, m1: 1.0, v1: 2.0, m2: 1.0, v2: 0.0, eSpring: 0.75
+    },
+    {
+      id: 'p2',
+      shortLabel: 'Prova 2: Elastico Frontale',
+      title: 'Prova 2 — Urto elastico frontale con masse diverse',
+      mandatory: true,
+      objective: 'Studiare un urto frontale con versi opposti (regola dei segni sull\'asse x) e verificare che Δp_tot = 0 e ΔK = 0 anche se m₁ ≠ m₂.',
+      observe: 'Il carrello leggero (1,0 kg) rimbalza all\'indietro (segno negativo) mentre p_tot resta costante pari a 0,00 kg·m/s.',
+      mode: 'elastic', e: 1, m1: 1.0, v1: 3.0, m2: 2.0, v2: -1.5, eSpring: 0.75
+    },
+    {
+      id: 'p3',
+      shortLabel: 'Prova 3: Tot. Anelastico (fermo)',
+      title: 'Prova 3 — Urto totalmente anelastico su bersaglio fermo',
+      mandatory: true,
+      objective: 'Verificare la formula v_f = (m₁v₁,i + m₂v₂,i)/(m₁ + m₂) quando i carrelli restano agganciati e misurare l\'energia dissipata.',
+      observe: 'I due carrelli proseguono uniti a v_f = +2,00 m/s. La quantità di moto è conservata (+6,00 kg·m/s), ma si dissipa il 33,3% di K.',
+      mode: 'total_inelastic', e: 0, m1: 2.0, v1: 3.0, m2: 1.0, v2: 0.0, eSpring: 0.75
+    },
+    {
+      id: 'p4',
+      shortLabel: 'Prova 4: Tot. Anelastico Frontale',
+      title: 'Prova 4 — Urto totalmente anelastico frontale',
+      mandatory: true,
+      objective: 'Applicare la somma algebrica con velocità opposte quando i due carrelli restano uniti dopo lo scontro.',
+      observe: 'p₁,i = +6,00 e p₂,i = -5,00 → p_tot = +1,00 kg·m/s. Dopo l\'urto procedono insieme lentamente verso destra (+0,25 m/s) dissipando quasi tutta K.',
+      mode: 'total_inelastic', e: 0, m1: 1.5, v1: 4.0, m2: 2.5, v2: -2.0, eSpring: 0.75
+    },
+    {
+      id: 'p5',
+      shortLabel: 'Prova 5: Parz. Anelastico',
+      title: 'Prova 5 — Urto parzialmente anelastico (e = 0,50)',
+      mandatory: true,
+      objective: 'Confrontare un urto reale con deformazione parziale rispetto al caso elastico e a quello totalmente anelastico.',
+      observe: 'I carrelli si separano dopo l\'urto, p_tot si conserva esattamente, ma una quota intermedia di energia cinetica viene dissipata.',
+      mode: 'inelastic', e: 0.5, m1: 1.2, v1: 3.0, m2: 1.8, v2: -1.0, eSpring: 0.75
+    },
+    {
+      id: 'p6',
+      shortLabel: 'Prova 6: Molla (Amaldi p. 377)',
+      title: 'Prova 6 (Approfondimento) — Disintegrazione con molla (Amaldi p. 377)',
+      mandatory: false,
+      objective: 'Osservare due carrelli inizialmente fermi (p_tot,i = 0) spinti da una molla interna: il carrello con massa metà acquista velocità doppia!',
+      observe: 'Con m₁ = 0,50 kg e m₂ = 0,25 kg, tagliando il filo partono in versi opposti con v₂,f = 2·|v₁,f| e p_tot,f = 0,00 kg·m/s.',
+      mode: 'spring', e: 1, m1: 0.5, v1: 0.0, m2: 0.25, v2: 0.0, eSpring: 0.75
+    }
+  ];
+
+  /* ─────────────────────────────────────────────────────────────────
+     5. STATO DEL SIMULATORE & MOTORE FISICO
+     ───────────────────────────────────────────────────────────────── */
+  const TRACK_MIN = -2.0; // metri
+  const TRACK_MAX = 2.0;  // metri
+  const CART_HALF_LEN = 0.22; // metri (semilarghezza fisica per contatto a distanza 0.44 m)
+  const STORAGE_KEY = 'gb_urti_lab_data_v1';
+  const META_KEY = 'gb_urti_lab_meta_v1';
+
+  const state = {
+    mode: 'elastic', // 'elastic' | 'inelastic' | 'total_inelastic' | 'spring'
+    e: 1.0,
+    m1: 1.0,
+    v1i: 2.0,
+    m2: 1.0,
+    v2i: 0.0,
+    eSpring: 0.75,
+    activePresetId: 'p1',
+
+    // Dinamica corrente
+    phase: 'before', // 'before' | 'after'
+    playing: false,
+    speedFactor: 1,
+    x1: -1.05,
+    x2: 0.35,
+    v1: 2.0,
+    v2: 0.0,
+    v1f: 0.0,
+    v2f: 2.0,
+    impactFlash: 0,
+    particles: [],
+    lastTs: null,
+    rafId: null
+  };
+
+  function computeAnalyticalOutcomes() {
+    const { mode, m1, m2, v1i, v2i, eSpring } = state;
+    if (mode === 'spring') {
+      const v1f = -Math.sqrt((2 * eSpring * m2) / (m1 * (m1 + m2)));
+      const v2f = Math.sqrt((2 * eSpring * m1) / (m2 * (m1 + m2)));
+      return { v1f, v2f, canCollide: true };
+    }
+    const e = mode === 'elastic' ? 1 : (mode === 'total_inelastic' ? 0 : state.e);
+    const canCollide = v1i > v2i + 1e-6;
+    if (!canCollide) {
+      return { v1f: v1i, v2f: v2i, canCollide: false };
+    }
+    const v1f = (m1 * v1i + m2 * v2i - m2 * e * (v1i - v2i)) / (m1 + m2);
+    const v2f = (m1 * v1i + m2 * v2i + m1 * e * (v1i - v2i)) / (m1 + m2);
+    return { v1f, v2f, canCollide: true };
+  }
+
+  function resetSimulation() {
+    state.playing = false;
+    state.phase = 'before';
+    state.impactFlash = 0;
+    state.particles = [];
+    state.lastTs = null;
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+
+    if (state.mode === 'spring') {
+      state.v1i = 0;
+      state.v2i = 0;
+      state.x1 = -CART_HALF_LEN - 0.03;
+      state.x2 = CART_HALF_LEN + 0.03;
+      state.v1 = 0;
+      state.v2 = 0;
+    } else {
+      // Posizioni iniziali scelte in modo che l'urto avvenga vicino al centro rotaia
+      if (state.v1i > 0 && state.v2i <= 0) {
+        state.x1 = -1.15;
+        state.x2 = state.v2i === 0 ? 0.25 : 0.95;
+      } else if (state.v1i >= 0 && state.v2i > 0) {
+        state.x1 = -1.45;
+        state.x2 = -0.35;
+      } else {
+        state.x1 = 0.20;
+        state.x2 = 1.35;
+      }
+      state.v1 = state.v1i;
+      state.v2 = state.v2i;
+    }
+
+    const res = computeAnalyticalOutcomes();
+    state.v1f = res.v1f;
+    state.v2f = res.v2f;
+
+    updateControlsVisibility();
+    updateTelemetry();
+    updatePlaybackUI();
+    drawScene();
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     6. SYNC CONTROLLI UI <-> STATO
+     ───────────────────────────────────────────────────────────────── */
+  const elModeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+  const elModeBadge = document.getElementById('simModeBadge');
+  const elElasticityRow = document.getElementById('elasticityRow');
+  const elSpringBox = document.getElementById('springEnergyBox');
+  const elRowV1 = document.getElementById('rowV1');
+  const elRowV2 = document.getElementById('rowV2');
+  const elNoColAlert = document.getElementById('noCollisionAlert');
+
+  function updateControlsVisibility() {
+    const isSpring = state.mode === 'spring';
+    const isInelastic = state.mode === 'inelastic';
+    elElasticityRow.hidden = !isInelastic;
+    elSpringBox.hidden = !isSpring;
+    elRowV1.style.opacity = isSpring ? '0.45' : '1';
+    elRowV2.style.opacity = isSpring ? '0.45' : '1';
+    document.getElementById('rngV1').disabled = isSpring;
+    document.getElementById('numV1').disabled = isSpring;
+    document.getElementById('rngV2').disabled = isSpring;
+    document.getElementById('numV2').disabled = isSpring;
+
+    elModeBtns.forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode ? 'true' : 'false');
+    });
+
+    const modeLabels = {
+      elastic: 'Urto Elastico (e = 1)',
+      inelastic: `Urto Anelastico (e = ${fmt(state.e, 2)})`,
+      total_inelastic: 'Urto Totalmente Anelastico (e = 0)',
+      spring: 'Disintegrazione con Molla (Amaldi p. 377)'
+    };
+    elModeBadge.textContent = modeLabels[state.mode];
+
+    const { canCollide } = computeAnalyticalOutcomes();
+    elNoColAlert.hidden = isSpring || canCollide;
+  }
+
+  function bindPair(rangeId, numId, key, dec = 1) {
+    const r = document.getElementById(rangeId);
+    const n = document.getElementById(numId);
+    const sync = (rawVal) => {
+      const min = parseFloat(r.min);
+      const max = parseFloat(r.max);
+      let v = parseFloat(rawVal);
+      if (Number.isNaN(v)) return;
+      v = Math.max(min, Math.min(max, v));
+      r.value = v;
+      n.value = v.toFixed(dec);
+      state[key] = v;
+      state.activePresetId = null;
+      refreshPresetActive();
+      resetSimulation();
+    };
+    r.addEventListener('input', () => sync(r.value));
+    n.addEventListener('change', () => sync(n.value));
+  }
+
+  bindPair('rngM1', 'numM1', 'm1', 2);
+  bindPair('rngV1', 'numV1', 'v1i', 1);
+  bindPair('rngM2', 'numM2', 'm2', 2);
+  bindPair('rngV2', 'numV2', 'v2i', 1);
+  bindPair('rngE', 'numE', 'e', 2);
+  bindPair('rngEspring', 'numEspring', 'eSpring', 2);
+
+  function setInputsFromState() {
+    document.getElementById('rngM1').value = state.m1;
+    document.getElementById('numM1').value = state.m1.toFixed(2);
+    document.getElementById('rngV1').value = state.v1i;
+    document.getElementById('numV1').value = state.v1i.toFixed(1);
+    document.getElementById('rngM2').value = state.m2;
+    document.getElementById('numM2').value = state.m2.toFixed(2);
+    document.getElementById('rngV2').value = state.v2i;
+    document.getElementById('numV2').value = state.v2i.toFixed(1);
+    document.getElementById('rngE').value = state.e;
+    document.getElementById('numE').value = state.e.toFixed(2);
+    document.getElementById('rngEspring').value = state.eSpring;
+    document.getElementById('numEspring').value = state.eSpring.toFixed(2);
+  }
+
+  elModeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      if (state.mode === 'elastic') state.e = 1;
+      else if (state.mode === 'total_inelastic') state.e = 0;
+      else if (state.mode === 'inelastic' && (state.e <= 0 || state.e >= 1)) state.e = 0.5;
+      state.activePresetId = null;
+      refreshPresetActive();
+      setInputsFromState();
+      resetSimulation();
+    });
+  });
+
+  function loadPreset(preset) {
+    state.mode = preset.mode;
+    state.e = preset.e;
+    state.m1 = preset.m1;
+    state.v1i = preset.v1;
+    state.m2 = preset.m2;
+    state.v2i = preset.v2;
+    state.eSpring = preset.eSpring;
+    state.activePresetId = preset.id;
+    refreshPresetActive();
+    setInputsFromState();
+    resetSimulation();
+  }
+
+  const presetStrip = document.getElementById('presetStrip');
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'preset-pill';
+    b.dataset.presetId = p.id;
+    b.textContent = p.shortLabel;
+    b.addEventListener('click', () => loadPreset(p));
+    presetStrip.appendChild(b);
+  });
+
+  function refreshPresetActive() {
+    presetStrip.querySelectorAll('.preset-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.presetId === state.activePresetId);
+    });
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     7. TELEMETRIA PRIMA / DOPO & GRAFICI A BARRE
+     ───────────────────────────────────────────────────────────────── */
+  function updateTelemetry() {
+    const { m1, m2, v1i, v2i, v1f, v2f, mode } = state;
+    const p1i = m1 * v1i;
+    const p2i = m2 * v2i;
+    const pti = p1i + p2i;
+    const p1f = m1 * v1f;
+    const p2f = m2 * v2f;
+    const ptf = p1f + p2f;
+
+    const k1i = 0.5 * m1 * v1i * v1i;
+    const k2i = 0.5 * m2 * v2i * v2i;
+    const kti = k1i + k2i;
+    const k1f = 0.5 * m1 * v1f * v1f;
+    const k2f = 0.5 * m2 * v2f * v2f;
+    const ktf = k1f + k2f;
+
+    const dP = ptf - pti;
+    const dK = ktf - kti;
+    const pctLoss = kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0;
+
+    document.getElementById('t-v1i').textContent = fmtSigned(v1i);
+    document.getElementById('t-v1f').textContent = fmtSigned(v1f);
+    document.getElementById('t-p1i').textContent = fmtSigned(p1i);
+    document.getElementById('t-p1f').textContent = fmtSigned(p1f);
+    document.getElementById('t-k1i').textContent = fmt(k1i);
+    document.getElementById('t-k1f').textContent = fmt(k1f);
+
+    document.getElementById('t-v2i').textContent = fmtSigned(v2i);
+    document.getElementById('t-v2f').textContent = fmtSigned(v2f);
+    document.getElementById('t-p2i').textContent = fmtSigned(p2i);
+    document.getElementById('t-p2f').textContent = fmtSigned(p2f);
+    document.getElementById('t-k2i').textContent = fmt(k2i);
+    document.getElementById('t-k2f').textContent = fmt(k2f);
+
+    document.getElementById('t-pti').textContent = fmtSigned(pti);
+    document.getElementById('t-ptf').textContent = fmtSigned(ptf);
+    document.getElementById('t-kti').textContent = fmt(kti);
+    document.getElementById('t-ktf').textContent = fmt(ktf);
+
+    document.getElementById('valDeltaP').textContent = `${fmtSigned(dP)} kg·m/s`;
+    const calloutK = document.getElementById('calloutK');
+    const msgK = document.getElementById('msgConsK');
+    document.getElementById('valDeltaK').textContent = `${fmtSigned(dK)} J`;
+
+    calloutK.className = 'stat-callout';
+    if (mode === 'spring') {
+      calloutK.classList.add('boost');
+      msgK.textContent = `⚡ Energia elastica della molla convertita in K (+${fmt(dK)} J)`;
+    } else if (Math.abs(dK) < 0.005) {
+      calloutK.classList.add('ok');
+      msgK.textContent = '✅ Energia cinetica CONSERVATA (urto elastico)';
+    } else {
+      calloutK.classList.add('dissipated');
+      msgK.textContent = `🔥 Energia dissipata: ${fmt(Math.abs(dK))} J (${fmt(pctLoss, 1)}%)`;
+    }
+
+    // Barre animate
+    const maxP = Math.max(Math.abs(pti), Math.abs(ptf), 0.1);
+    const maxK = Math.max(kti, ktf, 0.1);
+    document.getElementById('barPBefore').style.width = `${Math.min(100, (Math.abs(pti) / maxP) * 100)}%`;
+    document.getElementById('lblBarP').textContent = `${fmtSigned(pti)} / ${fmtSigned(ptf)}`;
+    document.getElementById('barKBefore').style.width = `${(kti / maxK) * 100}%`;
+    document.getElementById('lblBarKBefore').textContent = `${fmt(kti)} J`;
+    document.getElementById('barKAfter').style.width = `${(ktf / maxK) * 100}%`;
+    document.getElementById('lblBarKAfter').textContent = `${fmt(ktf)} J`;
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     8. ANIMAZIONE CANVAS ROTAIA A CUSCINO D'ARIA
+     ───────────────────────────────────────────────────────────────── */
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const chkVel = document.getElementById('chkVel');
+  const chkMom = document.getElementById('chkMom');
+  const chkCM = document.getElementById('chkCM');
+
+  [chkVel, chkMom, chkCM].forEach(c => c.addEventListener('change', () => drawScene()));
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawScene();
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function worldToPx(xMeters, width) {
+    const margin = 44;
+    const span = width - margin * 2;
+    return margin + ((xMeters - TRACK_MIN) / (TRACK_MAX - TRACK_MIN)) * span;
+  }
+
+  function spawnImpactParticles(cx, cy, color) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    for (let i = 0; i < 14; i++) {
+      const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+      const spd = 45 + Math.random() * 85;
+      state.particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        life: 1.0,
+        color
+      });
+    }
+  }
+
+  function drawArrow(x1, y1, dx, color, label) {
+    if (Math.abs(dx) < 8) return;
+    const x2 = x1 + dx;
+    const dir = dx > 0 ? 1 : -1;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - dir * 8, y1);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y1);
+    ctx.lineTo(x2 - dir * 10, y1 - 5.5);
+    ctx.lineTo(x2 - dir * 10, y1 + 5.5);
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = '700 11.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, (x1 + x2) / 2, y1 - 8);
+    }
+    ctx.restore();
+  }
+
+  function drawCart(xPx, trackY, mass, color, label, bumperType, isLeft, coupled) {
+    const w = 64 + Math.min(26, mass * 4.5);
+    const h = 38 + Math.min(18, mass * 3.2);
+    const x0 = xPx - w / 2;
+    const y0 = trackY - h - 8;
+
+    ctx.save();
+    // Pesi impilati proporzionali alla massa
+    const weights = Math.max(1, Math.min(4, Math.round(mass)));
+    ctx.fillStyle = document.body.classList.contains('dark-mode') ? '#334155' : '#cbd5e1';
+    for (let i = 0; i < weights; i++) {
+      const ww = w * 0.44;
+      ctx.fillRect(xPx - ww / 2, y0 - (i + 1) * 5, ww, 4);
+    }
+
+    // Corpo carrello
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, w, h, 8);
+    ctx.fill();
+
+    // Etichetta massa
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 13px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, xPx, y0 + h / 2 - 2);
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
+    ctx.fillText(`${fmt(mass, 2)} kg`, xPx, y0 + h / 2 + 13);
+
+    // Pattini ad aria
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x0 + 8, trackY - 8, w - 16, 6);
+
+    // Respingente sul lato d'urto
+    const bx = isLeft ? x0 + w : x0;
+    const by = y0 + h / 2;
+    if (bumperType === 'elastic') {
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(bx + (isLeft ? 3 : -3), by, 7, isLeft ? -Math.PI / 2 : Math.PI / 2, isLeft ? Math.PI / 2 : -Math.PI / 2);
+      ctx.stroke();
+    } else if (bumperType === 'inelastic') {
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(bx + (isLeft ? 0 : -6), by - 9, 6, 18);
+    } else if (bumperType === 'total_inelastic') {
+      ctx.fillStyle = coupled ? '#16a34a' : '#dc2626';
+      ctx.fillRect(bx + (isLeft ? 0 : -6), by - 10, 6, 20);
+    }
+    ctx.restore();
+    return { topY: y0 - weights * 5, midY: y0 + h / 2, w };
+  }
+
+  function drawScene() {
+    const rect = canvas.getBoundingClientRect();
+    const W = rect.width || 900;
+    const H = rect.height || 300;
+    const dark = document.body.classList.contains('dark-mode');
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Sfondo griglia leggera
+    ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    const trackY = H - 62;
+    const margin = 44;
+
+    // Righello e asse x graduato
+    ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+    ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+    ctx.lineWidth = 1;
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+
+    for (let m = -2.0; m <= 2.001; m += 0.5) {
+      const px = worldToPx(m, W);
+      ctx.beginPath();
+      ctx.moveTo(px, trackY + 12);
+      ctx.lineTo(px, trackY + 20);
+      ctx.stroke();
+      ctx.fillText(`${fmt(m, 1)} m`, px, trackY + 34);
+    }
+
+    // Freccia +x
+    drawArrow(W - 115, trackY + 46, 70, dark ? '#38bdf8' : '#0284c7', '+x');
+
+    // Fotocellule ottiche a -0.80 m e +0.80 m
+    [-0.8, 0.8].forEach((gx, idx) => {
+      const px = worldToPx(gx, W);
+      ctx.save();
+      ctx.strokeStyle = dark ? 'rgba(56,189,248,0.4)' : 'rgba(2,132,199,0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(px, 42);
+      ctx.lineTo(px, trackY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = dark ? '#1e293b' : '#e2e8f0';
+      ctx.fillRect(px - 14, 24, 28, 16);
+      ctx.fillStyle = dark ? '#38bdf8' : '#0284c7';
+      ctx.font = '700 10px "IBM Plex Mono", monospace';
+      ctx.fillText(`F${idx + 1}`, px, 35);
+      ctx.restore();
+    });
+
+    // Barra rotaia a cuscino d'aria
+    const grad = ctx.createLinearGradient(0, trackY, 0, trackY + 12);
+    grad.addColorStop(0, dark ? '#475569' : '#94a3b8');
+    grad.addColorStop(1, dark ? '#1e293b' : '#cbd5e1');
+    ctx.fillStyle = grad;
+    ctx.fillRect(margin - 12, trackY, W - (margin - 12) * 2, 11);
+
+    // Fori aria compressa
+    ctx.fillStyle = dark ? '#38bdf8' : '#0284c7';
+    for (let px = margin; px <= W - margin; px += 22) {
+      ctx.fillRect(px - 1, trackY + 4, 2, 2);
+    }
+
+    // Posizioni dei carrelli
+    const px1 = worldToPx(state.x1, W);
+    const px2 = worldToPx(state.x2, W);
+    const col1 = dark ? '#60a5fa' : '#2563eb';
+    const col2 = dark ? '#fb923c' : '#ea580c';
+    const coupled = state.mode === 'total_inelastic' && state.phase === 'after';
+
+    // Molla & filo rosso se modalità Disintegrazione prima dell'esplosione
+    if (state.mode === 'spring' && state.phase === 'before') {
+      const midX = (px1 + px2) / 2;
+      ctx.save();
+      ctx.strokeStyle = '#7c3aed';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = -3; i <= 3; i++) {
+        const sx = midX + i * 4;
+        const sy = trackY - 26 + (i % 2 === 0 ? -6 : 6);
+        if (i === -3) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(midX - 16, trackY - 38);
+      ctx.lineTo(midX + 16, trackY - 38);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const c1 = drawCart(px1, trackY, state.m1, col1, 'm₁', state.mode, true, coupled);
+    const c2 = drawCart(px2, trackY, state.m2, col2, 'm₂', state.mode, false, coupled);
+
+    // Vettori velocità
+    if (chkVel.checked) {
+      const scaleV = 22;
+      drawArrow(px1, c1.topY - 14, state.v1 * scaleV, col1, `v₁=${fmtSigned(state.v1, 2)}`);
+      drawArrow(px2, c2.topY - 14, state.v2 * scaleV, col2, `v₂=${fmtSigned(state.v2, 2)}`);
+    }
+
+    // Vettori quantità di moto
+    if (chkMom.checked) {
+      const scaleP = 12;
+      const p1 = state.m1 * state.v1;
+      const p2 = state.m2 * state.v2;
+      drawArrow(px1, c1.topY - 36, p1 * scaleP, dark ? '#4ade80' : '#16a34a', `p₁=${fmtSigned(p1, 2)}`);
+      drawArrow(px2, c2.topY - 36, p2 * scaleP, dark ? '#4ade80' : '#16a34a', `p₂=${fmtSigned(p2, 2)}`);
+    }
+
+    // Centro di massa (CM)
+    if (chkCM.checked) {
+      const xCM = (state.m1 * state.x1 + state.m2 * state.x2) / (state.m1 + state.m2);
+      const pxCM = worldToPx(xCM, W);
+      ctx.save();
+      ctx.fillStyle = '#7c3aed';
+      ctx.beginPath();
+      ctx.arc(pxCM, trackY - 6, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CM', pxCM, trackY - 16);
+      ctx.restore();
+    }
+
+    // Shockwave / particelle impatto
+    if (state.impactFlash > 0) {
+      const midPx = (px1 + px2) / 2;
+      ctx.save();
+      ctx.strokeStyle = state.mode === 'elastic' ? 'rgba(22,163,74,0.7)' : 'rgba(234,88,12,0.7)';
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = state.impactFlash;
+      ctx.beginPath();
+      ctx.arc(midPx, trackY - 26, (1 - state.impactFlash) * 44 + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    state.particles.forEach(pt => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Telemetria live sovrapposta in alto
+    ctx.save();
+    ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`v₁ = ${fmtSigned(state.v1)} m/s   v₂ = ${fmtSigned(state.v2)} m/s`, 16, 18);
+    ctx.textAlign = 'right';
+    const ptNow = state.m1 * state.v1 + state.m2 * state.v2;
+    ctx.fillText(`p_tot = ${fmtSigned(ptNow)} kg·m/s`, W - 16, 18);
+    ctx.restore();
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     9. LOOP ANIMAZIONE & COLLISION DETECTION ANALITICA
+     ───────────────────────────────────────────────────────────────── */
+  const btnPlayPause = document.getElementById('btnPlayPause');
+  const btnReset = document.getElementById('btnReset');
+  const btnRecordTrial = document.getElementById('btnRecordTrial');
+  const recordHint = document.getElementById('recordHint');
+  const simPhaseChip = document.getElementById('simPhaseChip');
+  const simPhaseLabel = document.getElementById('simPhaseLabel');
+
+  function updatePlaybackUI() {
+    btnPlayPause.textContent = state.playing ? '⏸ Pausa' : (state.phase === 'after' ? '▶ Continua' : '▶ Avvia Urto');
+    simPhaseChip.className = 'status-chip';
+    if (state.impactFlash > 0.2) {
+      simPhaseChip.classList.add('impact');
+      simPhaseLabel.textContent = state.mode === 'spring' ? 'SCATTO MOLLA!' : 'URTO!';
+    } else if (state.phase === 'after') {
+      simPhaseChip.classList.add('after');
+      simPhaseLabel.textContent = 'DOPO L\'URTO';
+    } else {
+      simPhaseLabel.textContent = 'PRIMA DELL\'URTO';
+    }
+
+    const canRecord = state.phase === 'after';
+    btnRecordTrial.disabled = !canRecord;
+    recordHint.textContent = canRecord
+      ? '✅ Dati pronti! Clicca il pulsante verde per salvare questa prova nella tabella.'
+      : 'Premi Avvia Urto e attendi lo scontro per sbloccare la registrazione dei dati.';
+  }
+
+  function stepAnimation(ts) {
+    if (!state.playing) return;
+    if (state.lastTs === null) state.lastTs = ts;
+    const rawDt = Math.min(0.04, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+    const dt = rawDt * state.speedFactor;
+
+    const W = canvas.getBoundingClientRect().width || 900;
+    const trackY = (canvas.getBoundingClientRect().height || 300) - 62;
+
+    if (state.mode === 'spring' && state.phase === 'before') {
+      // Scatto immediato della molla all'avvio
+      state.phase = 'after';
+      state.v1 = state.v1f;
+      state.v2 = state.v2f;
+      state.impactFlash = 1.0;
+      playCollisionSound('spring');
+      spawnImpactParticles(worldToPx(0, W), trackY - 26, '#7c3aed');
+      updatePlaybackUI();
+    } else if (state.phase === 'before') {
+      const nextX1 = state.x1 + state.v1 * dt;
+      const nextX2 = state.x2 + state.v2 * dt;
+      const gap = nextX2 - nextX1;
+      const contactDist = CART_HALF_LEN * 2;
+      if (gap <= contactDist && state.v1 > state.v2) {
+        // Sotto-passo analitico al momento esatto del contatto
+        const curGap = state.x2 - state.x1 - contactDist;
+        const relV = state.v1 - state.v2;
+        const dtHit = Math.max(0, Math.min(dt, curGap / relV));
+        const x1Hit = state.x1 + state.v1 * dtHit;
+        const x2Hit = x1Hit + contactDist;
+        const remDt = dt - dtHit;
+
+        state.phase = 'after';
+        state.v1 = state.v1f;
+        state.v2 = state.v2f;
+        state.x1 = x1Hit + state.v1 * remDt;
+        state.x2 = x2Hit + state.v2 * remDt;
+        state.impactFlash = 1.0;
+        playCollisionSound(state.mode);
+        const midPx = worldToPx((x1Hit + x2Hit) / 2, W);
+        spawnImpactParticles(midPx, trackY - 26, state.mode === 'elastic' ? '#16a34a' : '#ea580c');
+        updatePlaybackUI();
+      } else {
+        state.x1 = nextX1;
+        state.x2 = nextX2;
+      }
+    } else {
+      state.x1 += state.v1 * dt;
+      state.x2 += state.v2 * dt;
+      if (state.mode === 'total_inelastic') {
+        state.x2 = state.x1 + CART_HALF_LEN * 2;
+      }
+    }
+
+    // Aggiorna particelle e flash
+    if (state.impactFlash > 0) {
+      state.impactFlash = Math.max(0, state.impactFlash - rawDt * 2.2);
+      if (state.impactFlash === 0) updatePlaybackUI();
+    }
+    state.particles.forEach(pt => {
+      pt.x += pt.vx * rawDt;
+      pt.y += pt.vy * rawDt;
+      pt.vy += 180 * rawDt;
+      pt.life -= rawDt * 1.8;
+    });
+    state.particles = state.particles.filter(pt => pt.life > 0);
+
+    // Stop automatico ai finecorsa della rotaia
+    if (state.x1 < TRACK_MIN + 0.12 || state.x2 > TRACK_MAX - 0.12) {
+      state.x1 = Math.max(TRACK_MIN + 0.12, Math.min(TRACK_MAX - 0.56, state.x1));
+      state.x2 = Math.min(TRACK_MAX - 0.12, Math.max(TRACK_MIN + 0.56, state.x2));
+      state.playing = false;
+      updatePlaybackUI();
+      drawScene();
+      return;
+    }
+
+    drawScene();
+    state.rafId = requestAnimationFrame(stepAnimation);
+  }
+
+  btnPlayPause.addEventListener('click', () => {
+    const { canCollide } = computeAnalyticalOutcomes();
+    if (state.mode !== 'spring' && !canCollide && state.phase === 'before') {
+      showToast('Imposta v₁,i > v₂,i affinché i carrelli si urtino!');
+      return;
+    }
+    if (state.x1 <= TRACK_MIN + 0.14 || state.x2 >= TRACK_MAX - 0.14) {
+      resetSimulation();
+    }
+    state.playing = !state.playing;
+    state.lastTs = null;
+    updatePlaybackUI();
+    if (state.playing) {
+      state.rafId = requestAnimationFrame(stepAnimation);
+    }
+  });
+
+  btnReset.addEventListener('click', () => resetSimulation());
+
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.speedFactor = parseFloat(btn.dataset.speed);
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+    });
+  });
+
+  /* ─────────────────────────────────────────────────────────────────
+     10. RACCOLTA DATI, PROTOCOLLO GUIDATO & EXPORT EXCEL / CSV / STAMPA
+     ───────────────────────────────────────────────────────────────── */
+  let recordedTrials = [];
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) recordedTrials = JSON.parse(saved);
+  } catch (_) {
+    recordedTrials = [];
+  }
+
+  function saveTrials() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recordedTrials));
+    } catch (_) {}
+    renderDataTable();
+    renderProtocolCards();
+  }
+
+  function getModeShortName(mode, e) {
+    if (mode === 'elastic') return 'Elastico (e=1)';
+    if (mode === 'total_inelastic') return 'Tot. Anelastico (e=0)';
+    if (mode === 'spring') return 'Molla (Amaldi p.377)';
+    return `Anelastico (e=${fmt(e, 2)})`;
+  }
+
+  btnRecordTrial.addEventListener('click', () => {
+    if (state.phase !== 'after') return;
+    const { m1, m2, v1i, v2i, v1f, v2f, mode, e } = state;
+    const pti = m1 * v1i + m2 * v2i;
+    const ptf = m1 * v1f + m2 * v2f;
+    const kti = 0.5 * m1 * v1i * v1i + 0.5 * m2 * v2i * v2i;
+    const ktf = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
+    const dK = ktf - kti;
+    const pctLoss = mode === 'spring' ? 0 : (kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0);
+
+    recordedTrials.push({
+      id: Date.now(),
+      presetId: state.activePresetId,
+      tipo: getModeShortName(mode, e),
+      m1, v1i, m2, v2i, v1f, v2f,
+      pti, ptf, kti, ktf, dK, pctLoss
+    });
+    saveTrials();
+    showToast(`✅ Prova #${recordedTrials.length} registrata nella Tabella Dati!`);
+  });
+
+  function renderDataTable() {
+    document.getElementById('headerTrialCount').textContent = recordedTrials.length;
+    const tbody = document.getElementById('dataTableBody');
+    const empty = document.getElementById('dataEmptyState');
+    tbody.innerHTML = '';
+
+    if (recordedTrials.length === 0) {
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+
+    recordedTrials.forEach((row, idx) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = `#${idx + 1}`;
+      tr.appendChild(th);
+
+      const cells = [
+        row.tipo,
+        fmt(row.m1, 2),
+        fmtSigned(row.v1i, 2),
+        fmt(row.m2, 2),
+        fmtSigned(row.v2i, 2),
+        fmtSigned(row.v1f, 2),
+        fmtSigned(row.v2f, 2),
+        fmtSigned(row.pti, 2),
+        fmtSigned(row.ptf, 2),
+        fmt(row.kti, 2),
+        fmt(row.ktf, 2),
+        fmtSigned(row.dK, 2),
+        row.tipo.startsWith('Molla') ? '—' : `${fmt(Math.max(0, row.pctLoss), 1)}%`
+      ];
+
+      cells.forEach(val => {
+        const td = document.createElement('td');
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+
+      const tdAct = document.createElement('td');
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn-del-row';
+      btnDel.textContent = 'Elimina';
+      btnDel.setAttribute('aria-label', `Elimina prova ${idx + 1}`);
+      btnDel.addEventListener('click', () => {
+        recordedTrials.splice(idx, 1);
+        saveTrials();
+        showToast('Riga rimossa dalla tabella.');
+      });
+      tdAct.appendChild(btnDel);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderProtocolCards() {
+    const donePresetIds = new Set(recordedTrials.map(r => r.presetId).filter(Boolean));
+    const mandatoryCount = PRESETS.filter(p => p.mandatory).length;
+    const mandatoryDone = PRESETS.filter(p => p.mandatory && donePresetIds.has(p.id)).length;
+
+    document.getElementById('protocolProgressLabel').textContent = `${mandatoryDone} / ${mandatoryCount} prove obbligatorie registrate`;
+    document.getElementById('protocolProgressBar').style.width = `${(mandatoryDone / mandatoryCount) * 100}%`;
+
+    const container = document.getElementById('protocolCards');
+    container.innerHTML = '';
+
+    PRESETS.forEach(p => {
+      const isDone = donePresetIds.has(p.id);
+      const card = document.createElement('article');
+      card.className = `card protocol-card ${isDone ? 'done' : ''}`;
+      card.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span class="badge ${p.mandatory ? 'badge-blue' : 'badge-purple'}">${p.mandatory ? 'Obbligatoria' : 'Approfondimento'}</span>
+            <span class="badge ${isDone ? 'badge-green' : 'badge-amber'}">${isDone ? '✅ Registrata' : '⏳ Da eseguire'}</span>
+          </div>
+          <h3 style="margin:0 0 6px; font-size:0.98rem;">${p.title}</h3>
+          <p style="margin:0 0 6px; font-size:0.86rem; color:var(--text-secondary);"><strong>Obiettivo:</strong> ${p.objective}</p>
+          <p style="margin:0 0 8px; font-size:0.84rem; color:var(--text-muted);"><strong>Parametri:</strong> m₁=${fmt(p.m1, 2)} kg, v₁,i=${fmtSigned(p.v1, 1)} m/s, m₂=${fmt(p.m2, 2)} kg, v₂,i=${fmtSigned(p.v2, 1)} m/s${p.mode === 'spring' ? `, E_molla=${fmt(p.eSpring, 2)} J` : ''}</p>
+          <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);"><strong>Cosa osservare:</strong> ${p.observe}</p>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn-primary" style="width:100%;">▶ Carica nel Simulatore</button>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        loadPreset(p);
+        selectTab(document.getElementById('tab-sim'), { focus: true });
+        showToast(`Caricata ${p.shortLabel}. Premi "Avvia Urto"!`);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  // Metadati studente salvati localmente
+  const inpName = document.getElementById('inpStudentName');
+  const inpClass = document.getElementById('inpStudentClass');
+  const inpDate = document.getElementById('inpStudentDate');
+  try {
+    const m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+    if (m.name) inpName.value = m.name;
+    if (m.cls) inpClass.value = m.cls;
+    inpDate.value = m.date || new Date().toISOString().slice(0, 10);
+  } catch (_) {
+    inpDate.value = new Date().toISOString().slice(0, 10);
+  }
+  [inpName, inpClass, inpDate].forEach(el => {
+    el.addEventListener('input', () => {
+      try {
+        localStorage.setItem(META_KEY, JSON.stringify({
+          name: inpName.value,
+          cls: inpClass.value,
+          date: inpDate.value
+        }));
+      } catch (_) {}
+    });
+  });
+
+  function buildTabularRows(sep) {
+    const header = [
+      'N', 'Tipo di urto', 'm1 (kg)', 'v1,i (m/s)', 'm2 (kg)', 'v2,i (m/s)',
+      'v1,f (m/s)', 'v2,f (m/s)', 'p_tot,i (kg*m/s)', 'p_tot,f (kg*m/s)',
+      'K_tot,i (J)', 'K_tot,f (J)', 'Delta K (J)', '% Dissipata'
+    ].join(sep);
+    const lines = recordedTrials.map((r, i) => [
+      i + 1, r.tipo, fmt(r.m1, 2), fmtSigned(r.v1i, 2), fmt(r.m2, 2), fmtSigned(r.v2i, 2),
+      fmtSigned(r.v1f, 2), fmtSigned(r.v2f, 2), fmtSigned(r.pti, 2), fmtSigned(r.ptf, 2),
+      fmt(r.kti, 2), fmt(r.ktf, 2), fmtSigned(r.dK, 2),
+      r.tipo.startsWith('Molla') ? '-' : `${fmt(Math.max(0, r.pctLoss), 1)}%`
+    ].join(sep));
+    return [header, ...lines].join('\r\n');
+  }
+
+  document.getElementById('btnCopyTsv').addEventListener('click', async () => {
+    if (!recordedTrials.length) { showToast('Nessun dato da copiare!'); return; }
+    try {
+      await navigator.clipboard.writeText(buildTabularRows('\t'));
+      showToast('📋 Tabella copiata! Incolla direttamente su Excel o Word.');
+    } catch (_) {
+      showToast('Impossibile copiare negli appunti: usa Scarica CSV.');
+    }
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    if (!recordedTrials.length) { showToast('Nessun dato da esportare!'); return; }
+    const csv = '\uFEFF' + buildTabularRows(';');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dati_urti_${(inpClass.value || '2a').replace(/\s+/g, '_')}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('⬇️ File CSV scaricato!');
+  });
+
+  document.getElementById('btnPrintData').addEventListener('click', () => {
+    window.print();
+  });
+
+  document.getElementById('btnClearData').addEventListener('click', () => {
+    if (!recordedTrials.length) return;
+    if (confirm('Vuoi davvero cancellare tutte le prove registrate nella tabella?')) {
+      recordedTrials = [];
+      saveTrials();
+      showToast('Tabella svuotata.');
+    }
+  });
+
+  /* ─────────────────────────────────────────────────────────────────
+     11. VERIFICA RAPIDA (4 QUESITI AMALDI)
+     ───────────────────────────────────────────────────────────────── */
+  const QUESTIONS = [
+    {
+      q: '1. Un carrello di massa m₁ = 2,0 kg viaggia verso destra (+3,0 m/s) e un carrello m₂ = 2,0 kg viaggia verso sinistra (−3,0 m/s). Quanto vale la quantità di moto totale p_tot?',
+      opts: ['+12,0 kg·m/s', '0,00 kg·m/s', '+6,0 kg·m/s', '−6,0 kg·m/s'],
+      ans: 1,
+      exp: 'p₁ = +2,0 · 3,0 = +6,0 kg·m/s; p₂ = 2,0 · (−3,0) = −6,0 kg·m/s. La somma vettoriale è p_tot = +6,0 + (−6,0) = 0,00 kg·m/s.'
+    },
+    {
+      q: '2. In un urto isolato sulla rotaia senza attrito, quale grandezza fisica si conserva SEMPRE (sia negli urti elastici sia in quelli anelastici)?',
+      opts: ['L\'energia cinetica totale K_tot', 'La velocità di ciascun carrello', 'La quantità di moto totale p_tot', 'La somma delle masse al quadrato'],
+      ans: 2,
+      exp: 'Come afferma L\'Amaldi.verde (p. 379), in ogni urto tra corpi isolati si conserva sempre la quantità di moto totale p_tot. L\'energia cinetica K_tot si conserva solo negli urti elastici.'
+    },
+    {
+      q: '3. Un carrello m₁ = 2,0 kg a velocità v₁,i = +3,0 m/s urta in modo totalmente anelastico un carrello fermo m₂ = 1,0 kg. Con che velocità v_f ripartono attaccati?',
+      opts: ['+1,5 m/s', '+2,0 m/s', '+3,0 m/s', '+6,0 m/s'],
+      ans: 1,
+      exp: 'Dalla formula dell\'urto totalmente anelastico: v_f = (m₁v₁,i + m₂v₂,i)/(m₁ + m₂) = (2,0 · 3,0 + 0)/(2,0 + 1,0) = 6,0 / 3,0 = +2,0 m/s.'
+    },
+    {
+      q: '4. Dai dati raccolti misuri K_tot,i = 10,0 J prima dell\'urto e K_tot,f = 6,0 J dopo l\'urto, con p_tot,i = p_tot,f. Che tipo di urto è avvenuto?',
+      opts: ['Urto elastico perfetto', 'Urto impossibile fisicamente', 'Urto anelastico (4,0 J dissipati)', 'Disintegrazione esplosiva'],
+      ans: 2,
+      exp: 'Poiché p_tot si conserva ma K_tot diminuisce (ΔK = −4,0 J, pari al 40% dissipato in calore/deformazione), si tratta di un urto anelastico.'
+    }
+  ];
+
+  const answeredState = new Array(QUESTIONS.length).fill(null);
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    QUESTIONS.forEach((item, qi) => {
+      const card = document.createElement('article');
+      card.className = 'card quiz-q';
+      const title = document.createElement('p');
+      title.style.fontWeight = '700';
+      title.style.margin = '0';
+      title.textContent = item.q;
+      card.appendChild(title);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'quiz-options';
+      const fb = document.createElement('div');
+      fb.className = 'quiz-feedback';
+      fb.hidden = true;
+
+      item.opts.forEach((optText, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-opt';
+        b.textContent = optText;
+        b.addEventListener('click', () => {
+          answeredState[qi] = oi === item.ans;
+          optsDiv.querySelectorAll('button').forEach((btn, bi) => {
+            btn.disabled = true;
+            if (bi === item.ans) btn.classList.add('correct');
+            else if (bi === oi) btn.classList.add('wrong');
+          });
+          fb.hidden = false;
+          fb.innerHTML = `${oi === item.ans ? '<strong>✅ Esatto!</strong>' : '<strong>❌ Non proprio.</strong>'} ${item.exp}`;
+          const score = answeredState.filter(x => x === true).length;
+          document.getElementById('quizScoreBadge').textContent = `Punteggio: ${score} / ${QUESTIONS.length}`;
+        });
+        optsDiv.appendChild(b);
+      });
+
+      card.appendChild(optsDiv);
+      card.appendChild(fb);
+      container.appendChild(card);
+    });
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     12. INIZIALIZZAZIONE
+     ───────────────────────────────────────────────────────────────── */
+  loadPreset(PRESETS[0]);
+  renderDataTable();
+  renderProtocolCards();
+  renderQuiz();
+
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+})();
+</script>
+</body>
+</html>
