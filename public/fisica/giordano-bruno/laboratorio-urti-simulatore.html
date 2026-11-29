@@ -39,7 +39,7 @@
   --c-amber-bg: #fffbeb;
 
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.12);
   --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
 }
@@ -71,12 +71,10 @@ body.dark-mode {
   --c-amber-bg: rgba(245, 158, 11, 0.14);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   margin: 0;
@@ -167,6 +165,16 @@ html, body {
 
 .icon-btn:hover { border-color: var(--accent); }
 
+.icon-btn.unlocked {
+  border-color: var(--c-ptot);
+  background: var(--c-ptot-bg);
+  color: var(--c-ptot);
+}
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
 /* ── MAIN SHELL & TOP 2-VIEW TABS ── */
 .main-shell {
   max-width: 1360px;
@@ -214,18 +222,13 @@ html, body {
 }
 
 [role="tab"]:hover { color: var(--text-primary); }
-
-[role="tab"][aria-selected="true"] {
-  color: var(--accent);
-}
-
+[role="tab"][aria-selected="true"] { color: var(--accent); }
 [role="tab"][aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 8px 0 8px;
   border-block-end: 3px solid var(--accent);
 }
-
 [role="tab"]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
@@ -251,7 +254,7 @@ html, body {
   gap: 14px;
 }
 
-/* ── COLLAPSIBLE THEORY DRAWER (modern-web-guidance: accordion) ── */
+/* ── COLLAPSIBLE THEORY & HINT DRAWERS (modern-web-guidance: accordion) ── */
 .theory-drawer,
 .hint-drawer {
   background: var(--bg-panel);
@@ -290,9 +293,7 @@ html, body {
 }
 
 .theory-drawer > summary::-webkit-details-marker,
-.hint-drawer > summary::-webkit-details-marker {
-  display: none;
-}
+.hint-drawer > summary::-webkit-details-marker { display: none; }
 
 .theory-drawer > summary::before,
 .hint-drawer > summary::before {
@@ -306,21 +307,15 @@ html, body {
 }
 
 .theory-drawer[open] > summary::before,
-.hint-drawer[open] > summary::before {
-  rotate: 0deg;
-}
+.hint-drawer[open] > summary::before { rotate: 0deg; }
 
 @media (prefers-reduced-motion: no-preference) {
   .theory-drawer > summary::before,
-  .hint-drawer > summary::before {
-    transition: rotate 0.2s ease;
-  }
+  .hint-drawer > summary::before { transition: rotate 0.2s ease; }
 }
 
 .theory-drawer > summary:hover,
-.hint-drawer > summary:hover {
-  background: var(--accent-bg);
-}
+.hint-drawer > summary:hover { background: var(--accent-bg); }
 
 .theory-drawer::details-content,
 .hint-drawer::details-content {
@@ -330,9 +325,7 @@ html, body {
 }
 
 .theory-drawer:not([open])::details-content,
-.hint-drawer:not([open])::details-content {
-  block-size: 0;
-}
+.hint-drawer:not([open])::details-content { block-size: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .theory-drawer::details-content,
@@ -349,8 +342,16 @@ html, body {
 .hint-body {
   padding: 8px 12px 12px;
   border-top: 1px solid var(--border-light);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--text-secondary);
+  overflow-x: auto;
+}
+
+.hint-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+  margin: 6px 0;
 }
 
 /* ── CARDS & GRIDS ── */
@@ -462,12 +463,14 @@ body.dark-mode .btn-primary { color: #082f49; }
 }
 
 .btn-secondary:hover { border-color: var(--accent); }
+.btn-success { background: var(--c-ptot); color: #ffffff; }
+body.dark-mode .btn-success { color: #052e16; }
 
-.btn-success {
-  background: var(--c-ptot);
+.btn-demo {
+  background: var(--c-kin);
   color: #ffffff;
 }
-body.dark-mode .btn-success { color: #052e16; }
+body.dark-mode .btn-demo { color: #1e1b4b; }
 
 /* ── MISSION STEPPER & 3-STEP GUIDE ── */
 .mission-stepper {
@@ -493,17 +496,20 @@ body.dark-mode .btn-success { color: #052e16; }
 }
 
 .mission-pill:hover { border-color: var(--accent); color: var(--text-primary); }
-
 .mission-pill.active {
   border-color: var(--accent);
   background: var(--accent-bg);
   color: var(--accent);
 }
-
 .mission-pill.done:not(.active) {
   border-color: var(--c-ptot);
   background: var(--c-ptot-bg);
   color: var(--c-ptot);
+}
+.mission-pill.demo-pill.active {
+  border-color: var(--c-kin);
+  background: var(--c-kin-bg);
+  color: var(--c-kin);
 }
 
 .guide-card {
@@ -511,13 +517,24 @@ body.dark-mode .btn-success { color: #052e16; }
   padding: 14px 16px;
 }
 
+.guide-card.demo-mode {
+  border-left-color: var(--c-kin);
+}
+
 .guide-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 10px;
+}
+
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 .steps-grid {
@@ -562,7 +579,7 @@ body.dark-mode .btn-success { color: #052e16; }
 
 .step-desc {
   margin: 0;
-  font-size: 0.81rem;
+  font-size: 0.82rem;
   color: var(--text-secondary);
 }
 
@@ -574,8 +591,7 @@ body.dark-mode .btn-success { color: #052e16; }
 }
 
 .target-chip {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
@@ -699,7 +715,6 @@ body.dark-mode .btn-success { color: #052e16; }
 }
 
 .speed-btn + .speed-btn { border-left: 1px solid var(--border-ui); }
-
 .speed-btn[aria-pressed="true"] {
   background: var(--accent);
   color: #ffffff;
@@ -723,9 +738,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   background: var(--bg-panel);
 }
 
-.active-check-card.verified {
-  border-color: var(--c-ptot);
-}
+.active-check-card.verified { border-color: var(--c-ptot); }
 
 .measured-strip {
   display: grid;
@@ -739,12 +752,11 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 }
 
 .measured-box {
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: 8px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-light);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.88rem;
 }
 
 .check-form-grid {
@@ -766,7 +778,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 }
 
 .calc-input-wrap input {
-  width: 135px;
+  width: 140px;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1.5px solid var(--border-ui);
@@ -797,7 +809,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -812,7 +824,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   font-weight: 600;
 }
 
@@ -874,7 +886,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
 .control-row {
   display: grid;
-  grid-template-columns: 76px 1fr 76px;
+  grid-template-columns: 88px 1fr 74px;
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
@@ -882,9 +894,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 .control-row:last-child { margin-bottom: 0; }
 
 .control-row label {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  font-family: var(--font-mono);
 }
 
 .control-row input[type="range"] {
@@ -928,8 +939,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
 .amaldi-table thead th {
   font-family: var(--font-main);
-  font-size: 0.76rem;
-  text-transform: uppercase;
+  font-size: 0.77rem;
   color: var(--text-muted);
   background: var(--bg-subtle);
 }
@@ -971,10 +981,10 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
 .bar-row {
   display: grid;
-  grid-template-columns: 112px 1fr 82px;
+  grid-template-columns: 120px 1fr 86px;
   align-items: center;
   gap: 8px;
-  font-size: 0.79rem;
+  font-size: 0.8rem;
 }
 
 .bar-track {
@@ -992,8 +1002,118 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   transition: width 0.35s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bar-fill { transition: none; }
+@media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+
+/* ── SIMULATED MOUSE CURSOR (ESERCIZIO 0) ── */
+.sim-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sim-cursor {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.cursor-pointer-svg {
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.35));
+}
+
+.cursor-ripple {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--c-kin);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.sim-cursor.clicking .cursor-ripple {
+  animation: demo-click-ring 0.45s ease-out;
+}
+
+@keyframes demo-click-ring {
+  0% { opacity: 0.95; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+
+.cursor-caption {
+  position: absolute;
+  left: 24px;
+  top: 18px;
+  min-width: 220px;
+  max-width: 290px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid var(--c-kin);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: var(--shadow-md);
+}
+
+/* ── TEACHER PASSWORD MODAL DIALOG (modern-web-guidance: dialog) ── */
+dialog.pwd-dialog[open] {
+  border: 1px solid var(--border-ui);
+  border-radius: 14px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  padding: 20px 22px;
+  width: min(420px, calc(100vw - 32px));
+  box-shadow: var(--shadow-md);
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.pwd-dialog h1 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.pwd-dialog input[type="password"] {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  margin-top: 6px;
+}
+
+.pwd-error {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--c-warn);
+}
+
+.pwd-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 /* ── DATA TABLE VIEW (modern-web-guidance: responsive-table) ── */
@@ -1090,9 +1210,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 }
 
 .data-table thead th:first-child,
-.data-table thead th:nth-child(2) {
-  text-align: left;
-}
+.data-table thead th:nth-child(2) { text-align: left; }
 
 .data-table tbody th {
   position: sticky;
@@ -1112,24 +1230,15 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 }
 
 @container (width < 680px) {
-  .data-table,
-  .data-table thead,
-  .data-table tbody,
-  .data-table tr,
-  .data-table th,
-  .data-table td {
-    display: block;
-  }
-
+  .data-table, .data-table thead, .data-table tbody,
+  .data-table tr, .data-table th, .data-table td { display: block; }
   .data-table thead { display: none; }
-
   .data-table tr {
     margin: 10px;
     border: 1px solid var(--border-ui);
     border-radius: 10px;
     overflow: hidden;
   }
-
   .data-table tbody th {
     position: sticky;
     inset-block-start: 0;
@@ -1138,7 +1247,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     border-right: none;
     border-bottom: 1px solid var(--border-ui);
   }
-
   .data-table td {
     display: flex;
     justify-content: space-between;
@@ -1146,7 +1254,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     text-align: right;
     white-space: normal;
   }
-
   .data-table {
     --label-2: "Tipo di urto";
     --label-3: "m₁ (kg)";
@@ -1155,22 +1262,20 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     --label-6: "v₂,i (m/s)";
     --label-7: "v₁,f (m/s)";
     --label-8: "v₂,f (m/s)";
-    --label-9: "p_tot,i (kg·m/s)";
-    --label-10: "p_tot,f (kg·m/s)";
+    --label-9: "p_tot,i";
+    --label-10: "p_tot,f";
     --label-11: "K_tot,i (J)";
     --label-12: "K_tot,f (J)";
     --label-13: "ΔK (J)";
     --label-14: "% Dissipata";
     --label-15: "Azioni";
   }
-
   .data-table td::before {
     font-family: var(--font-main);
     font-weight: 700;
     color: var(--text-muted);
     margin-right: 12px;
   }
-
   .data-table td:nth-child(2)::before { content: var(--label-2) ": "; }
   .data-table td:nth-child(3)::before { content: var(--label-3) ": "; }
   .data-table td:nth-child(4)::before { content: var(--label-4) ": "; }
@@ -1224,7 +1329,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 }
 
 .toast.show { opacity: 1; transform: translateY(0); }
-
 @media (prefers-reduced-motion: reduce) {
   .toast { transform: none; transition: opacity 0.15s ease; }
 }
@@ -1232,9 +1336,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 @media print {
   body { background: #fff !important; color: #000 !important; }
   .app-header, .top-bar-row, .theory-drawer, .no-print, .btn-del-row,
-  .data-table th:last-child, .data-table td:last-child {
-    display: none !important;
-  }
+  .data-table th:last-child, .data-table td:last-child { display: none !important; }
   [role="tabpanel"] { display: none !important; }
   #panel-dati { display: block !important; }
   .main-shell { max-width: 100%; padding: 0; }
@@ -1255,13 +1357,13 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     </div>
   </div>
   <div class="header-actions">
+    <button type="button" class="icon-btn unlocked" id="btnTeacherLock" hidden title="Riblocca gli aiuti docente">🔓 Aiuti sbloccati (Riblocca)</button>
     <button type="button" class="icon-btn" id="btnAudio" aria-pressed="true">🔊 Audio ON</button>
     <button type="button" class="icon-btn" id="btnTheme" aria-pressed="false">🌙 Scuro</button>
   </div>
 </header>
 
 <main class="main-shell">
-  <!-- BARRA PRINCIPALE A 2 SCHEDE FOCALIZZATE -->
   <div class="top-bar-row">
     <nav class="tabs-bar" aria-label="Viste del laboratorio">
       <div class="tablist" role="tablist" aria-label="Sezioni del laboratorio">
@@ -1306,15 +1408,15 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
       <div class="grid-3">
         <div class="mini-theory-card">
-          <span class="badge badge-green">Urto Elastico (e = 1)</span>
-          <p style="margin:6px 0 0; font-size:0.84rem;">Si conservano sia $p_{\text{tot}}$ sia $K_{\text{tot}}$ ($\Delta K = 0\text{ J}$). Se $m_1=m_2$ e $v_{2,i}=0$, i carrelli si scambiano le velocità.</p>
+          <span class="badge badge-green">Urto Elastico ($e = 1$)</span>
+          <p style="margin:6px 0 0; font-size:0.84rem;">Si conservano sia $\vec{p}_{\text{tot}}$ sia $K_{\text{tot}}$ ($\Delta K = 0\text{ J}$). Se $m_1=m_2$ e $v_{2,i}=0$, i carrelli si scambiano le velocità.</p>
         </div>
         <div class="mini-theory-card">
-          <span class="badge badge-amber">Urto Anelastico (0 &lt; e &lt; 1)</span>
-          <p style="margin:6px 0 0; font-size:0.84rem;">$p_{\text{tot}}$ si conserva, ma $K_{\text{tot},f} &lt; K_{\text{tot},i}$: parte dell'energia si dissipa in calore e deformazione.</p>
+          <span class="badge badge-amber">Urto Anelastico ($0 &lt; e &lt; 1$)</span>
+          <p style="margin:6px 0 0; font-size:0.84rem;">$\vec{p}_{\text{tot}}$ si conserva, ma $K_{\text{tot},f} &lt; K_{\text{tot},i}$: parte dell'energia si dissipa in calore e deformazione.</p>
         </div>
         <div class="mini-theory-card">
-          <span class="badge badge-red">Totalmente Anelastico (e = 0)</span>
+          <span class="badge badge-red">Totalmente Anelastico ($e = 0$)</span>
           <p style="margin:6px 0 0; font-size:0.84rem;">I carrelli restano attaccati con velocità comune $v_f = \frac{m_1 v_{1,i} + m_2 v_{2,i}}{m_1 + m_2}$. Massima dissipazione di $K$.</p>
         </div>
       </div>
@@ -1324,19 +1426,20 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   <!-- ══════════════════ VISTA 1: LABORATORIO GUIDATO ══════════════════ -->
   <section role="tabpanel" id="panel-lab" aria-labelledby="tab-lab" tabindex="0">
     <div class="panel-inner">
-      <!-- STEPPER MISSIONI -->
       <div class="mission-stepper" id="missionStepper" role="group" aria-label="Prove guidate del laboratorio"></div>
 
-      <!-- GUIDA CHIARA IN 3 PASSI ("COSA DEVI FARE ORA") -->
-      <section class="card guide-card" aria-label="Istruzioni operative della prova">
+      <!-- GUIDA CHIARA IN 3 PASSI -->
+      <section class="card guide-card" id="guideCard" aria-label="Istruzioni operative della prova">
         <div class="guide-header">
           <div>
-            <strong id="missionTitle" style="font-size:1rem;">Prova 1 · Urto elastico con masse uguali</strong>
+            <strong id="missionTitle" style="font-size:1rem;">Esercizio 0 · Dimostrazione Animata Passo-Passo</strong>
             <p id="missionGoal" style="margin:2px 0 0; font-size:0.86rem; color:var(--text-secondary);"></p>
           </div>
-          <button type="button" class="btn-secondary" id="btnAutoFill" title="Imposta automaticamente i cursori per questa prova">
-            ✨ Imposta per me
-          </button>
+          <div class="guide-actions">
+            <button type="button" class="btn-primary btn-demo" id="btnStartDemo" hidden>▶ Avvia Demo Animata (Mouse Guidato)</button>
+            <button type="button" class="btn-secondary" id="btnSkipDemo" hidden>Salta e vai alla Prova 1 →</button>
+            <button type="button" class="btn-secondary" id="btnAutoFill" hidden title="Richiede password docente">🔒 ✨ Imposta per me (Docente)</button>
+          </div>
         </div>
 
         <div class="steps-grid">
@@ -1345,7 +1448,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
               <span>1️⃣ Passo 1 · Imposta i carrelli</span>
               <span id="step1State">In corso</span>
             </div>
-            <p class="step-desc" id="step1Desc">Regola tipo di urto, masse e velocità a destra finché tutti i valori diventano verdi:</p>
+            <p class="step-desc" id="step1Desc">Regola tipo di urto e cursori a destra finché tutti i valori diventano verdi:</p>
             <div class="target-chips" id="targetChips"></div>
           </div>
 
@@ -1362,7 +1465,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
               <span>3️⃣ Passo 3 · Calcola e Registra</span>
               <span id="step3State">In attesa</span>
             </div>
-            <p class="step-desc" id="step3Desc">Calcola tu $p_{\text{tot},f}$ nel riquadro sotto la rotaia, indica cosa succede a $K_{\text{tot}}$ e salva i dati.</p>
+            <p class="step-desc" id="step3Desc">Calcola $p_{\text{tot},f}$ nel riquadro sotto la rotaia, indica cosa succede a $K_{\text{tot}}$ e salva i dati.</p>
           </div>
         </div>
       </section>
@@ -1370,7 +1473,6 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       <!-- WORKSPACE: ROTAIA + CONTROLLI -->
       <div class="sim-workspace">
         <div style="display:flex; flex-direction:column; gap:14px;">
-          <!-- ROTAIA ANIMATA -->
           <section class="card" style="padding:14px 16px;" aria-label="Rotaia a cuscino d'aria">
             <div class="canvas-topbar">
               <div class="status-chip" id="simPhaseChip">
@@ -1380,7 +1482,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
               <div class="canvas-toggles">
                 <label><input type="checkbox" id="chkVel" checked> Vettori $\vec{v}$</label>
                 <label><input type="checkbox" id="chkMom" checked> Vettori $\vec{p}$</label>
-                <label><input type="checkbox" id="chkCM"> Centro di massa (CM)</label>
+                <label><input type="checkbox" id="chkCM"> Centro di massa ($\text{CM}$)</label>
               </div>
             </div>
 
@@ -1424,10 +1526,10 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
                 </label>
                 <div class="calc-input-wrap">
                   <input type="text" id="inpStudentPtot" inputmode="decimal" placeholder="es. +2,00">
-                  <span style="font-family:var(--font-mono); font-size:0.86rem; font-weight:700;">kg·m/s</span>
+                  <span style="font-size:0.88rem; font-weight:700;">$\text{kg}\cdot\text{m/s}$</span>
                 </div>
                 <details class="hint-drawer" id="hintDrawer">
-                  <summary>💡 Aiuto calcolo (mostra sostituzione)</summary>
+                  <summary id="hintSummary">🔒 💡 Aiuto calcolo (Docente)</summary>
                   <div class="hint-body" id="hintCalcBody"></div>
                 </details>
               </div>
@@ -1456,7 +1558,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
           <section class="card" id="amaldiResultCard" hidden>
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
               <h2 class="card-title" style="margin:0;">📊 Scheda Completa Prima / Dopo (L'Amaldi.verde, p. 379)</h2>
-              <span class="badge badge-green">✅ Prova verificata e salvata</span>
+              <span class="badge badge-green" id="resultCardBadge">✅ Prova verificata e salvata</span>
             </div>
 
             <div style="overflow-x:auto;">
@@ -1464,12 +1566,12 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
                 <thead>
                   <tr>
                     <th>Grandezza / Corpo</th>
-                    <th>v prima (m/s)</th>
-                    <th>v dopo (m/s)</th>
-                    <th>p prima (kg·m/s)</th>
-                    <th>p dopo (kg·m/s)</th>
-                    <th>K prima (J)</th>
-                    <th>K dopo (J)</th>
+                    <th>$v_i\text{ (m/s)}$</th>
+                    <th>$v_f\text{ (m/s)}$</th>
+                    <th>$p_i\text{ (kg}\cdot\text{m/s)}$</th>
+                    <th>$p_f\text{ (kg}\cdot\text{m/s)}$</th>
+                    <th>$K_i\text{ (J)}$</th>
+                    <th>$K_f\text{ (J)}$</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1492,7 +1594,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
                     <td id="t-k2f">2,00</td>
                   </tr>
                   <tr class="total-row">
-                    <td>∑ Sistema Totale</td>
+                    <td>$\sum$ Sistema Totale</td>
                     <td>—</td>
                     <td>—</td>
                     <td id="t-pti">+2,00</td>
@@ -1548,7 +1650,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
           <div class="param-box" id="elasticityRow" hidden style="background:var(--c-amber-bg); border-color:rgba(217,119,6,0.3);">
             <div class="control-row">
-              <label for="rngE">Elast. e</label>
+              <label for="rngE">Elast. $e$</label>
               <input type="range" id="rngE" min="0.1" max="0.9" step="0.05" value="0.50">
               <input type="number" id="numE" min="0.1" max="0.9" step="0.05" value="0.50">
             </div>
@@ -1557,12 +1659,12 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
           <div class="param-box cart1">
             <div class="param-header" style="color:var(--c-p1);">■ Carrello 1 (Sinistra)</div>
             <div class="control-row">
-              <label for="rngM1">m₁ (kg)</label>
+              <label for="rngM1">$m_1\text{ (kg)}$ </label>
               <input type="range" id="rngM1" min="0.2" max="5.0" step="0.05" value="1.00">
               <input type="number" id="numM1" min="0.2" max="5.0" step="0.05" value="1.00">
             </div>
             <div class="control-row" id="rowV1">
-              <label for="rngV1">v₁,i (m/s)</label>
+              <label for="rngV1">$v_{1,i}\text{ (m/s)}$ </label>
               <input type="range" id="rngV1" min="-5.0" max="5.0" step="0.1" value="1.0">
               <input type="number" id="numV1" min="-5.0" max="5.0" step="0.1" value="1.0">
             </div>
@@ -1571,21 +1673,21 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
           <div class="param-box cart2">
             <div class="param-header" style="color:var(--c-p2);">■ Carrello 2 (Destra)</div>
             <div class="control-row">
-              <label for="rngM2">m₂ (kg)</label>
+              <label for="rngM2">$m_2\text{ (kg)}$ </label>
               <input type="range" id="rngM2" min="0.2" max="5.0" step="0.05" value="1.00">
               <input type="number" id="numM2" min="0.2" max="5.0" step="0.05" value="1.00">
             </div>
             <div class="control-row" id="rowV2">
-              <label for="rngV2">v₂,i (m/s)</label>
+              <label for="rngV2">$v_{2,i}\text{ (m/s)}$ </label>
               <input type="range" id="rngV2" min="-5.0" max="5.0" step="0.1" value="0.0">
               <input type="number" id="numV2" min="-5.0" max="5.0" step="0.1" value="0.0">
             </div>
           </div>
 
           <div class="param-box spring-box" id="springEnergyBox" hidden>
-            <div class="param-header" style="color:var(--c-kin);">🌀 Molla compressa (carrelli fermi: v₁,i = v₂,i = 0)</div>
+            <div class="param-header" style="color:var(--c-kin);">🌀 Molla compressa ($v_{1,i} = v_{2,i} = 0$)</div>
             <div class="control-row">
-              <label for="rngEspring">E_molla (J)</label>
+              <label for="rngEspring">$E_{\text{molla}}\text{ (J)}$ </label>
               <input type="range" id="rngEspring" min="0.2" max="5.0" step="0.05" value="0.75">
               <input type="number" id="numEspring" min="0.2" max="5.0" step="0.05" value="0.75">
             </div>
@@ -1643,17 +1745,17 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
               <tr>
                 <th>#</th>
                 <th>Tipo di urto</th>
-                <th>m₁ (kg)</th>
-                <th>v₁,i (m/s)</th>
-                <th>m₂ (kg)</th>
-                <th>v₂,i (m/s)</th>
-                <th>v₁,f (m/s)</th>
-                <th>v₂,f (m/s)</th>
-                <th>p_tot,i</th>
-                <th>p_tot,f</th>
-                <th>K_tot,i (J)</th>
-                <th>K_tot,f (J)</th>
-                <th>ΔK (J)</th>
+                <th>$m_1\text{ (kg)}$</th>
+                <th>$v_{1,i}\text{ (m/s)}$</th>
+                <th>$m_2\text{ (kg)}$</th>
+                <th>$v_{2,i}\text{ (m/s)}$</th>
+                <th>$v_{1,f}\text{ (m/s)}$</th>
+                <th>$v_{2,f}\text{ (m/s)}$</th>
+                <th>$p_{\text{tot},i}$</th>
+                <th>$p_{\text{tot},f}$</th>
+                <th>$K_{\text{tot},i}\text{ (J)}$</th>
+                <th>$K_{\text{tot},f}\text{ (J)}$</th>
+                <th>$\Delta K\text{ (J)}$</th>
                 <th>% Dissipata</th>
                 <th>Azioni</th>
               </tr>
@@ -1669,6 +1771,32 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   </section>
 </main>
 
+<!-- CURSORE SIMULATO PER ESERCIZIO 0 -->
+<div id="simCursor" class="sim-cursor" hidden aria-hidden="true">
+  <div class="cursor-ripple"></div>
+  <svg class="cursor-pointer-svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+    <path d="M4 2L20 12L12.5 14L9.5 21.5L4 2Z" fill="#7c3aed" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+  <div class="cursor-caption" id="cursorCaption">Pronto per la dimostrazione...</div>
+</div>
+
+<!-- DIALOG PASSWORD DOCENTE (modern-web-guidance: dialog) -->
+<dialog id="teacherPwdDialog" class="pwd-dialog" aria-labelledby="pwdDialogTitle" closedby="any">
+  <h1 id="pwdDialogTitle">🔒 Sblocca Aiuti (Solo Docente)</h1>
+  <p style="margin:0 0 10px; font-size:0.88rem; color:var(--text-secondary);">
+    Inserisci la password del docente per sbloccare l'impostazione automatica e l'aiuto calcolo:
+  </p>
+  <form id="pwdForm">
+    <label for="inpTeacherPwd" style="font-size:0.82rem; font-weight:700;">Password docente</label>
+    <input type="password" id="inpTeacherPwd" autofocus autocomplete="off" placeholder="Inserisci password...">
+    <p class="pwd-error" id="pwdError" hidden></p>
+    <div class="pwd-actions">
+      <button type="button" class="btn-secondary" id="btnPwdCancel">Annulla</button>
+      <button type="submit" class="btn-primary">🔓 Sblocca</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1676,7 +1804,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   'use strict';
 
   /* ─────────────────────────────────────────────────────────────────
-     1. FORMATTAZIONE ITALIANA & PARSING INPUT
+     1. FORMATTAZIONE ITALIANA, PARSING & KATEX
      ───────────────────────────────────────────────────────────────── */
   const fmt = (n, dec = 2) => {
     const val = Math.abs(n) < 1e-9 ? 0 : n;
@@ -1689,12 +1817,28 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     return val > 0 ? `+${str}` : str;
   };
 
+  const texNum = (n, dec = 2, signed = false) => {
+    const s = signed ? fmtSigned(n, dec) : fmt(n, dec);
+    return s.replace(',', '{,}');
+  };
+
   const parseItalianFloat = (str) => {
     if (typeof str !== 'string') return NaN;
     const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
     if (!cleaned) return NaN;
     return Number(cleaned);
   };
+
+  function renderMath(root = document.body) {
+    if (typeof renderMathInElement !== 'function' || !root) return;
+    renderMathInElement(root, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -1745,7 +1889,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     3. TEMA & AUDIO
+     3. TEMA, AUDIO & BLOCCO PASSWORD DOCENTE ("Thomas")
      ───────────────────────────────────────────────────────────────── */
   const btnTheme = document.getElementById('btnTheme');
   const btnAudio = document.getElementById('btnAudio');
@@ -1805,15 +1949,96 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     } catch (_) {}
   }
 
+  let helpersUnlocked = false;
+  let pendingUnlockAction = null;
+  const teacherPwdDialog = document.getElementById('teacherPwdDialog');
+  const inpTeacherPwd = document.getElementById('inpTeacherPwd');
+  const pwdError = document.getElementById('pwdError');
+  const btnTeacherLock = document.getElementById('btnTeacherLock');
+  const hintDrawer = document.getElementById('hintDrawer');
+  const hintSummary = document.getElementById('hintSummary');
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    teacherPwdDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, teacherPwdDialog); });
+    teacherPwdDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, teacherPwdDialog)) teacherPwdDialog.close('cancel'); });
+  }
+
+  function syncHelperLockUI() {
+    document.getElementById('btnAutoFill').textContent = helpersUnlocked ? '✨ Imposta per me' : '🔒 ✨ Imposta per me (Docente)';
+    hintSummary.textContent = helpersUnlocked ? '💡 Aiuto calcolo (mostra sostituzione)' : '🔒 💡 Aiuto calcolo (Docente)';
+    btnTeacherLock.hidden = !helpersUnlocked;
+    if (!helpersUnlocked) hintDrawer.open = false;
+  }
+
+  function openTeacherUnlock(actionName) {
+    pendingUnlockAction = actionName;
+    inpTeacherPwd.value = '';
+    pwdError.hidden = true;
+    teacherPwdDialog.showModal();
+  }
+
+  btnTeacherLock.addEventListener('click', () => {
+    helpersUnlocked = false;
+    syncHelperLockUI();
+    showToast('🔒 Aiuti docente ribloccati.');
+  });
+
+  hintSummary.addEventListener('click', (e) => {
+    if (!helpersUnlocked) {
+      e.preventDefault();
+      openTeacherUnlock('openHint');
+    }
+  });
+
+  document.getElementById('btnPwdCancel').addEventListener('click', () => {
+    teacherPwdDialog.close('cancel');
+  });
+
+  teacherPwdDialog.addEventListener('close', () => {
+    teacherPwdDialog.returnValue = '';
+  });
+
+  document.getElementById('pwdForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (inpTeacherPwd.value.trim() === 'Thomas') {
+      helpersUnlocked = true;
+      syncHelperLockUI();
+      teacherPwdDialog.close('unlocked');
+      showToast('🔓 Aiuti docente sbloccati!');
+      if (pendingUnlockAction === 'autoFill') performAutoFill();
+      else if (pendingUnlockAction === 'openHint') hintDrawer.open = true;
+      pendingUnlockAction = null;
+    } else {
+      pwdError.hidden = false;
+      pwdError.textContent = '❌ Password errata. Chiedi al docente!';
+      inpTeacherPwd.value = '';
+      inpTeacherPwd.focus();
+    }
+  });
+
   /* ─────────────────────────────────────────────────────────────────
-     4. MISSIONI GUIDATE + MODALITÀ LIBERA
+     4. MISSIONI GUIDATE (CON ESERCIZIO 0 DEMO)
      ───────────────────────────────────────────────────────────────── */
   const MISSIONS = [
     {
+      id: 'ex0',
+      isDemo: true,
+      pillLabel: '🎬 Esercizio 0 · Demo',
+      title: 'Esercizio 0 · Dimostrazione Animata Passo-Passo',
+      goal: 'Osserva il cursore simulato completare una prova dall\'inizio alla fine per capire esattamente come usare il simulatore.',
+      mandatory: false,
+      target: { mode: 'elastic', e: 1.0, m1: 1.0, v1: 2.0, m2: 1.0, v2: 0.0 }
+    },
+    {
       id: 'p1',
-      pillLabel: 'Prova 1 · Elastico (m₁=m₂)',
+      pillLabel: 'Prova 1 · Elastico ($m_1=m_2$)',
       title: 'Prova 1 · Urto elastico con masse uguali (bersaglio fermo)',
-      goal: 'Obiettivo: verificare cosa accade alle velocità quando m₁ = m₂ e il secondo carrello è fermo (L\'Amaldi.verde, p. 379).',
+      goal: 'Obiettivo: verificare cosa accade alle velocità quando $m_1 = m_2$ e il secondo carrello è fermo (L\'Amaldi.verde, p. 379).',
       mandatory: true,
       target: { mode: 'elastic', e: 1.0, m1: 1.0, v1: 2.0, m2: 1.0, v2: 0.0 }
     },
@@ -1821,7 +2046,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       id: 'p2',
       pillLabel: 'Prova 2 · Elastico Frontale',
       title: 'Prova 2 · Urto elastico frontale con masse diverse',
-      goal: 'Obiettivo: applicare la regola dei segni (+ destra / − sinistra) e verificare che p_tot e K_tot si conservano anche con m₁ ≠ m₂.',
+      goal: 'Obiettivo: applicare la regola dei segni ($+$ destra / $-$ sinistra) e verificare che $p_{\\text{tot}}$ e $K_{\\text{tot}}$ si conservano anche con $m_1 \\neq m_2$.',
       mandatory: true,
       target: { mode: 'elastic', e: 1.0, m1: 1.0, v1: 3.0, m2: 2.0, v2: -1.5 }
     },
@@ -1829,7 +2054,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       id: 'p3',
       pillLabel: 'Prova 3 · Tot. Anelastico',
       title: 'Prova 3 · Urto totalmente anelastico su bersaglio fermo',
-      goal: 'Obiettivo: vedere i carrelli agganciarsi a velocità comune v_f e misurare quanta energia cinetica viene dissipata.',
+      goal: 'Obiettivo: vedere i carrelli agganciarsi a velocità comune $v_f$ e misurare quanta energia cinetica $K$ viene dissipata.',
       mandatory: true,
       target: { mode: 'total_inelastic', e: 0.0, m1: 2.0, v1: 3.0, m2: 1.0, v2: 0.0 }
     },
@@ -1844,8 +2069,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     {
       id: 'p5',
       pillLabel: 'Prova 5 · Parz. Anelastico',
-      title: 'Prova 5 · Urto parzialmente anelastico (e = 0,50)',
-      goal: 'Obiettivo: confrontare un urto reale intermedio in cui i carrelli si separano ma parte di K si trasforma in calore.',
+      title: 'Prova 5 · Urto parzialmente anelastico ($e = 0{,}50$)',
+      goal: 'Obiettivo: confrontare un urto reale intermedio in cui i carrelli si separano ma parte di $K$ si trasforma in calore.',
       mandatory: true,
       target: { mode: 'inelastic', e: 0.5, m1: 1.2, v1: 3.0, m2: 1.8, v2: -1.0 }
     },
@@ -1853,7 +2078,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       id: 'p6',
       pillLabel: 'Prova 6 · Molla (Bonus)',
       title: 'Prova 6 (Bonus) · Disintegrazione con molla (Amaldi, p. 377)',
-      goal: 'Obiettivo: osservare due carrelli fermi (p_tot,i = 0) spinti da una molla interna: massa metà → velocità doppia!',
+      goal: 'Obiettivo: osservare due carrelli fermi ($p_{\\text{tot},i} = 0$) spinti da una molla interna: massa metà $\\rightarrow$ velocità doppia!',
       mandatory: false,
       target: { mode: 'spring', e: 1.0, m1: 0.5, v1: 0.0, m2: 0.25, v2: 0.0, eSpring: 0.75 }
     },
@@ -1861,7 +2086,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       id: 'free',
       pillLabel: '🧪 Modalità Libera',
       title: 'Modalità Libera · Crea il tuo esperimento personalizzato',
-      goal: 'Obiettivo: imposta masse, velocità e tipo di urto a tua scelta, osserva l\'urto, verifica p_tot,f e aggiungi la prova ai tuoi dati.',
+      goal: 'Obiettivo: imposta masse, velocità e tipo di urto a tua scelta, osserva l\'urto, verifica $p_{\\text{tot},f}$ e salva la prova in tabella.',
       mandatory: false,
       target: null
     }
@@ -1877,12 +2102,12 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   const META_KEY = 'gb_urti_lab_meta_v1';
 
   const state = {
-    missionId: 'p1',
+    missionId: 'ex0',
     mode: 'elastic',
     e: 1.0,
     m1: 1.5,
     v1i: 1.0,
-    m2: 1.0,
+    m2: 1.5,
     v2i: 0.0,
     eSpring: 0.75,
 
@@ -1907,9 +2132,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) recordedTrials = JSON.parse(saved);
-  } catch (_) {
-    recordedTrials = [];
-  }
+  } catch (_) { recordedTrials = []; }
 
   function getActiveMission() {
     return MISSIONS.find(m => m.id === state.missionId) || MISSIONS[0];
@@ -1925,21 +2148,21 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     const eq = (a, b) => Math.abs(a - b) < 0.025;
     const modeNames = {
       elastic: 'Elastico',
-      inelastic: `Anelastico e=${fmt(t.e, 2)}`,
+      inelastic: `Anelastico ($e=${texNum(t.e, 2)}$)`,
       total_inelastic: 'Tot. Anelastico',
       spring: 'Molla'
     };
     const modeOk = state.mode === t.mode && (t.mode !== 'inelastic' || eq(state.e, t.e));
     const checks = [
       { label: `Tipo: ${modeNames[t.mode]}`, ok: modeOk },
-      { label: `m₁ = ${fmt(t.m1, 2)} kg`, ok: eq(state.m1, t.m1) },
-      { label: `m₂ = ${fmt(t.m2, 2)} kg`, ok: eq(state.m2, t.m2) }
+      { label: `$m_1 = ${texNum(t.m1, 2)}\\text{ kg}$`, ok: eq(state.m1, t.m1) },
+      { label: `$m_2 = ${texNum(t.m2, 2)}\\text{ kg}$`, ok: eq(state.m2, t.m2) }
     ];
     if (t.mode === 'spring') {
-      checks.push({ label: `E_molla = ${fmt(t.eSpring, 2)} J`, ok: eq(state.eSpring, t.eSpring) });
+      checks.push({ label: `$E_{\\text{molla}} = ${texNum(t.eSpring, 2)}\\text{ J}$`, ok: eq(state.eSpring, t.eSpring) });
     } else {
-      checks.push({ label: `v₁,i = ${fmtSigned(t.v1, 1)} m/s`, ok: eq(state.v1i, t.v1) });
-      checks.push({ label: `v₂,i = ${fmtSigned(t.v2, 1)} m/s`, ok: eq(state.v2i, t.v2) });
+      checks.push({ label: `$v_{1,i} = ${texNum(t.v1, 1, true)}\\text{ m/s}$`, ok: eq(state.v1i, t.v1) });
+      checks.push({ label: `$v_{2,i} = ${texNum(t.v2, 1, true)}\\text{ m/s}$`, ok: eq(state.v2i, t.v2) });
     }
     return { allOk: checks.every(c => c.ok), checks };
   }
@@ -2001,7 +2224,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     document.getElementById('inpStudentPtot').value = '';
     document.getElementById('checkFeedback').hidden = true;
     document.getElementById('btnNextMission').hidden = true;
-    document.getElementById('hintDrawer').open = false;
+    hintDrawer.open = false;
     document.querySelectorAll('.k-choice-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
 
     updateControlsVisibility();
@@ -2013,10 +2236,10 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   }
 
   function selectMission(missionId) {
+    stopDemoAnimation();
     state.missionId = missionId;
     const m = getActiveMission();
     if (m.target) {
-      // Parti con valori neutri NON precompilati così lo studente regola attivamente i cursori
       state.mode = m.target.mode === 'spring' ? 'spring' : 'elastic';
       state.e = m.target.mode === 'inelastic' ? 0.30 : (m.target.mode === 'total_inelastic' ? 0 : 1.0);
       state.m1 = m.target.m1 === 1.5 ? 1.0 : 1.5;
@@ -2030,7 +2253,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     resetSimulation();
   }
 
-  document.getElementById('btnAutoFill').addEventListener('click', () => {
+  function performAutoFill() {
     const m = getActiveMission();
     if (!m.target) return;
     const t = m.target;
@@ -2044,6 +2267,18 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     setInputsFromState();
     resetSimulation();
     showToast('Parametri impostati! Ora premi ▶ Avvia Urto.');
+  }
+
+  document.getElementById('btnAutoFill').addEventListener('click', () => {
+    if (!helpersUnlocked) {
+      openTeacherUnlock('autoFill');
+      return;
+    }
+    performAutoFill();
+  });
+
+  document.getElementById('btnSkipDemo').addEventListener('click', () => {
+    selectMission('p1');
   });
 
   /* ─────────────────────────────────────────────────────────────────
@@ -2063,33 +2298,46 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       btn.type = 'button';
       const isDone = doneIds.has(m.id);
       const isActive = m.id === state.missionId;
-      btn.className = `mission-pill ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`;
-      btn.textContent = `${isDone ? '✅ ' : ''}${m.pillLabel}`;
+      btn.className = `mission-pill ${m.isDemo ? 'demo-pill' : ''} ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`;
+      btn.innerHTML = `${isDone ? '✅ ' : ''}${m.pillLabel}`;
       btn.addEventListener('click', () => selectMission(m.id));
       stepper.appendChild(btn);
     });
+    renderMath(stepper);
   }
 
   function updateGuideUI() {
     const m = getActiveMission();
+    const guideCard = document.getElementById('guideCard');
+    guideCard.className = `card guide-card ${m.isDemo ? 'demo-mode' : ''}`;
     document.getElementById('missionTitle').textContent = m.title;
-    document.getElementById('missionGoal').textContent = m.goal;
-    document.getElementById('btnAutoFill').hidden = !m.target;
+    const goalEl = document.getElementById('missionGoal');
+    goalEl.innerHTML = m.goal;
+    renderMath(goalEl);
+
+    document.getElementById('btnStartDemo').hidden = !m.isDemo;
+    document.getElementById('btnSkipDemo').hidden = !m.isDemo;
+    document.getElementById('btnAutoFill').hidden = !m.target || !!m.isDemo;
 
     const { allOk, checks } = checkMissionTargets();
     const chipsDiv = document.getElementById('targetChips');
     chipsDiv.innerHTML = '';
 
+    const s1Desc = document.getElementById('step1Desc');
     if (m.target) {
-      document.getElementById('step1Desc').textContent = 'Regola tipo e cursori a destra finché tutti i valori diventano verdi:';
+      s1Desc.textContent = m.isDemo
+        ? 'Premi "▶ Avvia Demo Animata" qui sopra (oppure prova tu) per impostare questi valori:'
+        : 'Regola tipo e cursori a destra finché tutti i valori diventano verdi:';
       checks.forEach(c => {
         const span = document.createElement('span');
         span.className = `target-chip ${c.ok ? 'ok' : ''}`;
-        span.textContent = `${c.ok ? '✓ ' : ''}${c.label}`;
+        span.innerHTML = `${c.ok ? '✓ ' : ''}${c.label}`;
         chipsDiv.appendChild(span);
       });
+      renderMath(chipsDiv);
     } else {
-      document.getElementById('step1Desc').textContent = 'Imposta liberamente tipo di urto, masse e velocità (con v₁,i > v₂,i).';
+      s1Desc.innerHTML = 'Imposta liberamente tipo di urto, masse e velocità (con $v_{1,i} &gt; v_{2,i}$).';
+      renderMath(s1Desc);
     }
 
     const s1 = document.getElementById('step1Box');
@@ -2127,7 +2375,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       s3.classList.add('completed');
       st1.textContent = '✅ Pronto';
       st2.textContent = '✅ Eseguito';
-      st3.textContent = '✅ Registrata';
+      st3.textContent = m.isDemo ? '✅ Demo finita' : '✅ Registrata';
     }
   }
 
@@ -2213,7 +2461,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     8. ATTIVITÀ STUDENTE & VERIFICA ATTIVA ("TOCCA A TE!")
+     8. ATTIVITÀ STUDENTE & VERIFICA ATTIVA (CON KATEX)
      ───────────────────────────────────────────────────────────────── */
   function updateActiveCheckCard() {
     const checkCard = document.getElementById('activeCheckCard');
@@ -2225,9 +2473,12 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       return;
     }
 
+    const m = getActiveMission();
     checkCard.hidden = false;
     checkCard.className = `card active-check-card ${state.verified ? 'verified' : ''}`;
-    document.getElementById('checkStatusBadge').textContent = state.verified ? '✅ Verificata' : 'Attività richiesta';
+    document.getElementById('checkStatusBadge').textContent = state.verified
+      ? (m.isDemo ? '✅ Demo verificata' : '✅ Verificata')
+      : 'Attività richiesta';
     document.getElementById('checkStatusBadge').className = `badge ${state.verified ? 'badge-green' : 'badge-blue'}`;
 
     const { m1, m2, v1i, v2i, v1f, v2f } = state;
@@ -2235,26 +2486,35 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     const ktf = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
     const pti = m1 * v1i + m2 * v2i;
 
-    document.getElementById('measuredStrip').innerHTML = `
+    const strip = document.getElementById('measuredStrip');
+    strip.innerHTML = `
       <div class="measured-box" style="border-left:4px solid var(--c-p1);">
-        <strong>Carrello 1:</strong><br>m₁ = ${fmt(m1, 2)} kg · v₁,f = <strong>${fmtSigned(v1f, 2)} m/s</strong>
+        <strong>Carrello 1:</strong><br>
+        $m_1 = ${texNum(m1, 2)}\\text{ kg} \\;\\cdot\\; v_{1,f} = ${texNum(v1f, 2, true)}\\text{ m/s}$
       </div>
       <div class="measured-box" style="border-left:4px solid var(--c-p2);">
-        <strong>Carrello 2:</strong><br>m₂ = ${fmt(m2, 2)} kg · v₂,f = <strong>${fmtSigned(v2f, 2)} m/s</strong>
+        <strong>Carrello 2:</strong><br>
+        $m_2 = ${texNum(m2, 2)}\\text{ kg} \\;\\cdot\\; v_{2,f} = ${texNum(v2f, 2, true)}\\text{ m/s}$
       </div>
       <div class="measured-box" style="border-left:4px solid var(--c-kin);">
-        <strong>Confronto K:</strong><br>K_i = ${fmt(kti, 2)} J → <strong>K_f = ${fmt(ktf, 2)} J</strong>
+        <strong>Confronto Energia:</strong><br>
+        $K_i = ${texNum(kti, 2)}\\text{ J} \\rightarrow K_f = ${texNum(ktf, 2)}\\text{ J}$
       </div>
     `;
+    renderMath(strip);
 
     const p1f = m1 * v1f;
     const p2f = m2 * v2f;
-    document.getElementById('hintCalcBody').innerHTML = `
-      p_tot,f = (${fmt(m1, 2)})·(${fmtSigned(v1f, 2)}) + (${fmt(m2, 2)})·(${fmtSigned(v2f, 2)}) =
-      <strong>${fmtSigned(p1f, 2)} + (${fmtSigned(p2f, 2)})</strong> kg·m/s.<br>
-      <em>Controllo incrociato:</em> prima dell'urto p_tot,i valeva <strong>${fmtSigned(pti, 2)} kg·m/s</strong>!
+    const hintBody = document.getElementById('hintCalcBody');
+    hintBody.innerHTML = `
+      $$p_{\\text{tot},f} = (${texNum(m1, 2)})\\cdot(${texNum(v1f, 2, true)}) + (${texNum(m2, 2)})\\cdot(${texNum(v2f, 2, true)}) = ${texNum(p1f, 2, true)} + (${texNum(p2f, 2, true)})\\text{ kg}\\cdot\\text{m/s}$$
+      Controllo incrociato: prima dell'urto valeva $p_{\\text{tot},i} = ${texNum(pti, 2, true)}\\text{ kg}\\cdot\\text{m/s}$.
     `;
+    renderMath(hintBody);
 
+    document.getElementById('resultCardBadge').textContent = m.isDemo
+      ? '🎬 Demo completata (non salvata in tabella)'
+      : '✅ Prova verificata e salvata';
     resultCard.hidden = !state.verified;
   }
 
@@ -2281,7 +2541,8 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     if (Number.isNaN(userP)) {
       fb.hidden = false;
       fb.className = 'check-feedback error';
-      fb.textContent = '⚠️ Inserisci un numero per p_tot,f (usa la virgola o il punto, es. +2,00 o 0,00).';
+      fb.innerHTML = '⚠️ Inserisci un numero per $p_{\\text{tot},f}$ (usa la virgola o il punto, es. $+2{,}00$ o $0{,}00$).';
+      renderMath(fb);
       return;
     }
 
@@ -2289,10 +2550,11 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
       fb.hidden = false;
       fb.className = 'check-feedback error';
       if (Math.abs(Math.abs(userP) - Math.abs(ptf)) <= 0.06 && Math.abs(ptf) > 0.06) {
-        fb.textContent = '❌ Il valore numerico è giusto ma il SEGNO è sbagliato! Ricorda: verso destra è +, verso sinistra è −.';
+        fb.innerHTML = '❌ Il valore numerico è giusto ma il <strong>segno</strong> è sbagliato! Ricorda: verso destra è $+$, verso sinistra è $-$.';
       } else {
-        fb.textContent = `❌ Controlla il calcolo: p_tot,f = m₁·v₁,f + m₂·v₂,f = (${fmt(m1, 2)})·(${fmtSigned(v1f, 2)}) + (${fmt(m2, 2)})·(${fmtSigned(v2f, 2)}). Apri "💡 Aiuto calcolo" se ti serve!`;
+        fb.innerHTML = `❌ Controlla il calcolo: $p_{\\text{tot},f} = m_1 v_{1,f} + m_2 v_{2,f} = (${texNum(m1, 2)})\\cdot(${texNum(v1f, 2, true)}) + (${texNum(m2, 2)})\\cdot(${texNum(v2f, 2, true)})$.`;
       }
+      renderMath(fb);
       return;
     }
 
@@ -2300,47 +2562,57 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     if (!state.selectedKChoice) {
       fb.hidden = false;
       fb.className = 'check-feedback error';
-      fb.textContent = '⚠️ Scegli una delle 3 opzioni su cosa è successo all\'energia cinetica K_tot.';
+      fb.innerHTML = '⚠️ Scegli una delle 3 opzioni su cosa è successo all\'energia cinetica $K_{\\text{tot}}$.';
+      renderMath(fb);
       return;
     }
 
     if (state.selectedKChoice !== expectedK) {
       fb.hidden = false;
       fb.className = 'check-feedback error';
-      fb.textContent = `❌ Riguarda il riquadro viola: prima era K_i = ${fmt(kti, 2)} J e dopo è K_f = ${fmt(ktf, 2)} J. È rimasta uguale, è diminuita o è aumentata?`;
+      fb.innerHTML = `❌ Riguarda il riquadro viola: prima era $K_i = ${texNum(kti, 2)}\\text{ J}$ e dopo è $K_f = ${texNum(ktf, 2)}\\text{ J}$. È rimasta uguale, è diminuita o è aumentata?`;
+      renderMath(fb);
       return;
     }
 
-    // Risposta corretta! Registra prova se non già registrata in questo run
+    const m = getActiveMission();
     if (!state.verified) {
       state.verified = true;
-      const pctLoss = mode === 'spring' ? 0 : (kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0);
-      recordedTrials.push({
-        id: Date.now(),
-        presetId: state.missionId,
-        tipo: getModeShortName(mode, e),
-        m1, v1i, m2, v2i, v1f, v2f,
-        pti, ptf, kti, ktf, dK, pctLoss
-      });
-      saveTrials();
+      if (!m.isDemo) {
+        const pctLoss = mode === 'spring' ? 0 : (kti > 1e-6 ? ((kti - ktf) / kti) * 100 : 0);
+        recordedTrials.push({
+          id: Date.now(),
+          presetId: state.missionId,
+          tipo: getModeShortName(mode, e),
+          m1, v1i, m2, v2i, v1f, v2f,
+          pti, ptf, kti, ktf, dK, pctLoss
+        });
+        saveTrials();
+      }
     }
 
     fb.hidden = false;
     fb.className = 'check-feedback success';
-    fb.textContent = '🎉 Perfetto! Hai verificato correttamente la conservazione di p_tot e il bilancio di K_tot. I dati sono stati salvati in Tabella Dati!';
+    fb.innerHTML = m.isDemo
+      ? '🎬 Demo completata! Hai visto tutti i passaggi. Questa prova dimostrativa non viene salvata nella tua tabella dati: ora passa alla <strong>Prova 1</strong>!'
+      : '🎉 Perfetto! Hai verificato correttamente la conservazione di $p_{\\text{tot}}$ e il bilancio di $K_{\\text{tot}}$. I dati sono stati salvati in Tabella Dati!';
+    renderMath(fb);
 
-    const curIdx = MISSIONS.findIndex(m => m.id === state.missionId);
+    const curIdx = MISSIONS.findIndex(item => item.id === state.missionId);
     const nextBtn = document.getElementById('btnNextMission');
     if (curIdx >= 0 && curIdx < MISSIONS.length - 1) {
       nextBtn.hidden = false;
-      nextBtn.textContent = `Vai a ${MISSIONS[curIdx + 1].pillLabel} →`;
+      nextBtn.innerHTML = m.isDemo
+        ? '🚀 Ho capito! Vai alla Prova 1 →'
+        : `Vai a ${MISSIONS[curIdx + 1].pillLabel} →`;
+      renderMath(nextBtn);
     } else {
       nextBtn.hidden = true;
     }
 
     updateGuideUI();
     updateActiveCheckCard();
-    showToast(`✅ Prova #${recordedTrials.length} registrata nella Tabella Dati!`);
+    if (!m.isDemo) showToast(`✅ Prova #${recordedTrials.length} registrata nella Tabella Dati!`);
   });
 
   document.getElementById('btnNextMission').addEventListener('click', () => {
@@ -2351,7 +2623,185 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     9. TELEMETRIA TABELLA PRIMA / DOPO & BARRE
+     9. ESERCIZIO 0: ANIMAZIONE DEMO CON CURSORE SIMULATO
+     ───────────────────────────────────────────────────────────────── */
+  const simCursor = document.getElementById('simCursor');
+  const cursorCaption = document.getElementById('cursorCaption');
+  const btnStartDemo = document.getElementById('btnStartDemo');
+  let demoRunId = 0;
+  let demoRunning = false;
+
+  function stopDemoAnimation() {
+    demoRunId += 1;
+    demoRunning = false;
+    simCursor.hidden = true;
+    simCursor.classList.remove('clicking');
+    btnStartDemo.textContent = '▶ Avvia Demo Animata (Mouse Guidato)';
+  }
+
+  function demoSleep(ms, runId) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (runId !== demoRunId) reject(new Error('demo_aborted'));
+        else resolve();
+      }, ms);
+    });
+  }
+
+  async function moveCursorAndClick(el, captionText, runId, pauseAfter = 650) {
+    if (runId !== demoRunId) throw new Error('demo_aborted');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cursorCaption.innerHTML = captionText;
+    renderMath(cursorCaption);
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    await demoSleep(reduced ? 120 : 380, runId);
+
+    const rect = el.getBoundingClientRect();
+    const x = Math.max(16, Math.min(window.innerWidth - 40, rect.left + rect.width * 0.5));
+    const y = Math.max(16, Math.min(window.innerHeight - 40, rect.top + rect.height * 0.5));
+    simCursor.hidden = false;
+    simCursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    await demoSleep(reduced ? 120 : 600, runId);
+
+    simCursor.classList.remove('clicking');
+    void simCursor.offsetWidth;
+    simCursor.classList.add('clicking');
+    await demoSleep(240, runId);
+    if (pauseAfter > 0) await demoSleep(pauseAfter, runId);
+  }
+
+  async function runDemoAnimation() {
+    const runId = ++demoRunId;
+    demoRunning = true;
+    btnStartDemo.textContent = '⏹ Ferma Demo';
+
+    try {
+      // Reset Esercizio 0 ai valori iniziali non risolti
+      state.mode = 'elastic';
+      state.e = 1.0;
+      state.m1 = 1.5;
+      state.v1i = 1.0;
+      state.m2 = 1.5;
+      state.v2i = 0.0;
+      setInputsFromState();
+      resetSimulation();
+      await demoSleep(300, runId);
+
+      // 1. Scegli tipo Elastico
+      await moveCursorAndClick(
+        document.querySelector('.mode-btn[data-mode="elastic"]'),
+        '1. Scegli il tipo di urto richiesto: <strong>Elastico ($e=1$)</strong>',
+        runId, 450
+      );
+
+      // 2. Imposta m1 = 1,00 kg
+      await moveCursorAndClick(
+        document.getElementById('numM1'),
+        '2. Imposta la massa $m_1 = 1{,}00\\text{ kg}$',
+        runId, 200
+      );
+      for (const val of [1.25, 1.00]) {
+        state.m1 = val;
+        setInputsFromState();
+        updateGuideUI();
+        updateTelemetry();
+        drawScene();
+        await demoSleep(220, runId);
+      }
+
+      // 3. Imposta v1,i = +2,0 m/s
+      await moveCursorAndClick(
+        document.getElementById('numV1'),
+        '3. Imposta la velocità iniziale $v_{1,i} = +2{,}0\\text{ m/s}$',
+        runId, 200
+      );
+      for (const val of [1.5, 2.0]) {
+        state.v1i = val;
+        setInputsFromState();
+        resetSimulation();
+        await demoSleep(220, runId);
+      }
+
+      // 4. Imposta m2 = 1,00 kg
+      await moveCursorAndClick(
+        document.getElementById('numM2'),
+        '4. Imposta $m_2 = 1{,}00\\text{ kg}$: guarda, tutti i chip diventano verdi!',
+        runId, 200
+      );
+      for (const val of [1.25, 1.00]) {
+        state.m2 = val;
+        setInputsFromState();
+        resetSimulation();
+        await demoSleep(240, runId);
+      }
+
+      // 5. Premi Avvia Urto
+      await moveCursorAndClick(
+        document.getElementById('btnPlayPause'),
+        '5. Premi <strong>▶ Avvia Urto</strong> e osserva lo scontro sulla rotaia!',
+        runId, 180
+      );
+      document.getElementById('btnPlayPause').click();
+
+      // Attendi che avvenga lo scontro reale sulla rotaia
+      let waited = 0;
+      while (state.phase !== 'after' && waited < 6000) {
+        await demoSleep(120, runId);
+        waited += 120;
+      }
+      await demoSleep(650, runId);
+
+      // 6. Inserisci p_tot,f = +2,00
+      const pInput = document.getElementById('inpStudentPtot');
+      await moveCursorAndClick(
+        pInput,
+        '6. Leggi i dati dopo l\'urto e calcola $p_{\\text{tot},f} = +2{,}00$',
+        runId, 250
+      );
+      pInput.value = '';
+      for (const ch of ['+', '2', ',', '0', '0']) {
+        pInput.value += ch;
+        await demoSleep(130, runId);
+      }
+      await demoSleep(350, runId);
+
+      // 7. Scegli cosa succede a K
+      const kBtn = document.querySelector('.k-choice-btn[data-k="conserved"]');
+      await moveCursorAndClick(
+        kBtn,
+        '7. Confronta $K_i$ e $K_f$ e scegli l\'opzione corretta',
+        runId, 200
+      );
+      kBtn.click();
+      await demoSleep(350, runId);
+
+      // 8. Premi Verifica e Registra
+      const verifyBtn = document.getElementById('btnVerifyRecord');
+      await moveCursorAndClick(
+        verifyBtn,
+        '8. Premi <strong>Verifica e Registra</strong> per sbloccare la scheda completa!',
+        runId, 220
+      );
+      verifyBtn.click();
+      await demoSleep(900, runId);
+      stopDemoAnimation();
+    } catch (err) {
+      if (err && err.message === 'demo_aborted') return;
+      stopDemoAnimation();
+    }
+  }
+
+  btnStartDemo.addEventListener('click', () => {
+    if (demoRunning) {
+      stopDemoAnimation();
+      showToast('Demo fermata.');
+    } else {
+      runDemoAnimation();
+    }
+  });
+
+  /* ─────────────────────────────────────────────────────────────────
+     10. TELEMETRIA TABELLA PRIMA / DOPO & BARRE
      ───────────────────────────────────────────────────────────────── */
   function updateTelemetry() {
     const { m1, m2, v1i, v2i, v1f, v2f, mode } = state;
@@ -2390,14 +2840,15 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     calloutK.className = 'stat-callout';
     if (mode === 'spring') {
       calloutK.classList.add('boost');
-      msgK.textContent = `⚡ Energia elastica convertita in K (+${fmt(dK)} J)`;
+      msgK.innerHTML = `⚡ Energia elastica convertita in $K$ ($+${texNum(dK)}\\text{ J}$)`;
     } else if (Math.abs(dK) < 0.005) {
       calloutK.classList.add('ok');
       msgK.textContent = '✅ Energia cinetica CONSERVATA (urto elastico)';
     } else {
       calloutK.classList.add('dissipated');
-      msgK.textContent = `🔥 Energia dissipata: ${fmt(Math.abs(dK))} J (${fmt(pctLoss, 1)}%)`;
+      msgK.innerHTML = `🔥 Energia dissipata: $${texNum(Math.abs(dK))}\\text{ J}$ ($${texNum(pctLoss, 1)}\\%$)`;
     }
+    renderMath(msgK);
 
     const maxP = Math.max(Math.abs(pti), Math.abs(ptf), 0.1);
     const maxK = Math.max(kti, ktf, 0.1);
@@ -2410,7 +2861,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   }
 
   /* ─────────────────────────────────────────────────────────────────
-     10. CANVAS ROTAIA & ANIMAZIONE ANALITICA
+     11. CANVAS ROTAIA & ANIMAZIONE ANALITICA
      ───────────────────────────────────────────────────────────────── */
   const canvas = document.getElementById('simCanvas');
   const ctx = canvas.getContext('2d');
@@ -2792,7 +3243,10 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
     if (state.playing) state.rafId = requestAnimationFrame(stepAnimation);
   });
 
-  btnReset.addEventListener('click', () => resetSimulation());
+  btnReset.addEventListener('click', () => {
+    stopDemoAnimation();
+    resetSimulation();
+  });
 
   document.querySelectorAll('.speed-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2804,7 +3258,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     11. TABELLA RACCOLTA DATI & EXPORT
+     12. TABELLA RACCOLTA DATI & EXPORT
      ───────────────────────────────────────────────────────────────── */
   function getModeShortName(mode, e) {
     if (mode === 'elastic') return 'Elastico (e=1)';
@@ -2814,9 +3268,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   }
 
   function saveTrials() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(recordedTrials));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(recordedTrials)); } catch (_) {}
     renderDataTable();
     renderMissionStepper();
   }
@@ -2947,21 +3399,13 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
   });
 
   /* ─────────────────────────────────────────────────────────────────
-     12. AVVIO
+     13. AVVIO
      ───────────────────────────────────────────────────────────────── */
-  selectMission('p1');
+  syncHelperLockUI();
+  selectMission('ex0');
   renderDataTable();
   resizeCanvas();
-
-  if (typeof renderMathInElement === 'function') {
-    renderMathInElement(document.body, {
-      delimiters: [
-        { left: '$$', right: '$$', display: true },
-        { left: '$', right: '$', display: false }
-      ],
-      throwOnError: false
-    });
-  }
+  renderMath(document.body);
 })();
 </script>
 </body>
