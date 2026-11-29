@@ -636,8 +636,17 @@ body.dark-mode .btn-demo { color: #1e1b4b; }
     height: 100%;
   }
   .bottom-slot {
-    flex: 0 0 auto;
+    flex: 0 0 198px;
+    height: 198px;
+    min-height: 198px;
+    max-height: 198px;
+    display: flex;
+    flex-direction: column;
+  }
+  .bottom-slot > .card {
+    flex: 1;
     min-height: 0;
+    overflow-y: auto;
   }
   .controls-aside {
     overflow-y: auto;
@@ -767,9 +776,7 @@ body.dark-mode .speed-btn[aria-pressed="true"] { color: #082f49; }
 
 .active-check-card {
   border: 2px solid var(--accent);
-  padding: 9px 12px;
-  max-height: 295px;
-  overflow-y: auto;
+  padding: 8px 12px;
 }
 
 .measured-strip {
@@ -1645,9 +1652,7 @@ dialog::backdrop {
             </p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button type="button" class="btn-secondary" id="btnCopyTsv">📋 Copia Excel/Word</button>
-            <button type="button" class="btn-secondary" id="btnExportCsv">⬇️ Scarica CSV</button>
-            <button type="button" class="btn-primary" id="btnPrintData">🖨️ Stampa A4</button>
+            <button type="button" class="btn-primary" id="btnPrintData">🖨️ Salva come PDF</button>
             <button type="button" class="btn-secondary" id="btnClearData" style="color:var(--c-warn);">🗑️ Svuota</button>
           </div>
         </div>
@@ -1690,12 +1695,12 @@ dialog::backdrop {
             Inserisci <em>Nome, Cognome, Classe</em> e <em>Data</em> nei campi in alto.
           </div>
           <div class="classroom-step-box">
-            <strong>2. Scarica il file sul PC</strong><br>
-            Clicca <strong>⬇️ Scarica CSV</strong> (per Excel/Fogli) oppure <strong>🖨️ Stampa A4 → Salva come PDF</strong>.
+            <strong>2. Salva il PDF sul PC</strong><br>
+            Clicca <strong>🖨️ Salva come PDF</strong> qui sopra e nella finestra di stampa scegli <em>"Salva come PDF"</em>.
           </div>
           <div class="classroom-step-box">
             <strong>3. Carica su Classroom</strong><br>
-            Apri <strong>Google Classroom → Fisica → Compito Urti</strong>, poi clicca <strong>+ Aggiungi o crea → File</strong> e scegli il file in <em>Download</em>.
+            Apri <strong>Google Classroom → Fisica → Compito Urti</strong>, poi clicca <strong>+ Aggiungi o crea → File</strong> e scegli il PDF salvato.
           </div>
           <div class="classroom-step-box">
             <strong>4. Invia e conserva</strong><br>
@@ -1741,9 +1746,9 @@ dialog::backdrop {
   </p>
   <ol class="classroom-steps">
     <li>Vai nella sezione <strong>📊 Tabella Dati</strong> e compila <strong>Nome, Cognome, Classe e Data</strong>.</li>
-    <li>Clicca <strong>⬇️ Scarica CSV</strong> (oppure <strong>🖨️ Stampa A4 → Salva come PDF</strong>) per salvare la tabella nella cartella <em>Download</em> del PC.</li>
+    <li>Clicca <strong>🖨️ Salva come PDF</strong> (scegliendo <em>"Salva come PDF"</em> come destinazione) per salvare la tabella sul PC.</li>
     <li>Apri <strong>Google Classroom → Corso di Fisica → Compito sugli Urti</strong>.</li>
-    <li>Clicca <strong>"+ Aggiungi o crea" → "File"</strong>, seleziona il file appena scaricato e premi <strong>"Consegna"</strong> (confermando nel riquadro).</li>
+    <li>Clicca <strong>"+ Aggiungi o crea" → "File"</strong>, seleziona il PDF appena salvato e premi <strong>"Consegna"</strong> (confermando nel riquadro).</li>
   </ol>
   <div class="pwd-actions" style="margin-top:16px;">
     <button type="button" class="btn-secondary" id="btnStayInLab">Resta nel laboratorio (es. Prova 6 Bonus)</button>
@@ -3333,43 +3338,6 @@ dialog::backdrop {
         }));
       } catch (_) {}
     });
-  });
-
-  function buildTabularRows(sep) {
-    const header = [
-      'N', 'Tipo di urto', 'm1 (kg)', 'v1,i (m/s)', 'm2 (kg)', 'v2,i (m/s)',
-      'v1,f (m/s)', 'v2,f (m/s)', 'p_tot,i (kg*m/s)', 'p_tot,f (kg*m/s)',
-      'K_tot,i (J)', 'K_tot,f (J)', 'Delta K (J)', '% Dissipata'
-    ].join(sep);
-    const lines = recordedTrials.map((r, i) => [
-      i + 1, r.tipo, fmt(r.m1, 2), fmtSigned(r.v1i, 2), fmt(r.m2, 2), fmtSigned(r.v2i, 2),
-      fmtSigned(r.v1f, 2), fmtSigned(r.v2f, 2), fmtSigned(r.pti, 2), fmtSigned(r.ptf, 2),
-      fmt(r.kti, 2), fmt(r.ktf, 2), fmtSigned(r.dK, 2),
-      r.tipo.startsWith('Molla') ? '-' : `${fmt(Math.max(0, r.pctLoss), 1)}%`
-    ].join(sep));
-    return [header, ...lines].join('\r\n');
-  }
-
-  document.getElementById('btnCopyTsv').addEventListener('click', async () => {
-    if (!recordedTrials.length) { showToast('Nessun dato da copiare!'); return; }
-    try {
-      await navigator.clipboard.writeText(buildTabularRows('\t'));
-      showToast('📋 Tabella copiata! Incolla su Excel o Word.');
-    } catch (_) {
-      showToast('Usa Scarica CSV.');
-    }
-  });
-
-  document.getElementById('btnExportCsv').addEventListener('click', () => {
-    if (!recordedTrials.length) { showToast('Nessun dato da esportare!'); return; }
-    const csv = '\uFEFF' + buildTabularRows(';');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `dati_urti_${(inpClass.value || '2a').replace(/\s+/g, '_')}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    showToast('⬇️ File CSV scaricato!');
   });
 
   document.getElementById('btnPrintData').addEventListener('click', () => window.print());
