@@ -1018,83 +1018,13 @@ const MATERIE = [
 
             icon: "📐",
 
-            desc: "Attività sperimentali, termologia e simulazioni avanzate per le classi seconde.",
+            desc: "Laboratorio virtuale sugli urti, conservazione della quantità di moto e relazione A4 per le classi seconde.",
 
             chapters: [
 
               {
 
-                title: "🛡️ 00. Sicurezza Elettrica (CEI 64-8/SELV) & Rischio Termico",
-
-                topics: [
-
-                  {
-
-                    title: "Lezione Interattiva LIM: Sicurezza Elettrica e Rischio Termico (Accoglienza 2°)",
-
-                    desc: "Presentazione animata 100vh per LIM: norma CEI 64-8 e regime SELV (V < 24 V), simulatore scossa elettrica, corto circuito ed effetto Joule, uso corretto del multimetro (evitare la bruciatura del fusibile), calore latente del vapore a 100°C e i 4 comandamenti.",
-
-                    url: "/fisica/giordano-bruno/sicurezza-elettrica-termica.html"
-
-                  }
-
-                ]
-
-              },
-
-              {
-
-                title: "🔥 01. Dilatazione Termica Lineare con Comparatore",
-
-                topics: [
-
-                  {
-
-                    title: "🚀 Lezione Interattiva LIM: Dilatazione Lineare & Comparatore",
-
-                    desc: "Presentazione animata 100vh per LIM: formula ΔL = λ·L₀·ΔT, simulatore del comparatore centesimale (0.01 mm), vapore, dilatazione di alluminio, rame e ferro, calcolo di λ e sfida finale a squadre.",
-
-                    url: "/fisica/giordano-bruno/dilatazione-termica.html"
-
-                  }
-
-                ]
-
-              },
-
-              {
-
-                title: "🧪 02. Calorimetria delle Mescolanze e Calore Specifico",
-
-                topics: [
-
-                  {
-
-                    title: "🌡️ Lezione Interattiva LIM: Calore Specifico & Calorimetro delle Miscele",
-
-                    desc: "Presentazione animata 100vh per LIM: calore vs temperatura, calore specifico dell'acqua (4186 J/(kg·K)) vs metalli, simulatore live del calorimetro delle miscele (equivalente in acqua me = 15 g), bilancio termico Qced = Qass, identificazione automatica del metallo e sfida LIM.",
-
-                    url: "/fisica/giordano-bruno/calorimetria-calore-specifico.html"
-
-                  },
-
-                  {
-
-                    title: "📄 Relazione 2 Compilabile in Aula (PDF & Scheda A4)",
-
-                    desc: "Web App compilabile da smartphone/PC o stampabile su foglio A4 per la consegna entro fine ora: raccolta dati sperimentali (m₁, T₁, m₂, T₂, Te), calcolo guidato di cx, identificazione del metallo, 3 quesiti concettuali e griglia di valutazione docente ITP.",
-
-                    url: "/fisica/giordano-bruno/relazione-calorimetria.html"
-
-                  }
-
-                ]
-
-              },
-
-              {
-
-                title: "💥 03. Laboratorio Virtuale: Gli Urti e la Quantità di Moto",
+                title: "💥 01. Laboratorio Virtuale: Gli Urti e la Quantità di Moto",
 
                 topics: [
 
@@ -3913,6 +3843,49 @@ const MATERIE = [
                     title: "Compilatore Relazione 3 in Aula & Scheda Stampabile (Voto 3)",
                     desc: "Modulo pratico per la prova valutata in aula (50 min): acquisizione quote al calibro, calcolo volume e propagazione per parallelepipedo e cilindro, analisi critica, rubrica docente e download automatico del PDF ufficiale.",
                     url: "/fisica/giordano-bruno/relazione-misure-indirette.html"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: "bozze-fisica-seconde-gb",
+            title: "Fisica 2° Classi (Bozze GB)",
+            icon: "📐",
+            desc: "Materiali precedenti delle classi seconde ISS Giordano Bruno spostati in bozza (sicurezza elettrica, dilatazione, calorimetria).",
+            chapters: [
+              {
+                title: "🛡️ 00. Sicurezza Elettrica (CEI 64-8/SELV) & Rischio Termico",
+                topics: [
+                  {
+                    title: "Lezione Interattiva LIM: Sicurezza Elettrica e Rischio Termico (Accoglienza 2°)",
+                    desc: "Presentazione animata 100vh per LIM: norma CEI 64-8 e regime SELV (V < 24 V), simulatore scossa elettrica, corto circuito ed effetto Joule, uso corretto del multimetro (evitare la bruciatura del fusibile), calore latente del vapore a 100°C e i 4 comandamenti.",
+                    url: "/fisica/giordano-bruno/sicurezza-elettrica-termica.html"
+                  }
+                ]
+              },
+              {
+                title: "🔥 01. Dilatazione Termica Lineare con Comparatore",
+                topics: [
+                  {
+                    title: "🚀 Lezione Interattiva LIM: Dilatazione Lineare & Comparatore",
+                    desc: "Presentazione animata 100vh per LIM: formula ΔL = λ·L₀·ΔT, simulatore del comparatore centesimale (0.01 mm), vapore, dilatazione di alluminio, rame e ferro, calcolo di λ e sfida finale a squadre.",
+                    url: "/fisica/giordano-bruno/dilatazione-termica.html"
+                  }
+                ]
+              },
+              {
+                title: "🧪 02. Calorimetria delle Mescolanze e Calore Specifico",
+                topics: [
+                  {
+                    title: "🌡️ Lezione Interattiva LIM: Calore Specifico & Calorimetro delle Miscele",
+                    desc: "Presentazione animata 100vh per LIM: calore vs temperatura, calore specifico dell'acqua (4186 J/(kg·K)) vs metalli, simulatore live del calorimetro delle miscele (equivalente in acqua me = 15 g), bilancio termico Qced = Qass, identificazione automatica del metallo e sfida LIM.",
+                    url: "/fisica/giordano-bruno/calorimetria-calore-specifico.html"
+                  },
+                  {
+                    title: "📄 Relazione 2 Compilabile in Aula (PDF & Scheda A4)",
+                    desc: "Web App compilabile da smartphone/PC o stampabile su foglio A4 per la consegna entro fine ora: raccolta dati sperimentali (m₁, T₁, m₂, T₂, Te), calcolo guidato di cx, identificazione del metallo, 3 quesiti concettuali e griglia di valutazione docente ITP.",
+                    url: "/fisica/giordano-bruno/relazione-calorimetria.html"
                   }
                 ]
               }
