@@ -1015,6 +1015,11 @@ const MATERIE = [
                     title: "📏 Scheda Digitale di Laboratorio: 20 Misurazioni al Calibro (Nonio 1/20 mm)",
                     desc: "Scheda dati digitale compilabile al PC con simulatore interattivo del calibro a nonio ventesimale (1/20 mm, ± 0,05 mm) e lente di ingrandimento: 20 quote reali (esterni, interni, profondità), misure ripetute con istogramma, export CSV e PDF A4.",
                     url: "/fisica/archimede/prime/scheda-calibro-20-misure.html?scuola=gb"
+                  },
+                  {
+                    title: "📄 Relazione di Laboratorio Compilabile: Calibro a Nonio (PDF A4)",
+                    desc: "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema del calibro, strumenti di misura, tabella delle 20 misure (importabile direttamente dal Pre-Lab al calibro), calcoli guidati, grafico automatico e 4 quesiti conclusivi.",
+                    url: "/fisica/giordano-bruno/relazione-calibro.html"
                   }
 
                 ]

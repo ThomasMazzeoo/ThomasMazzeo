@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relazione di Laboratorio: Misure al Calibro a Nonio — ISS Giordano Bruno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --navy: #1e3a8a;
+  --border: #94a3b8;
+  --border-soft: #cbd5e1;
+  --bg-page: #e2e8f0;
+  --bg-sheet: #ffffff;
+  --accent: #0284c7;
+  --success: #16a34a;
+  --warn: #dc2626;
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.action-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.toolbar-title { font-size: 0.96rem; font-weight: 800; color: var(--navy); }
+.toolbar-sub { font-size: 0.76rem; color: var(--ink-muted); }
+.toolbar-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--border-soft);
+  background: #f8fafc;
+  color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); }
+.btn-success { background: var(--success); color: #ffffff; border-color: var(--success); }
+.btn-accent { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.btn-danger { color: var(--warn); background: #fef2f2; border-color: #fecaca; }
+
+.sheet-container {
+  max-width: 210mm;
+  margin: 18px auto 36px;
+  padding: 0 10px;
+}
+
+.a4-sheet {
+  background: var(--bg-sheet);
+  padding: 11mm 12mm;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  border-radius: 4px;
+}
+
+.page-break {
+  height: 1px;
+  border-top: 2px dashed #cbd5e1;
+  margin: 16px 0;
+  page-break-before: always;
+  break-before: page;
+}
+
+.report-header-box {
+  border: 1.5px solid var(--navy);
+  border-radius: 4px;
+  padding: 8px 11px;
+  margin-bottom: 9px;
+}
+
+.report-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--navy);
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.report-main-title { margin: 0 0 4px; font-size: 1.24rem; font-weight: 800; }
+.report-objective { margin: 0 0 7px; font-size: 0.78rem; color: var(--ink-muted); }
+
+.meta-table { width: 100%; border-collapse: collapse; font-size: 0.77rem; }
+.meta-table td { border: 1px solid var(--border); padding: 4px 7px; }
+
+.meta-inline-input {
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 1px 4px;
+  width: 66%;
+}
+.meta-inline-input:focus { outline: 2px solid var(--accent); background: #f0f9ff; }
+.required-error { border-color: var(--warn) !important; background: #fef2f2 !important; }
+
+.sec-heading {
+  margin: 9px 0 5px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1.5px solid var(--navy);
+  padding-bottom: 2px;
+}
+
+.theory-recall {
+  font-size: 0.76rem;
+  color: var(--ink);
+  background: #f8fafc;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--navy);
+  padding: 6px 10px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.apparatus-box {
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-bottom: 7px;
+  text-align: center;
+  background: #ffffff;
+}
+
+.apparatus-caption { font-size: 0.7rem; font-style: italic; color: var(--ink-muted); margin-top: 2px; }
+
+.field-label { display: block; font-size: 0.76rem; font-weight: 700; margin: 5px 0 3px; }
+.sub-hint { font-weight: 400; font-size: 0.71rem; color: var(--ink-muted); }
+
+textarea.lined-area {
+  width: 100%;
+  min-height: 58px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: var(--ink);
+  background: #fcfdff;
+  resize: vertical;
+  line-height: 1.42;
+}
+textarea.lined-area:focus { outline: 2px solid var(--accent); background: #ffffff; }
+
+.grid-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-bottom: 6px; }
+.grid-table th, .grid-table td { border: 1px solid var(--border); padding: 3px 5px; }
+.grid-table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  font-size: 0.7rem;
+}
+
+.cell-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.74rem;
+  color: var(--ink);
+  padding: 1.5px 3px;
+}
+.cell-input.mono { font-family: var(--font-mono); text-align: right; }
+.cell-input:focus { outline: 1.5px solid var(--accent); background: #f0f9ff; }
+
+.dual-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) { .dual-data-grid { grid-template-columns: 1fr; } }
+
+.legend-line { font-size: 0.7rem; color: var(--ink-muted); margin: 2px 0 4px; }
+
+.calc-chart-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 10px;
+  margin-top: 5px;
+}
+@media (max-width: 720px) { .calc-chart-grid { grid-template-columns: 1fr; } }
+
+.calc-box, .chart-box {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 7px 9px;
+  font-size: 0.74rem;
+}
+
+.calc-step {
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+.calc-step:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+.inline-num {
+  width: 56px;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  background: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  padding: 1px 2px;
+}
+.inline-num:focus { outline: 1.5px solid var(--accent); background: #e0f2fe; }
+
+.conclusion-item { margin-bottom: 5px; }
+.conclusion-item textarea.lined-area { min-height: 40px; }
+
+.sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  margin-top: 7px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 200;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media print {
+  body { background: #ffffff !important; }
+  .no-print { display: none !important; }
+  .sheet-container { max-width: 100%; margin: 0; padding: 0; }
+  .a4-sheet { box-shadow: none; padding: 0; }
+  .page-break { border-top: none; margin: 0; }
+  textarea.lined-area, .inline-num, .meta-inline-input, .cell-input { background: transparent !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="action-toolbar no-print">
+  <div class="toolbar-left">
+    <a href="/#iss-giordano-bruno" class="btn">← ISS Giordano Bruno</a>
+    <a href="/fisica/archimede/prime/scheda-calibro-20-misure.html?scuola=gb" class="btn btn-accent">📏 Scheda 20 Misure Calibro</a>
+    <div>
+      <div class="toolbar-title">📄 Relazione di Laboratorio: Il Calibro a Nonio (Classi 1ª)</div>
+      <div class="toolbar-sub">Compila online, importa le 20 misure dal Pre-Lab al calibro e scarica il PDF per Google Classroom</div>
+    </div>
+  </div>
+  <div class="toolbar-buttons">
+    <button type="button" class="btn btn-accent" id="btnImportCalibro">📥 Importa 20 Misure dal Pre-Lab</button>
+    <button type="button" class="btn btn-danger" id="btnResetForm">↺ Azzera</button>
+    <button type="button" class="btn" id="btnPrintSheet">🖨️ Stampa</button>
+    <button type="button" class="btn btn-success" id="btnExportPdf">⬇️ Scarica PDF</button>
+  </div>
+</header>
+
+<div class="sheet-container">
+  <div class="a4-sheet" id="print-area">
+    <!-- ═══════════════ PAGINA 1 ═══════════════ -->
+    <div class="report-header-box">
+      <div class="report-header-top">
+        <span>SCHEDA DI RELAZIONE DI LABORATORIO — FISICA (ISS GIORDANO BRUNO)</span>
+        <span>Classe Prima • Misure Lineari Dirette e Incertezza</span>
+      </div>
+      <h1 class="report-main-title">Misure Lineari Dirette con il Calibro a Nonio (1/20 mm)</h1>
+      <p class="report-objective">
+        <strong>Obiettivo dell'esperienza:</strong> Imparare a leggere correttamente il calibro a nonio ventesimale ($\Delta x = \pm 0{,}05\text{ mm}$), eseguire 20 misurazioni lineari dirette (esterni, interni e profondità), esprimere ogni misura con la relativa incertezza ed effettuare le conversioni tra $\text{mm}$, $\text{cm}$ e $\text{m}$.
+      </p>
+
+      <table class="meta-table">
+        <tr>
+          <td style="width:46%;"><strong>Alunno/a (Nome e Cognome):</strong> <input type="text" id="student-name" class="meta-inline-input" placeholder="Cognome Nome"></td>
+          <td style="width:24%;"><strong>Classe:</strong> 1ª <input type="text" id="student-class" class="meta-inline-input" style="width:55%;" placeholder="es. A"></td>
+          <td style="width:30%;"><strong>Data:</strong> <input type="date" id="student-date" class="meta-inline-input" style="width:72%;"></td>
+        </tr>
+        <tr>
+          <td colspan="2"><strong>Componenti del gruppo di lavoro:</strong> <input type="text" id="student-group" class="meta-inline-input" style="width:62%;" placeholder="Lavoro individuale al PC / compagno di banco"></td>
+          <td><strong>Postazione / Gruppo n°:</strong> <input type="text" id="student-bench" class="meta-inline-input" style="width:42%;" placeholder="es. PC 04"></td>
+        </tr>
+      </table>
+    </div>
+
+    <h2 class="sec-heading">Descrizione della prova</h2>
+    <div class="theory-recall">
+      <strong>Richiamo teorico:</strong> Una grandezza fisica si dice <em>misurata direttamente</em> quando la si confronta con uno strumento graduato. Il <strong>calibro a nonio ventesimale</strong> ha portata tipica $0\text{–}150\text{ mm}$ e sensibilità $S = \frac{1\text{ mm}}{20} = 0{,}05\text{ mm}$. Per leggere la misura: (1) si leggono i millimetri interi sulla scala fissa prima dello $0$ del nonio; (2) si individua la tacca $n$ del nonio perfettamente allineata con una tacca della scala fissa e si somma $n \times 0{,}05\text{ mm}$. Ogni misura si scrive nella forma $x = (\bar{x} \pm \Delta x)\text{ mm}$ con $\Delta x = 0{,}05\text{ mm}$; l'errore relativo è $e_r = \frac{\Delta x}{x}$ e l'errore percentuale è $e_{\%} = e_r \cdot 100\%$.
+    </div>
+
+    <div class="apparatus-box">
+      <svg viewBox="0 0 680 128" width="100%" height="114" role="img" aria-label="Schema del calibro a nonio ventesimale con becchi esterni, becchi interni, asta di profondità e nonio">
+        <!-- Becchi interni (superiori) -->
+        <polygon points="150,24 150,52 132,52 132,36" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+        <polygon points="210,24 210,52 228,52 228,36" fill="#94a3b8" stroke="#334155" stroke-width="1.3"/>
+        <text x="180" y="18" font-size="9" font-weight="700" text-anchor="middle" fill="#1e3a8a">Becchi per interni</text>
+        <!-- Asta principale (scala fissa) -->
+        <rect x="132" y="52" width="420" height="24" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+        <text x="415" y="67" font-size="9.5" font-weight="700" fill="#0f172a">Scala fissa (mm)</text>
+        <!-- Cursore / Nonio -->
+        <rect x="210" y="50" width="115" height="30" rx="2" fill="#bfdbfe" fill-opacity="0.82" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="267" y="69" font-size="9" font-weight="800" text-anchor="middle" fill="#1e3a8a">Nonio 1/20 mm</text>
+        <!-- Asta di profondità -->
+        <rect x="552" y="61" width="90" height="6" fill="#64748b" stroke="#334155" stroke-width="1"/>
+        <text x="598" y="52" font-size="9" font-weight="700" text-anchor="middle" fill="#7c3aed">Asta di profondità</text>
+        <!-- Becchi esterni (inferiori) -->
+        <polygon points="132,76 150,76 150,112 139,112 132,96" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+        <polygon points="210,76 228,76 228,96 221,112 210,112" fill="#94a3b8" stroke="#334155" stroke-width="1.3"/>
+        <!-- Pezzo tra i becchi esterni -->
+        <rect x="150" y="84" width="60" height="20" fill="#fde68a" stroke="#d97706" stroke-width="1.3"/>
+        <text x="180" y="97" font-size="9" font-weight="700" text-anchor="middle" fill="#92400e">Pezzo</text>
+        <text x="180" y="123" font-size="9" font-weight="700" text-anchor="middle" fill="#1e3a8a">Becchi per esterni</text>
+      </svg>
+      <div class="apparatus-caption">Apparato sperimentale: calibro a nonio ventesimale ($1/20\text{ mm}$, sensibilità $\pm 0{,}05\text{ mm}$) con becchi per misure esterne, becchi superiori per interni e astina di profondità.</div>
+    </div>
+
+    <label class="field-label" for="desc-proc">Descrivi lo scopo della prova, la preparazione dell'apparato e il procedimento seguito per leggere il nonio:</label>
+    <textarea id="desc-proc" class="lined-area" placeholder="Spiega come si usa il calibro a nonio ventesimale (lettura dei mm interi prima dello 0 del nonio + tacca allineata × 0,05 mm) e come hai svolto le 20 misurazioni..."></textarea>
+
+    <h2 class="sec-heading">Materiale e strumenti</h2>
+    <span class="field-label" style="margin-top:3px;">Strumenti di misura utilizzati: <span class="sub-hint">(Indicare tipologia analogico/digitale, portata e sensibilità)</span></span>
+    <table class="grid-table">
+      <thead>
+        <tr>
+          <th style="width:36%;">Strumento di misura</th>
+          <th style="width:24%;">Tipologia (Analogico / Digitale)</th>
+          <th style="width:20%;">Portata</th>
+          <th style="width:20%;">Sensibilità</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" id="inst-1-name" class="cell-input" value="Calibro a nonio ventesimale (1/20 mm)"></td>
+          <td><input type="text" id="inst-1-type" class="cell-input" value="Analogico"></td>
+          <td><input type="text" id="inst-1-range" class="cell-input" value="0 – 150 mm"></td>
+          <td><input type="text" id="inst-1-sens" class="cell-input" value="0,05 mm"></td>
+        </tr>
+        <tr>
+          <td><input type="text" id="inst-2-name" class="cell-input" placeholder="Es. Righello millimetrato (confronto)"></td>
+          <td><input type="text" id="inst-2-type" class="cell-input" placeholder="Analogico"></td>
+          <td><input type="text" id="inst-2-range" class="cell-input" placeholder="0 – 30 cm"></td>
+          <td><input type="text" id="inst-2-sens" class="cell-input" placeholder="1 mm"></td>
+        </tr>
+        <tr>
+          <td><input type="text" id="inst-3-name" class="cell-input" placeholder=""></td>
+          <td><input type="text" id="inst-3-type" class="cell-input" placeholder=""></td>
+          <td><input type="text" id="inst-3-range" class="cell-input" placeholder=""></td>
+          <td><input type="text" id="inst-3-sens" class="cell-input" placeholder=""></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <label class="field-label" for="mat-list">Materiale utilizzato: <span class="sub-hint">(Elenco dei pezzi/oggetti misurati e materiale non di misura)</span></label>
+    <textarea id="mat-list" class="lined-area" style="min-height:40px;" placeholder="Es. Batteria di 20 pezzi meccanici / quote (diametri esterni, fori interni, profondità), scheda digitale Pre-Lab, PC di laboratorio..."></textarea>
+
+    <div class="sheet-footer">
+      <span>Relazione di Laboratorio di Fisica — Misure al Calibro a Nonio (ISS Giordano Bruno)</span>
+      <span>Pagina 1 di 2</span>
+    </div>
+
+    <!-- ═══════════════ PAGINA 2 ═══════════════ -->
+    <div class="page-break"></div>
+
+    <h2 class="sec-heading" style="margin-top:0;">Dati raccolti (20 misurazioni al calibro)</h2>
+    <p class="legend-line">
+      <strong>Legenda colonne:</strong> (1) Misura n° • (2) Pezzo / Tipo quota • (3) Valore letto $x$ ($\text{mm}$) • (4) Incertezza $\Delta x = 0{,}05\text{ mm}$ • (5) Equivalenza $x$ ($\text{cm}$).
+    </p>
+
+    <div class="dual-data-grid">
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th style="width:10%;">n°</th>
+            <th style="width:34%;">Pezzo / Quota</th>
+            <th style="width:20%;">$x$ (mm)</th>
+            <th style="width:18%;">$\Delta x$ (mm)</th>
+            <th style="width:18%;">$x$ (cm)</th>
+          </tr>
+        </thead>
+        <tbody id="calibroBodyLeft"></tbody>
+      </table>
+
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th style="width:10%;">n°</th>
+            <th style="width:34%;">Pezzo / Quota</th>
+            <th style="width:20%;">$x$ (mm)</th>
+            <th style="width:18%;">$\Delta x$ (mm)</th>
+            <th style="width:18%;">$x$ (cm)</th>
+          </tr>
+        </thead>
+        <tbody id="calibroBodyRight"></tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-heading">Calcoli e grafico</h2>
+    <div class="calc-chart-grid">
+      <div class="calc-box">
+        <div class="calc-step">
+          <strong>1. Sensibilità del calibro ventesimale ($N = 20$ divisioni):</strong><br>
+          $S = \dfrac{1\text{ mm}}{20} =$ <input type="text" id="c-sens" class="inline-num" placeholder="0,05"> $\text{mm}$
+        </div>
+        <div class="calc-step">
+          <strong>2. Scrittura completa ed equivalenza (Misura #1):</strong><br>
+          $x_1 = ($ <input type="text" id="c-x1" class="inline-num" placeholder="…"> $\pm$ <input type="text" id="c-dx1" class="inline-num" value="0,05"> $) \text{ mm} =$
+          <input type="text" id="c-x1-cm" class="inline-num" placeholder="…"> $\text{cm} =$
+          <input type="text" id="c-x1-m" class="inline-num" placeholder="…"> $\text{m}$
+        </div>
+        <div class="calc-step">
+          <strong>3. Errore relativo e percentuale (su Misura #1):</strong><br>
+          $e_r = \dfrac{\Delta x}{x_1} =$ <input type="text" id="c-er" class="inline-num" placeholder="…"> &nbsp;|&nbsp;
+          $e_{\%} = e_r \cdot 100\% =$ <input type="text" id="c-epct" class="inline-num" placeholder="…"> $\%$
+        </div>
+        <div class="calc-step">
+          <strong>4. Riepilogo delle 20 misurazioni:</strong><br>
+          $x_{\min} =$ <input type="text" id="c-xmin" class="inline-num" placeholder="…"> $\text{mm}$ &nbsp;|&nbsp;
+          $x_{\max} =$ <input type="text" id="c-xmax" class="inline-num" placeholder="…"> $\text{mm}$ &nbsp;|&nbsp;
+          $\bar{x} =$ <input type="text" id="c-xmed" class="inline-num" placeholder="…"> $\text{mm}$
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div style="font-weight:700; font-size:0.73rem; margin-bottom:4px;">
+          ↑ $x$ (mm) — Distribuzione delle 20 misure rilevate al calibro
+        </div>
+        <svg id="calibroChartSvg" viewBox="0 0 310 142" width="100%" height="134" role="img" aria-label="Grafico a barre delle 20 misurazioni al calibro in millimetri"></svg>
+      </div>
+    </div>
+
+    <h2 class="sec-heading">Conclusioni</h2>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-1">1. Perché il calibro a nonio ventesimale ($\pm 0{,}05\text{ mm}$) è molto più preciso di un comune righello ($\pm 1\text{ mm}$)?</label>
+      <textarea id="conc-1" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-2">2. A cosa servono rispettivamente i becchi inferiori, i becchi superiori e l'astina posteriore del calibro?</label>
+      <textarea id="conc-2" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-3">3. Confronta l'errore percentuale $e_{\%}$ su una misura piccola (es. $\sim 10\text{ mm}$) e su una grande (es. $\sim 80\text{ mm}$): perché $e_{\%}$ diminuisce al crescere della misura?</label>
+      <textarea id="conc-3" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-4">4. Quali accorgimenti pratici occorre adottare per evitare errori di lettura (es. parallasse, pressione dei becchi)? L'obiettivo è stato raggiunto?</label>
+      <textarea id="conc-4" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+
+    <div class="sheet-footer">
+      <span>Relazione di Laboratorio di Fisica — Misure al Calibro a Nonio (ISS Giordano Bruno)</span>
+      <span>Pagina 2 di 2</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PRELAB_KEY = 'mazzeo_scheda_calibro_nonio_20_v2';
+  const REPORT_KEY = 'gb_calibro_relazione_v1';
+
+  const fmt = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    return val.toFixed(dec).replace('.', ',');
+  };
+  const parseIt = (s) => {
+    if (typeof s !== 'string') return NaN;
+    const c = s.trim().replace(',', '.');
+    return c ? Number(c) : NaN;
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ── COSTRUZIONE 20 RIGHE (1–10 SINISTRA, 11–20 DESTRA) ── */
+  const leftBody = document.getElementById('calibroBodyLeft');
+  const rightBody = document.getElementById('calibroBodyRight');
+
+  function makeRow(i) {
+    const tr = document.createElement('tr');
+    const tdN = document.createElement('td');
+    tdN.style.textAlign = 'center';
+    tdN.style.fontWeight = '700';
+    tdN.textContent = i;
+    tr.appendChild(tdN);
+
+    const fields = [
+      { key: 'obj', cls: 'cell-input', ph: `Pezzo #${i}` },
+      { key: 'mm', cls: 'cell-input mono', ph: '—' },
+      { key: 'dx', cls: 'cell-input mono', val: '0,05' },
+      { key: 'cm', cls: 'cell-input mono', ph: '—' }
+    ];
+    fields.forEach(f => {
+      const td = document.createElement('td');
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = `m${i}-${f.key}`;
+      inp.className = f.cls;
+      if (f.ph) inp.placeholder = f.ph;
+      if (f.val) inp.value = f.val;
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    return tr;
+  }
+
+  for (let i = 1; i <= 10; i++) leftBody.appendChild(makeRow(i));
+  for (let i = 11; i <= 20; i++) rightBody.appendChild(makeRow(i));
+
+  /* ── GRAFICO SVG AUTOMATICO DELLE 20 MISURE ── */
+  function updateCalibroChart() {
+    const svg = document.getElementById('calibroChartSvg');
+    const vals = [];
+    let maxMm = 10;
+    for (let i = 1; i <= 20; i++) {
+      const v = parseIt(document.getElementById(`m${i}-mm`).value);
+      const val = Number.isNaN(v) ? 0 : Math.max(0, v);
+      maxMm = Math.max(maxMm, val);
+      vals.push(val);
+    }
+
+    const baseY = 122;
+    const chartH = 102;
+    let markup = `
+      <line x1="28" y1="14" x2="28" y2="${baseY}" stroke="#475569" stroke-width="1.2"/>
+      <line x1="28" y1="${baseY}" x2="302" y2="${baseY}" stroke="#475569" stroke-width="1.2"/>
+      <text x="24" y="20" font-size="8.5" text-anchor="end" fill="#475569">${fmt(maxMm, 0)}</text>
+      <text x="24" y="${baseY}" font-size="8.5" text-anchor="end" fill="#475569">0</text>
+    `;
+
+    for (let g = 1; g <= 3; g++) {
+      const gy = baseY - (chartH * g) / 4;
+      markup += `<line x1="28" y1="${gy}" x2="302" y2="${gy}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+    }
+
+    vals.forEach((v, idx) => {
+      const bx = 33 + idx * 13.4;
+      const bh = (v / maxMm) * chartH;
+      markup += `<rect x="${bx.toFixed(1)}" y="${(baseY - bh).toFixed(1)}" width="9.5" height="${bh.toFixed(1)}" rx="1.5" fill="#2563eb"/>`;
+      if ((idx + 1) % 2 === 1 || idx === 19) {
+        markup += `<text x="${(bx + 4.7).toFixed(1)}" y="${baseY + 11}" font-size="7.5" text-anchor="middle" fill="#334155">${idx + 1}</text>`;
+      }
+    });
+    svg.innerHTML = markup;
+  }
+
+  /* ── AUTO-SALVATAGGIO IN LOCALSTORAGE ── */
+  function getAllFieldIds() {
+    return Array.from(document.querySelectorAll('#print-area input, #print-area textarea')).map(el => el.id).filter(Boolean);
+  }
+
+  function saveReportState() {
+    const data = {};
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    try { localStorage.setItem(REPORT_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function loadReportState() {
+    let loaded = false;
+    try {
+      const raw = localStorage.getItem(REPORT_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        Object.entries(data).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && typeof val === 'string') el.value = val;
+        });
+        loaded = true;
+      }
+    } catch (_) {}
+    if (!document.getElementById('student-date').value) {
+      document.getElementById('student-date').value = new Date().toISOString().slice(0, 10);
+    }
+    return loaded;
+  }
+
+  document.getElementById('print-area').addEventListener('input', (e) => {
+    if (e.target && e.target.id && e.target.id.endsWith('-mm')) {
+      const i = e.target.id.match(/^m(\d+)-mm$/)[1];
+      const v = parseIt(e.target.value);
+      const cmEl = document.getElementById(`m${i}-cm`);
+      if (!Number.isNaN(v) && cmEl) cmEl.value = fmt(v / 10, 3);
+      updateCalibroChart();
+    }
+    saveReportState();
+  });
+
+  /* ── IMPORTA 20 MISURE DAL PRE-LAB CALIBRO ── */
+  function importFromPreLab(silent = false) {
+    try {
+      const raw = localStorage.getItem(PRELAB_KEY);
+      if (!raw) {
+        if (!silent) showToast('⚠️ Nessuna misura trovata nella Scheda 20 Misure su questo PC.');
+        return;
+      }
+      const d = JSON.parse(raw);
+      if (d.studentName && !document.getElementById('student-name').value) {
+        document.getElementById('student-name').value = d.studentName;
+      }
+      if (d.studentClass && !document.getElementById('student-class').value) {
+        document.getElementById('student-class').value = d.studentClass.replace(/^1[ª°]?\s*/i, '');
+      }
+      if (d.studentStation && !document.getElementById('student-bench').value) {
+        document.getElementById('student-bench').value = d.studentStation;
+      }
+
+      let count = 0;
+      if (Array.isArray(d.rows)) {
+        d.rows.slice(0, 20).forEach((r, idx) => {
+          const n = idx + 1;
+          if (r.name) document.getElementById(`m${n}-obj`).value = r.name;
+          const v = parseIt(String(r.userVal ?? r.val ?? ''));
+          if (!Number.isNaN(v)) {
+            document.getElementById(`m${n}-mm`).value = fmt(v, 2);
+            document.getElementById(`m${n}-cm`).value = fmt(v / 10, 3);
+            count += 1;
+          }
+        });
+      }
+      updateCalibroChart();
+      saveReportState();
+      if (!silent) showToast(`📥 Importate ${count} misure dal Pre-Lab al Calibro!`);
+    } catch (_) {
+      if (!silent) showToast('⚠️ Errore durante la lettura dei dati salvati.');
+    }
+  }
+
+  document.getElementById('btnImportCalibro').addEventListener('click', () => importFromPreLab(false));
+
+  document.getElementById('btnResetForm').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutti i campi compilati della relazione?')) return;
+    getAllFieldIds().forEach(id => {
+      if (id.startsWith('inst-')) return;
+      if (id.endsWith('-dx') || id === 'c-dx1') document.getElementById(id).value = '0,05';
+      else document.getElementById(id).value = '';
+    });
+    document.getElementById('student-date').value = new Date().toISOString().slice(0, 10);
+    updateCalibroChart();
+    saveReportState();
+    showToast('↺ Scheda azzerata.');
+  });
+
+  document.getElementById('btnPrintSheet').addEventListener('click', () => window.print());
+
+  document.getElementById('btnExportPdf').addEventListener('click', () => {
+    const nameInput = document.getElementById('student-name');
+    const classInput = document.getElementById('student-class');
+    nameInput.classList.remove('required-error');
+    classInput.classList.remove('required-error');
+
+    const nameVal = nameInput.value.trim();
+    const classVal = classInput.value.trim();
+    if (!nameVal) {
+      nameInput.classList.add('required-error');
+      nameInput.focus();
+      showToast('⚠️ Inserisci Nome e Cognome prima di scaricare il PDF!');
+      return;
+    }
+    if (!classVal) {
+      classInput.classList.add('required-error');
+      classInput.focus();
+      showToast('⚠️ Inserisci la tua Classe prima di scaricare il PDF!');
+      return;
+    }
+
+    showToast('⏳ Generazione PDF in corso...');
+    const safeName = nameVal.replace(/[^a-zA-Z0-9]/g, '_');
+    const safeClass = classVal.replace(/[^a-zA-Z0-9]/g, '_');
+    const filename = `Relazione_Calibro_${safeName}_1${safeClass}.pdf`;
+
+    const element = document.getElementById('print-area');
+    const opt = {
+      margin: [6, 8, 6, 8],
+      filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    if (window.html2pdf) {
+      setTimeout(() => {
+        window.html2pdf().set(opt).from(element).save()
+          .then(() => showToast('✅ PDF scaricato! Ora consegnalo su Google Classroom.'))
+          .catch(() => window.print());
+      }, 120);
+    } else {
+      window.print();
+    }
+  });
+
+  const hadSaved = loadReportState();
+  if (!hadSaved) importFromPreLab(true);
+  updateCalibroChart();
+
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+})();
+</script>
+</body>
+</html>
