@@ -331,6 +331,16 @@ const MATERIE = [
                 title: "🧪 Laboratorio 2: Costruzione Pagine Interne — Caso EcoPack S.p.A.",
                 desc: "2ª Ora Laboratorio al PC: Creazione delle 3 pagine interne (Chi Siamo ESG, Catalogo Prodotti B2B, Contatti con Google Moduli e Maps), verifica dei collegamenti interni e consegna Google Drive su Classroom.",
                 url: "/informatica/web/laboratorio-2-google-sites.html?classe=3l"
+              },
+              {
+                title: "🌐 Lezione 3: Teoria LIM — Avviare un E-Commerce: Normativa, Pagamenti & Sicurezza",
+                desc: "1ª Ora Teoria LIM (Libro Unità 5, L1 pag. 222–230): Vantaggi/svantaggi B2C, iter burocratico (SCIA e Comunicazione Unica), contratto telematico, DSA/DMA, sistemi di pagamento online e sicurezza delle transazioni (SET, PSP, 2FA).",
+                url: "/informatica/web/lezione-3-ecommerce-normativa-pagamenti.html?classe=3l"
+              },
+              {
+                title: "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
+                desc: "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
+                url: "/informatica/web/laboratorio-3-google-sites.html?classe=3l"
               }
             ]
           }
@@ -594,6 +604,16 @@ const MATERIE = [
                 title: "🧪 Laboratorio 2: Costruzione Pagine Interne — Caso EcoPack S.p.A.",
                 desc: "2ª Ora Laboratorio al PC: Creazione delle 3 pagine interne (Chi Siamo ESG, Catalogo Prodotti B2B, Contatti con Google Moduli e Maps), verifica dei collegamenti interni e consegna Google Drive su Classroom.",
                 url: "/informatica/web/laboratorio-2-google-sites.html?classe=2h"
+              },
+              {
+                title: "🌐 Lezione 3: Teoria LIM — Avviare un E-Commerce: Normativa, Pagamenti & Sicurezza",
+                desc: "1ª Ora Teoria LIM (Libro Unità 5, L1 pag. 222–230): Vantaggi/svantaggi B2C, iter burocratico (SCIA e Comunicazione Unica), contratto telematico, DSA/DMA, sistemi di pagamento online e sicurezza delle transazioni (SET, PSP, 2FA).",
+                url: "/informatica/web/lezione-3-ecommerce-normativa-pagamenti.html?classe=2h"
+              },
+              {
+                title: "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
+                desc: "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
+                url: "/informatica/web/laboratorio-3-google-sites.html?classe=2h"
               }
             ]
           }
@@ -857,6 +877,16 @@ const MATERIE = [
                 title: "🧪 Laboratorio 2: Costruzione Pagine Interne — Caso EcoPack S.p.A.",
                 desc: "2ª Ora Laboratorio al PC: Creazione delle 3 pagine interne (Chi Siamo ESG, Catalogo Prodotti B2B, Contatti con Google Moduli e Maps), verifica dei collegamenti interni e consegna Google Drive su Classroom.",
                 url: "/informatica/web/laboratorio-2-google-sites.html?classe=2g"
+              },
+              {
+                title: "🌐 Lezione 3: Teoria LIM — Avviare un E-Commerce: Normativa, Pagamenti & Sicurezza",
+                desc: "1ª Ora Teoria LIM (Libro Unità 5, L1 pag. 222–230): Vantaggi/svantaggi B2C, iter burocratico (SCIA e Comunicazione Unica), contratto telematico, DSA/DMA, sistemi di pagamento online e sicurezza delle transazioni (SET, PSP, 2FA).",
+                url: "/informatica/web/lezione-3-ecommerce-normativa-pagamenti.html?classe=2g"
+              },
+              {
+                title: "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
+                desc: "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
+                url: "/informatica/web/laboratorio-3-google-sites.html?classe=2g"
               }
             ]
           }
