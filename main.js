@@ -1187,9 +1187,19 @@ const MATERIE = [
 
                     title: "🔬 Simulatore & Esperienza di Laboratorio: Gli Urti (Cap. 12)",
 
-                    desc: "Laboratorio interattivo guidato per PC basato su L'Amaldi.verde (Cap. 12): rotaia a cuscino d'aria animata, urti elastici, anelastici, totalmente anelastici e disintegrazione con molla, tabella Prima/Dopo in tempo reale, protocollo passo-passo ed esportazione dati (Excel/CSV/Stampa) per la relazione di laboratorio.",
+                    desc: "Laboratorio interattivo guidato per PC basato su L'Amaldi.verde (Cap. 12): rotaia a cuscino d'aria animata, urti elastici, anelastici, totalmente anelastici e disintegrazione con molla, tabella Prima/Dopo in tempo reale e salvataggio scheda dati in PDF per la consegna.",
 
                     url: "/fisica/giordano-bruno/laboratorio-urti-simulatore.html"
+
+                  },
+
+                  {
+
+                    title: "📄 Relazione di Laboratorio Compilabile: Gli Urti (PDF A4)",
+
+                    desc: "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: descrizione e apparato, materiale e strumenti, tabella delle 5 prove (importabile direttamente dal simulatore), calcoli guidati, grafico automatico Ki vs Kf e 4 quesiti conclusivi.",
+
+                    url: "/fisica/giordano-bruno/relazione-urti.html"
 
                   }
 

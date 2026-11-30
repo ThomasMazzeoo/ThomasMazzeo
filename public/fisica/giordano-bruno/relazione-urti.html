@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relazione di Laboratorio: Gli Urti e la Quantità di Moto — ISS Giordano Bruno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --navy: #1e3a8a;
+  --navy-light: #eff6ff;
+  --border: #94a3b8;
+  --border-soft: #cbd5e1;
+  --bg-page: #e2e8f0;
+  --bg-sheet: #ffffff;
+  --accent: #0284c7;
+  --success: #16a34a;
+  --warn: #dc2626;
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: var(--ink);
+  line-height: 1.42;
+}
+
+/* ── TOOLBAR SUPERIORE (NON STAMPABILE) ── */
+.action-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.toolbar-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.toolbar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--border-soft);
+  background: #f8fafc;
+  color: var(--ink);
+  transition: filter 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+.btn-success { background: var(--success); color: #ffffff; border-color: var(--success); }
+.btn-accent { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.btn-danger { color: var(--warn); background: #fef2f2; border-color: #fecaca; }
+
+/* ── AREA FOGLIO A4 ── */
+.sheet-container {
+  max-width: 210mm;
+  margin: 18px auto 36px;
+  padding: 0 10px;
+}
+
+.a4-sheet {
+  background: var(--bg-sheet);
+  padding: 12mm 13mm;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  border-radius: 4px;
+}
+
+.page-break {
+  height: 1px;
+  border-top: 2px dashed #cbd5e1;
+  margin: 18px 0;
+  page-break-before: always;
+  break-before: page;
+}
+
+/* ── INTESTAZIONE SCHEDA (STILE PIANO INCLINATO) ── */
+.report-header-box {
+  border: 1.5px solid var(--navy);
+  border-radius: 4px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+}
+
+.report-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--navy);
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.report-main-title {
+  margin: 0 0 4px;
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.report-objective {
+  margin: 0 0 8px;
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+}
+
+.meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.meta-table td {
+  border: 1px solid var(--border);
+  padding: 4px 7px;
+}
+
+.meta-inline-input {
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 1px 4px;
+  width: 68%;
+}
+
+.meta-inline-input:focus {
+  outline: 2px solid var(--accent);
+  background: #f0f9ff;
+}
+
+.required-error {
+  border-color: var(--warn) !important;
+  background: #fef2f2 !important;
+}
+
+/* ── SEZIONI & TESTI ── */
+.sec-heading {
+  margin: 10px 0 5px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1.5px solid var(--navy);
+  padding-bottom: 2px;
+}
+
+.theory-recall {
+  font-size: 0.77rem;
+  color: var(--ink);
+  background: #f8fafc;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--navy);
+  padding: 7px 10px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.apparatus-box {
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  text-align: center;
+  background: #ffffff;
+}
+
+.apparatus-caption {
+  font-size: 0.71rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.77rem;
+  font-weight: 700;
+  margin: 6px 0 3px;
+  color: var(--ink);
+}
+
+.sub-hint {
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+textarea.lined-area {
+  width: 100%;
+  min-height: 62px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.79rem;
+  color: var(--ink);
+  background: #fcfdff;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+textarea.lined-area:focus {
+  outline: 2px solid var(--accent);
+  background: #ffffff;
+}
+
+/* ── TABELLE STRUMENTI & DATI ── */
+.grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  margin-bottom: 6px;
+}
+
+.grid-table th, .grid-table td {
+  border: 1px solid var(--border);
+  padding: 4px 5px;
+}
+
+.grid-table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  font-size: 0.72rem;
+}
+
+.cell-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.76rem;
+  color: var(--ink);
+  padding: 2px 3px;
+}
+
+.cell-input.mono {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.cell-input:focus {
+  outline: 1.5px solid var(--accent);
+  background: #f0f9ff;
+}
+
+.legend-line {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  margin: 3px 0 5px;
+}
+
+/* ── CALCOLI & GRAFICO AFFIANCATI (PAGINA 2) ── */
+.calc-chart-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .calc-chart-grid { grid-template-columns: 1fr; }
+}
+
+.calc-box, .chart-box {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 0.75rem;
+}
+
+.calc-step {
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+.calc-step:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+.inline-num {
+  width: 58px;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  background: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  padding: 1px 2px;
+}
+
+.inline-num:focus {
+  outline: 1.5px solid var(--accent);
+  background: #e0f2fe;
+}
+
+.conclusion-item {
+  margin-bottom: 6px;
+}
+
+.conclusion-item textarea.lined-area {
+  min-height: 44px;
+}
+
+.sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 200;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media print {
+  body { background: #ffffff !important; }
+  .no-print { display: none !important; }
+  .sheet-container { max-width: 100%; margin: 0; padding: 0; }
+  .a4-sheet { box-shadow: none; padding: 0; }
+  .page-break { border-top: none; margin: 0; }
+  textarea.lined-area, .inline-num, .meta-inline-input, .cell-input {
+    background: transparent !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="action-toolbar no-print">
+  <div class="toolbar-left">
+    <a href="/#iss-giordano-bruno" class="btn">← ISS Giordano Bruno</a>
+    <a href="/fisica/giordano-bruno/laboratorio-urti-simulatore.html" class="btn btn-accent">🔬 Simulatore Urti</a>
+    <div>
+      <div class="toolbar-title">📄 Relazione di Laboratorio — Gli Urti (Classi 2ª)</div>
+      <div class="toolbar-sub">Compila online, importa i dati dal simulatore e scarica il PDF per Google Classroom</div>
+    </div>
+  </div>
+  <div class="toolbar-buttons">
+    <button type="button" class="btn btn-accent" id="btnImportSim">📥 Importa Dati dal Simulatore</button>
+    <button type="button" class="btn btn-danger" id="btnResetForm">↺ Azzera</button>
+    <button type="button" class="btn" id="btnPrintSheet">🖨️ Stampa</button>
+    <button type="button" class="btn btn-success" id="btnExportPdf">⬇️ Scarica PDF</button>
+  </div>
+</header>
+
+<div class="sheet-container">
+  <div class="a4-sheet" id="print-area">
+    <!-- ═══════════════ PAGINA 1 ═══════════════ -->
+    <div class="report-header-box">
+      <div class="report-header-top">
+        <span>SCHEDA DI RELAZIONE DI LABORATORIO — FISICA</span>
+        <span>Classe Seconda • La Quantità di Moto e gli Urti (L'Amaldi.verde, Cap. 12)</span>
+      </div>
+      <h1 class="report-main-title">Gli Urti e la Conservazione della Quantità di Moto</h1>
+      <p class="report-objective">
+        <strong>Obiettivo dell'esperienza:</strong> Verificare sperimentalmente su rotaia a cuscino d'aria la legge di conservazione della quantità di moto totale ($\vec{p}_{\text{tot},i} = \vec{p}_{\text{tot},f}$) in urti elastici, parzialmente anelastici ($e = 0{,}40$) e totalmente anelastici, confrontando l'andamento dell'energia cinetica totale $K_{\text{tot}}$.
+      </p>
+
+      <table class="meta-table">
+        <tr>
+          <td style="width:46%;"><strong>Alunno/a (Nome e Cognome):</strong> <input type="text" id="student-name" class="meta-inline-input" placeholder="Cognome Nome"></td>
+          <td style="width:24%;"><strong>Classe:</strong> 2ª <input type="text" id="student-class" class="meta-inline-input" style="width:55%;" placeholder="es. A"></td>
+          <td style="width:30%;"><strong>Data:</strong> <input type="date" id="student-date" class="meta-inline-input" style="width:72%;"></td>
+        </tr>
+        <tr>
+          <td colspan="2"><strong>Componenti del gruppo di lavoro:</strong> <input type="text" id="student-group" class="meta-inline-input" style="width:62%;" placeholder="Lavoro individuale al PC / compagno di banco"></td>
+          <td><strong>Postazione / Gruppo n°:</strong> <input type="text" id="student-bench" class="meta-inline-input" style="width:42%;" placeholder="es. PC 04"></td>
+        </tr>
+      </table>
+    </div>
+
+    <h2 class="sec-heading">Descrizione della prova</h2>
+    <div class="theory-recall">
+      <strong>Richiamo teorico:</strong> La quantità di moto di un punto materiale è $\vec{p} = m\vec{v}$ ($\text{kg}\cdot\text{m/s}$). Per un sistema di due carrelli lungo l'asse $x$ (positivo verso destra, negativo verso sinistra), la quantità di moto totale è $\vec{p}_{\text{tot}} = m_1\vec{v}_1 + m_2\vec{v}_2$. Durante un urto agiscono forze interne intensissime per un $\Delta t$ brevissimo mentre le forze esterne sulla rotaia orizzontale si equilibrano: perciò <strong>in ogni urto la quantità di moto totale si conserva</strong> ($\vec{p}_{\text{tot},i} = \vec{p}_{\text{tot},f}$). L'energia cinetica totale $K_{\text{tot}} = \frac{1}{2}m_1 v_1^2 + \frac{1}{2}m_2 v_2^2$ si conserva solo negli <strong>urti elastici</strong> ($e = 1$, $\Delta K = 0$); negli <strong>urti anelastici</strong> diminuisce ($\Delta K &lt; 0$); negli <strong>urti totalmente anelastici</strong> ($e = 0$) i carrelli restano attaccati con velocità comune $v_f = \frac{m_1 v_{1,i} + m_2 v_{2,i}}{m_1 + m_2}$.
+    </div>
+
+    <div class="apparatus-box">
+      <svg viewBox="0 0 680 120" width="100%" height="110" role="img" aria-label="Schema apparato sperimentale: rotaia a cuscino d'aria con due carrelli e fotocellule">
+        <!-- Rotaia -->
+        <rect x="30" y="88" width="620" height="10" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+        <line x1="30" y1="103" x2="650" y2="103" stroke="#64748b" stroke-width="1"/>
+        <!-- Fotocellule F1 e F2 -->
+        <line x1="210" y1="22" x2="210" y2="88" stroke="#0284c7" stroke-dasharray="4 3" stroke-width="1.2"/>
+        <rect x="195" y="10" width="30" height="14" rx="2" fill="#e0f2fe" stroke="#0284c7"/>
+        <text x="210" y="20" font-size="9" font-weight="700" text-anchor="middle" fill="#0369a1">F₁</text>
+        <line x1="470" y1="22" x2="470" y2="88" stroke="#0284c7" stroke-dasharray="4 3" stroke-width="1.2"/>
+        <rect x="455" y="10" width="30" height="14" rx="2" fill="#e0f2fe" stroke="#0284c7"/>
+        <text x="470" y="20" font-size="9" font-weight="700" text-anchor="middle" fill="#0369a1">F₂</text>
+        <!-- Carrello 1 -->
+        <rect x="115" y="54" width="64" height="28" rx="5" fill="#2563eb"/>
+        <rect x="125" y="82" width="44" height="5" fill="#475569"/>
+        <text x="147" y="72" font-size="11" font-weight="800" text-anchor="middle" fill="#ffffff">m₁</text>
+        <line x1="184" y1="68" x2="232" y2="68" stroke="#2563eb" stroke-width="2.5"/>
+        <polygon points="232,68 224,63 224,73" fill="#2563eb"/>
+        <text x="208" y="61" font-size="10" font-weight="700" text-anchor="middle" fill="#2563eb">v₁,i (+)</text>
+        <!-- Carrello 2 -->
+        <rect x="495" y="54" width="64" height="28" rx="5" fill="#ea580c"/>
+        <rect x="505" y="82" width="44" height="5" fill="#475569"/>
+        <text x="527" y="72" font-size="11" font-weight="800" text-anchor="middle" fill="#ffffff">m₂</text>
+        <line x1="490" y1="68" x2="442" y2="68" stroke="#ea580c" stroke-width="2.5"/>
+        <polygon points="442,68 450,63 450,73" fill="#ea580c"/>
+        <text x="466" y="61" font-size="10" font-weight="700" text-anchor="middle" fill="#ea580c">v₂,i (−)</text>
+        <!-- Asse x -->
+        <line x1="560" y1="111" x2="640" y2="111" stroke="#0f172a" stroke-width="1.5"/>
+        <polygon points="640,111 633,107 633,115" fill="#0f172a"/>
+        <text x="648" y="114" font-size="10" font-weight="700" fill="#0f172a">+x</text>
+      </svg>
+      <div class="apparatus-caption">Apparato sperimentale: guida a cuscino d'aria orizzontale con carrelli $m_1, m_2$, fotocellule ottiche $F_1, F_2$, righello graduato e respingenti intercambiabili (elastici / anelastici / velcro).</div>
+    </div>
+
+    <label class="field-label" for="desc-proc">Descrivi lo scopo della prova, la preparazione dell'apparato sperimentale e il procedimento seguito:</label>
+    <textarea id="desc-proc" class="lined-area" placeholder="Scrivi qui in modo chiaro scopo, impostazione dei parametri sulla rotaia virtuale e passaggi eseguiti per le 5 prove..."></textarea>
+
+    <h2 class="sec-heading">Materiale e strumenti</h2>
+    <span class="field-label" style="margin-top:3px;">Strumenti di misura utilizzati: <span class="sub-hint">(Indicare tipologia analogico/digitale, portata e sensibilità)</span></span>
+    <table class="grid-table">
+      <thead>
+        <tr>
+          <th style="width:36%;">Strumento di misura</th>
+          <th style="width:24%;">Tipologia (Analogico / Digitale)</th>
+          <th style="width:20%;">Portata</th>
+          <th style="width:20%;">Sensibilità</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" id="inst-1-name" class="cell-input" value="Bilancia per masse carrelli"></td>
+          <td><input type="text" id="inst-1-type" class="cell-input" value="Digitale (simulata)"></td>
+          <td><input type="text" id="inst-1-range" class="cell-input" value="0,20 – 5,00 kg"></td>
+          <td><input type="text" id="inst-1-sens" class="cell-input" value="0,05 kg"></td>
+        </tr>
+        <tr>
+          <td><input type="text" id="inst-2-name" class="cell-input" value="Fotocellule ottiche (velocità)"></td>
+          <td><input type="text" id="inst-2-type" class="cell-input" value="Digitale"></td>
+          <td><input type="text" id="inst-2-range" class="cell-input" value="−5,0 – +5,0 m/s"></td>
+          <td><input type="text" id="inst-2-sens" class="cell-input" value="0,01 m/s"></td>
+        </tr>
+        <tr>
+          <td><input type="text" id="inst-3-name" class="cell-input" value="Righello graduato della rotaia"></td>
+          <td><input type="text" id="inst-3-type" class="cell-input" value="Analogico"></td>
+          <td><input type="text" id="inst-3-range" class="cell-input" value="4,0 m (−2,0 a +2,0 m)"></td>
+          <td><input type="text" id="inst-3-sens" class="cell-input" value="0,1 m"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <label class="field-label" for="mat-list">Materiale utilizzato: <span class="sub-hint">(Elenco del materiale che non è uno strumento di misura)</span></label>
+    <textarea id="mat-list" class="lined-area" style="min-height:42px;" placeholder="Es. Rotaia a cuscino d'aria virtuale, due carrelli con masse regolabili, respingenti elastici, anelastici e ad aggancio (velcro), PC laboratorio..."></textarea>
+
+    <div class="sheet-footer">
+      <span>Relazione di Laboratorio di Fisica — Gli Urti e la Quantità di Moto</span>
+      <span>Pagina 1 di 2</span>
+    </div>
+
+    <!-- ═══════════════ PAGINA 2 ═══════════════ -->
+    <div class="page-break"></div>
+
+    <h2 class="sec-heading" style="margin-top:0;">Dati raccolti</h2>
+    <p class="legend-line">
+      <strong>Legenda colonne:</strong> (1) Prova n° • (2) Tipo di urto • (3–4) $m_1, v_{1,i}$ • (5–6) $m_2, v_{2,i}$ • (7–8) $v_{1,f}, v_{2,f}$ • (9–10) $p_{\text{tot},i}, p_{\text{tot},f}$ ($\text{kg}\cdot\text{m/s}$) • (11–13) $K_{\text{tot},i}, K_{\text{tot},f}, \Delta K$ ($\text{J}$).
+    </p>
+
+    <table class="grid-table" id="reportDataTable">
+      <thead>
+        <tr>
+          <th>n°</th>
+          <th>Tipo urto</th>
+          <th>$m_1$ (kg)</th>
+          <th>$v_{1,i}$ (m/s)</th>
+          <th>$m_2$ (kg)</th>
+          <th>$v_{2,i}$ (m/s)</th>
+          <th>$v_{1,f}$ (m/s)</th>
+          <th>$v_{2,f}$ (m/s)</th>
+          <th>$p_{\text{tot},i}$</th>
+          <th>$p_{\text{tot},f}$</th>
+          <th>$K_{\text{tot},i}$</th>
+          <th>$K_{\text{tot},f}$</th>
+          <th>$\Delta K$ (J)</th>
+        </tr>
+      </thead>
+      <tbody id="reportDataBody"></tbody>
+    </table>
+
+    <h2 class="sec-heading">Calcoli e grafico</h2>
+    <div class="calc-chart-grid">
+      <div class="calc-box">
+        <div class="calc-step">
+          <strong>1. Verifica conservazione di $\vec{p}_{\text{tot}}$ (Prova 3 — Tot. Anelastico):</strong><br>
+          $p_{\text{tot},i} = m_1 v_{1,i} + m_2 v_{2,i} =$
+          <input type="text" id="c-p3-pi" class="inline-num" placeholder="…"> $\text{kg}\cdot\text{m/s}$<br>
+          $v_f = \dfrac{p_{\text{tot},i}}{m_1 + m_2} =$
+          <input type="text" id="c-p3-vf" class="inline-num" placeholder="…"> $\text{m/s}$ &nbsp;|&nbsp;
+          $p_{\text{tot},f} =$ <input type="text" id="c-p3-pf" class="inline-num" placeholder="…"> $\text{kg}\cdot\text{m/s}$
+        </div>
+
+        <div class="calc-step">
+          <strong>2. Energia cinetica dissipata (Prova 3 — Tot. Anelastico):</strong><br>
+          $K_{\text{tot},i} =$ <input type="text" id="c-p3-ki" class="inline-num" placeholder="…"> $\text{J}$ &nbsp;|&nbsp;
+          $K_{\text{tot},f} =$ <input type="text" id="c-p3-kf" class="inline-num" placeholder="…"> $\text{J}$<br>
+          $\Delta K = K_{\text{tot},f} - K_{\text{tot},i} =$ <input type="text" id="c-p3-dk" class="inline-num" placeholder="…"> $\text{J}$ &nbsp;|&nbsp;
+          $\%$ dissipata $=$ <input type="text" id="c-p3-pct" class="inline-num" placeholder="…"> $\%$
+        </div>
+
+        <div class="calc-step">
+          <strong>3. Confronto con Prova 5 (Parz. Anelastico, $e = 0{,}40$):</strong><br>
+          $\Delta p_{\text{tot}} = p_{\text{tot},f} - p_{\text{tot},i} =$ <input type="text" id="c-p5-dp" class="inline-num" placeholder="…"> $\text{kg}\cdot\text{m/s}$ &nbsp;|&nbsp;
+          $\%$ dissipata $=$ <input type="text" id="c-p5-pct" class="inline-num" placeholder="…"> $\%$
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div style="font-weight:700; font-size:0.74rem; margin-bottom:4px;">
+          ↑ $K_{\text{tot}}$ (J) — Confronto $K_i$ (viola) vs $K_f$ (blu) nelle 5 prove
+        </div>
+        <svg id="energyChartSvg" viewBox="0 0 310 155" width="100%" height="145" role="img" aria-label="Grafico a barre energia cinetica iniziale e finale nelle 5 prove"></svg>
+      </div>
+    </div>
+
+    <h2 class="sec-heading">Conclusioni</h2>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-1">1. In tutte e 5 le prove eseguite, la quantità di moto totale $\vec{p}_{\text{tot}}$ si è conservata? Motiva la risposta confrontando $p_{\text{tot},i}$ e $p_{\text{tot},f}$.</label>
+      <textarea id="conc-1" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-2">2. Che differenza hai osservato sull'energia cinetica totale $K_{\text{tot}}$ tra gli urti elastici (Prove 1–2) e gli urti anelastici (Prove 3–5)? Dove finisce l'energia «mancante»?</label>
+      <textarea id="conc-2" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-3">3. Confronta la percentuale di energia dissipata nella Prova 4 (tot. anelastico) e nella Prova 5 ($e = 0{,}40$): quale tipo di urto dissipa più energia e perché?</label>
+      <textarea id="conc-3" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-4">4. Nel caso dell'urto elastico con masse uguali e bersaglio fermo (Prova 1), cosa hai osservato sulle velocità finali? L'obiettivo della prova è stato verificato?</label>
+      <textarea id="conc-4" class="lined-area" placeholder="Rispondi qui..."></textarea>
+    </div>
+
+    <div class="sheet-footer">
+      <span>Relazione di Laboratorio di Fisica — Gli Urti e la Quantità di Moto</span>
+      <span>Pagina 2 di 2</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SIM_DATA_KEY = 'gb_urti_lab_data_v1';
+  const SIM_META_KEY = 'gb_urti_lab_meta_v1';
+  const REPORT_KEY = 'gb_urti_relazione_v1';
+
+  const fmt = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    return val.toFixed(dec).replace('.', ',');
+  };
+  const fmtSigned = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    const str = val.toFixed(dec).replace('.', ',');
+    return val > 0 ? `+${str}` : str;
+  };
+  const parseIt = (s) => {
+    if (typeof s !== 'string') return NaN;
+    const c = s.trim().replace(',', '.');
+    return c ? Number(c) : NaN;
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ── COSTRUZIONE 5 RIGHE TABELLA DATI ── */
+  const tbody = document.getElementById('reportDataBody');
+  const ROW_COUNT = 5;
+  const COLS = ['tipo', 'm1', 'v1i', 'm2', 'v2i', 'v1f', 'v2f', 'pti', 'ptf', 'kti', 'ktf', 'dk'];
+
+  for (let i = 1; i <= ROW_COUNT; i++) {
+    const tr = document.createElement('tr');
+    const tdNum = document.createElement('td');
+    tdNum.style.textAlign = 'center';
+    tdNum.style.fontWeight = '700';
+    tdNum.textContent = i;
+    tr.appendChild(tdNum);
+
+    COLS.forEach((col) => {
+      const td = document.createElement('td');
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = `r${i}-${col}`;
+      inp.className = col === 'tipo' ? 'cell-input' : 'cell-input mono';
+      inp.placeholder = col === 'tipo' ? 'es. Elastico' : '—';
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+
+  /* ── GRAFICO SVG AUTOMATICO K_tot,i vs K_tot,f ── */
+  function updateEnergyChart() {
+    const svg = document.getElementById('energyChartSvg');
+    const pairs = [];
+    let maxK = 1;
+    for (let i = 1; i <= ROW_COUNT; i++) {
+      const ki = parseIt(document.getElementById(`r${i}-kti`).value);
+      const kf = parseIt(document.getElementById(`r${i}-ktf`).value);
+      const vKi = Number.isNaN(ki) ? 0 : Math.max(0, ki);
+      const vKf = Number.isNaN(kf) ? 0 : Math.max(0, kf);
+      maxK = Math.max(maxK, vKi, vKf);
+      pairs.push({ i, ki: vKi, kf: vKf });
+    }
+
+    const baseLineY = 128;
+    const chartH = 104;
+    let markup = `
+      <line x1="28" y1="16" x2="28" y2="${baseLineY}" stroke="#475569" stroke-width="1.2"/>
+      <line x1="28" y1="${baseLineY}" x2="300" y2="${baseLineY}" stroke="#475569" stroke-width="1.2"/>
+      <text x="24" y="22" font-size="8.5" text-anchor="end" fill="#475569">${fmt(maxK, 1)}</text>
+      <text x="24" y="${baseLineY}" font-size="8.5" text-anchor="end" fill="#475569">0</text>
+    `;
+
+    for (let g = 1; g <= 3; g++) {
+      const gy = baseLineY - (chartH * g) / 4;
+      markup += `<line x1="28" y1="${gy}" x2="300" y2="${gy}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+    }
+
+    pairs.forEach((p, idx) => {
+      const groupX = 40 + idx * 52;
+      const hKi = (p.ki / maxK) * chartH;
+      const hKf = (p.kf / maxK) * chartH;
+      markup += `
+        <rect x="${groupX}" y="${baseLineY - hKi}" width="15" height="${hKi}" rx="2" fill="#7c3aed"/>
+        <rect x="${groupX + 18}" y="${baseLineY - hKf}" width="15" height="${hKf}" rx="2" fill="#2563eb"/>
+        <text x="${groupX + 16}" y="${baseLineY + 12}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#0f172a">P${p.i}</text>
+      `;
+    });
+
+    markup += `
+      <rect x="175" y="4" width="8" height="8" fill="#7c3aed"/>
+      <text x="186" y="11" font-size="8" fill="#334155">K_i</text>
+      <rect x="215" y="4" width="8" height="8" fill="#2563eb"/>
+      <text x="226" y="11" font-size="8" fill="#334155">K_f</text>
+    `;
+    svg.innerHTML = markup;
+  }
+
+  /* ── SALVATAGGIO AUTOMATICO IN LOCALSTORAGE ── */
+  function getAllFieldIds() {
+    return Array.from(document.querySelectorAll('#print-area input, #print-area textarea')).map(el => el.id).filter(Boolean);
+  }
+
+  function saveReportState() {
+    const data = {};
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    try { localStorage.setItem(REPORT_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function loadReportState() {
+    let loaded = false;
+    try {
+      const raw = localStorage.getItem(REPORT_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        Object.entries(data).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && typeof val === 'string') el.value = val;
+        });
+        loaded = true;
+      }
+    } catch (_) {}
+
+    if (!document.getElementById('student-date').value) {
+      document.getElementById('student-date').value = new Date().toISOString().slice(0, 10);
+    }
+    return loaded;
+  }
+
+  document.getElementById('print-area').addEventListener('input', (e) => {
+    saveReportState();
+    if (e.target && e.target.id && (e.target.id.endsWith('-kti') || e.target.id.endsWith('-ktf'))) {
+      updateEnergyChart();
+    }
+  });
+
+  /* ── IMPORTAZIONE DATI DAL SIMULATORE ── */
+  function importFromSimulator(silent = false) {
+    let trials = [];
+    let meta = {};
+    try {
+      trials = JSON.parse(localStorage.getItem(SIM_DATA_KEY) || '[]');
+      meta = JSON.parse(localStorage.getItem(SIM_META_KEY) || '{}');
+    } catch (_) {}
+
+    if (meta.name && !document.getElementById('student-name').value) {
+      document.getElementById('student-name').value = meta.name;
+    }
+    if (meta.cls && !document.getElementById('student-class').value) {
+      document.getElementById('student-class').value = meta.cls.replace(/^2[ª°]?\s*/i, '');
+    }
+    if (meta.date) {
+      document.getElementById('student-date').value = meta.date;
+    }
+
+    if (!trials.length) {
+      if (!silent) showToast('⚠️ Nessuna prova salvata trovata nel Simulatore su questo PC.');
+      return;
+    }
+
+    // Prende le prove registrate (preferendo p1..p5 o le ultime 5)
+    const slice = trials.slice(0, ROW_COUNT);
+    slice.forEach((r, idx) => {
+      const n = idx + 1;
+      document.getElementById(`r${n}-tipo`).value = r.tipo || '';
+      document.getElementById(`r${n}-m1`).value = fmt(r.m1, 2);
+      document.getElementById(`r${n}-v1i`).value = fmtSigned(r.v1i, 2);
+      document.getElementById(`r${n}-m2`).value = fmt(r.m2, 2);
+      document.getElementById(`r${n}-v2i`).value = fmtSigned(r.v2i, 2);
+      document.getElementById(`r${n}-v1f`).value = fmtSigned(r.v1f, 2);
+      document.getElementById(`r${n}-v2f`).value = fmtSigned(r.v2f, 2);
+      document.getElementById(`r${n}-pti`).value = fmtSigned(r.pti, 2);
+      document.getElementById(`r${n}-ptf`).value = fmtSigned(r.ptf, 2);
+      document.getElementById(`r${n}-kti`).value = fmt(r.kti, 2);
+      document.getElementById(`r${n}-ktf`).value = fmt(r.ktf, 2);
+      document.getElementById(`r${n}-dk`).value = fmtSigned(r.dK, 2);
+    });
+
+    updateEnergyChart();
+    saveReportState();
+    if (!silent) showToast(`📥 Importate ${slice.length} prove dal Simulatore! Ora completa calcoli e conclusioni.`);
+  }
+
+  document.getElementById('btnImportSim').addEventListener('click', () => importFromSimulator(false));
+
+  document.getElementById('btnResetForm').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutti i campi compilati della relazione?')) return;
+    getAllFieldIds().forEach(id => {
+      if (!id.startsWith('inst-')) document.getElementById(id).value = '';
+    });
+    document.getElementById('student-date').value = new Date().toISOString().slice(0, 10);
+    updateEnergyChart();
+    saveReportState();
+    showToast('↺ Scheda azzerata.');
+  });
+
+  document.getElementById('btnPrintSheet').addEventListener('click', () => window.print());
+
+  document.getElementById('btnExportPdf').addEventListener('click', () => {
+    const nameInput = document.getElementById('student-name');
+    const classInput = document.getElementById('student-class');
+    nameInput.classList.remove('required-error');
+    classInput.classList.remove('required-error');
+
+    const nameVal = nameInput.value.trim();
+    const classVal = classInput.value.trim();
+    if (!nameVal) {
+      nameInput.classList.add('required-error');
+      nameInput.focus();
+      showToast('⚠️ Inserisci Nome e Cognome prima di scaricare il PDF!');
+      return;
+    }
+    if (!classVal) {
+      classInput.classList.add('required-error');
+      classInput.focus();
+      showToast('⚠️ Inserisci la tua Classe prima di scaricare il PDF!');
+      return;
+    }
+
+    showToast('⏳ Generazione PDF in corso...');
+    const safeName = nameVal.replace(/[^a-zA-Z0-9]/g, '_');
+    const safeClass = classVal.replace(/[^a-zA-Z0-9]/g, '_');
+    const filename = `Relazione_Urti_${safeName}_2${safeClass}.pdf`;
+
+    const element = document.getElementById('print-area');
+    const opt = {
+      margin: [6, 8, 6, 8],
+      filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    if (window.html2pdf) {
+      setTimeout(() => {
+        window.html2pdf().set(opt).from(element).save()
+          .then(() => showToast('✅ PDF scaricato! Ora consegnalo su Google Classroom.'))
+          .catch(() => window.print());
+      }, 120);
+    } else {
+      window.print();
+    }
+  });
+
+  /* ── AVVIO ── */
+  const hadSaved = loadReportState();
+  if (!hadSaved) importFromSimulator(true);
+  updateEnergyChart();
+
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+})();
+</script>
+</body>
+</html>
