@@ -987,6 +987,11 @@ const MATERIE = [
                 topics: [
 
                   {
+                    title: "📋 Istruzioni Passo-Passo: Come svolgere il Laboratorio (Leggi prima di iniziare)",
+                    desc: "Guida chiara in 4 fasi per le classi prime: ripasso nonio, 20 misure al Pre-Lab, compilazione Relazione di Laboratorio, export PDF e consegna su Google Classroom.",
+                    url: "/fisica/giordano-bruno/istruzioni-lab-prime.html"
+                  },
+                  {
                     title: "Come Leggere il Nonio 1/20 mm (FIMEC METRICA) — Presentazione Interattiva LIM",
                     desc: "Presentazione interattiva per LIM a 9 slide con simulatore 60 FPS del calibro FIMEC METRICA INOX 20°C: principio 19 mm/20 div (0,05 mm), analisi passo-passo della misura reale 27,15 mm con lente 4x, errori di parallasse, laboratorio virtuale touch e quiz.",
                     url: "/fisica/archimede/prime/calibro-nonio.html"
@@ -1027,6 +1032,16 @@ const MATERIE = [
                 title: "💥 01. Laboratorio Virtuale: Gli Urti e la Quantità di Moto",
 
                 topics: [
+
+                  {
+
+                    title: "📋 Istruzioni Passo-Passo: Come svolgere il Laboratorio (Leggi prima di iniziare)",
+
+                    desc: "Guida chiara in 4 fasi per le classi seconde: demo guidata Esercizio 0, svolgimento e verifica delle 5 prove, salvataggio dati, compilazione Relazione PDF e consegna su Google Classroom.",
+
+                    url: "/fisica/giordano-bruno/istruzioni-lab-seconde.html"
+
+                  },
 
                   {
 
