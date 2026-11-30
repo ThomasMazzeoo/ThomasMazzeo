@@ -1002,9 +1002,9 @@ const MATERIE = [
                     url: "/fisica/archimede/prime/scheda-calibro-20-misure.html?scuola=gb"
                   },
                   {
-                    title: "📄 Relazione di Laboratorio Compilabile: Calibro a Nonio (PDF A4)",
-                    desc: "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema del calibro, strumenti di misura, tabella delle 20 misure (importabile direttamente dal Pre-Lab al calibro), calcoli guidati, grafico automatico e 4 quesiti conclusivi.",
-                    url: "/fisica/giordano-bruno/relazione-calibro.html"
+                    title: "🔒 📄 Relazione di Laboratorio Compilabile: Calibro a Nonio (Bloccata per ora)",
+                    desc: "Temporaneamente bloccata: completa prima le 20 misure al Pre-Lab. Verrà sbloccata nella prossima lezione.",
+                    url: null
                   }
 
                 ]
@@ -1055,11 +1055,11 @@ const MATERIE = [
 
                   {
 
-                    title: "📄 Relazione di Laboratorio Compilabile: Gli Urti (PDF A4)",
+                    title: "🔒 📄 Relazione di Laboratorio Compilabile: Gli Urti (Bloccata per ora)",
 
-                    desc: "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: descrizione e apparato, materiale e strumenti, tabella delle 5 prove (importabile direttamente dal simulatore), calcoli guidati, grafico automatico Ki vs Kf e 4 quesiti conclusivi.",
+                    desc: "Temporaneamente bloccata: completa prima le 5 prove al simulatore degli urti. Verrà sbloccata nella prossima lezione.",
 
-                    url: "/fisica/giordano-bruno/relazione-urti.html"
+                    url: null
 
                   }
 
