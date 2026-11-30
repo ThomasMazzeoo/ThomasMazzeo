@@ -341,6 +341,11 @@ const MATERIE = [
                 title: "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
                 desc: "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
                 url: "/informatica/web/laboratorio-3-google-sites.html?classe=3l"
+              },
+              {
+                title: "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
+                desc: "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
+                url: "/informatica/web/lezione-4-social-web-advertising.html?classe=3l"
               }
             ]
           }
@@ -614,6 +619,11 @@ const MATERIE = [
                 title: "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
                 desc: "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
                 url: "/informatica/web/laboratorio-3-google-sites.html?classe=2h"
+              },
+              {
+                title: "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
+                desc: "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
+                url: "/informatica/web/lezione-4-social-web-advertising.html?classe=2h"
               }
             ]
           }
@@ -887,6 +897,11 @@ const MATERIE = [
                 title: "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
                 desc: "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
                 url: "/informatica/web/laboratorio-3-google-sites.html?classe=2g"
+              },
+              {
+                title: "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
+                desc: "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
+                url: "/informatica/web/lezione-4-social-web-advertising.html?classe=2g"
               }
             ]
           }
