@@ -976,40 +976,20 @@ const MATERIE = [
 
             icon: "🧪",
 
-            desc: "Attività sperimentali, misure e protocolli di laboratorio per le classi prime.",
+            desc: "Attività sperimentali e misure lineari dirette con il calibro a nonio per le classi prime.",
 
             chapters: [
 
               {
 
-                title: "🛡️ 00. Sicurezza (D.Lgs. 81/08) & Metrologia Base",
+                title: "📏 01. Il Calibro a Nonio (1/20 mm) — Lezione, Pre-Lab e Relazione",
 
                 topics: [
 
                   {
-
-                    title: "Lezione Interattiva LIM: Sicurezza D.Lgs. 81/08 & Metrologia Base (1h)",
-
-                    desc: "Presentazione animata per LIM con design Argon: diritti e doveri (Art. 20), fungo rosso interattivo, VIM, le 7 unità SI 2019, convertitore scientifico e simulatore bilancia.",
-
-                    url: "/fisica/giordano-bruno/sicurezza-metrologia.html"
-
-                  }
-
-                ]
-
-              },
-
-              {
-
-                title: "📏 01. Misure Lineari Dirette: Metro, Calibro, Micrometro",
-
-                topics: [
-
-                  {
-                    title: "Lezione Interattiva LIM: Metro, Calibro e Micrometro (1h)",
-                    desc: "Presentazione animata per LIM: confronto metrologico, simulatore interattivo del calibro con nonio ventesimale (0.05 mm), simulatore del micrometro Palmer (0.01 mm), calcolo errore percentuale e sfida finale a quiz.",
-                    url: "/fisica/giordano-bruno/misure-lineari.html"
+                    title: "Come Leggere il Nonio 1/20 mm (FIMEC METRICA) — Presentazione Interattiva LIM",
+                    desc: "Presentazione interattiva per LIM a 9 slide con simulatore 60 FPS del calibro FIMEC METRICA INOX 20°C: principio 19 mm/20 div (0,05 mm), analisi passo-passo della misura reale 27,15 mm con lente 4x, errori di parallasse, laboratorio virtuale touch e quiz.",
+                    url: "/fisica/archimede/prime/calibro-nonio.html"
                   },
                   {
                     title: "📏 Scheda Digitale di Laboratorio: 20 Misurazioni al Calibro (Nonio 1/20 mm)",
@@ -1020,76 +1000,6 @@ const MATERIE = [
                     title: "📄 Relazione di Laboratorio Compilabile: Calibro a Nonio (PDF A4)",
                     desc: "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema del calibro, strumenti di misura, tabella delle 20 misure (importabile direttamente dal Pre-Lab al calibro), calcoli guidati, grafico automatico e 4 quesiti conclusivi.",
                     url: "/fisica/giordano-bruno/relazione-calibro.html"
-                  }
-
-                ]
-
-              },
-
-              {
-
-                title: "⏱️ 02. Misure Ripetute e Statistica degli Errori (Pendolo)",
-
-                topics: [
-
-                  {
-
-                    title: "Lezione Interattiva LIM: Statistica degli Errori & Pendolo Semplice (Slide Deck)",
-
-                    desc: "Presentazione animata per LIM: tempo di reazione umano (test riflessi live in ms), formule statistiche (media e semidispersione), trucco delle 10 oscillazioni, simulatore live del pendolo armonico, isocronismo di Galileo e sfida finale.",
-
-                    url: "/fisica/giordano-bruno/statistica-pendolo.html"
-
-                  },
-
-                  {
-
-                    title: "Protocollo Sperimentale & Generatore Relazione 2 (Voto 2)",
-
-                    desc: "Metodologia sperimentale completa: 12 misure con scarto max/min, tabelle m1/m2, verifica isocronismo e compilatore guidato con export PDF.",
-
-                    url: "/fisica/giordano-bruno/relazione-laboratorio.html"
-
-                  }
-
-                ]
-
-              },
-
-              {
-
-                title: "📦 03. Misure Indirette e Propagazione: Aree e Volumi (Relazione 3 - Voto 3)",
-
-                topics: [
-
-                  {
-
-                    title: "Lezione Interattiva LIM (SC 1.1.4): Propagazione Errori su Aree e Volumi",
-
-                    desc: "Slide animate per LIM 100vh: misure dirette vs indirette, analogia dei vagoni sfocati, la cornice fantasma dell'area, volume del parallelepipedo e cilindro (doppio peso del raggio), conversione mm³ in m³ e laboratorio 3D live.",
-
-                    url: "/fisica/giordano-bruno/misure-indirette-propagazione.html"
-
-                  },
-
-                  {
-
-                    title: "Laboratorio Digitale LIM (SC 1.3.5): Trattamento Dati con Excel & Fogli",
-
-                    desc: "Slide animate per LIM 100vh: la catena di montaggio di Excel, l'incantesimo dell'uguale '=', formule statistiche e di propagazione, autofill magico col quadratino verde, simulatore foglio interattivo con visione a Raggi X e guida tabella Relazione 3.",
-
-                    url: "/fisica/giordano-bruno/excel-laboratorio-fisica.html"
-
-                  },
-
-                  {
-
-                    title: "Compilatore Relazione 3 in Aula & Scheda Stampabile (Voto 3)",
-
-                    desc: "Modulo pratico per la prova valutata in aula (50 min): acquisizione quote al calibro, calcolo volume e propagazione per parallelepipedo e cilindro, analisi critica, rubrica docente e download automatico del PDF ufficiale.",
-
-                    url: "/fisica/giordano-bruno/relazione-misure-indirette.html"
-
                   }
 
                 ]
@@ -3943,6 +3853,70 @@ const MATERIE = [
 
 
 
+          },
+
+          {
+            id: "bozze-fisica-prime-gb",
+            title: "Fisica 1° Classi (Bozze GB)",
+            icon: "🧪",
+            desc: "Materiali precedenti delle classi prime ISS Giordano Bruno spostati in bozza (sicurezza, pendolo, misure indirette, Excel).",
+            chapters: [
+              {
+                title: "🛡️ 00. Sicurezza (D.Lgs. 81/08) & Metrologia Base",
+                topics: [
+                  {
+                    title: "Lezione Interattiva LIM: Sicurezza D.Lgs. 81/08 & Metrologia Base (1h)",
+                    desc: "Presentazione animata per LIM con design Argon: diritti e doveri (Art. 20), fungo rosso interattivo, VIM, le 7 unità SI 2019, convertitore scientifico e simulatore bilancia.",
+                    url: "/fisica/giordano-bruno/sicurezza-metrologia.html"
+                  }
+                ]
+              },
+              {
+                title: "📏 01. Misure Lineari: Metro, Calibro, Micrometro",
+                topics: [
+                  {
+                    title: "Lezione Interattiva LIM: Metro, Calibro e Micrometro (1h)",
+                    desc: "Presentazione animata per LIM: confronto metrologico, simulatore interattivo del calibro con nonio ventesimale (0.05 mm), simulatore del micrometro Palmer (0.01 mm), calcolo errore percentuale e sfida finale a quiz.",
+                    url: "/fisica/giordano-bruno/misure-lineari.html"
+                  }
+                ]
+              },
+              {
+                title: "⏱️ 02. Misure Ripetute e Statistica degli Errori (Pendolo)",
+                topics: [
+                  {
+                    title: "Lezione Interattiva LIM: Statistica degli Errori & Pendolo Semplice (Slide Deck)",
+                    desc: "Presentazione animata per LIM: tempo di reazione umano (test riflessi live in ms), formule statistiche (media e semidispersione), trucco delle 10 oscillazioni, simulatore live del pendolo armonico, isocronismo di Galileo e sfida finale.",
+                    url: "/fisica/giordano-bruno/statistica-pendolo.html"
+                  },
+                  {
+                    title: "Protocollo Sperimentale & Generatore Relazione 2 (Voto 2)",
+                    desc: "Metodologia sperimentale completa: 12 misure con scarto max/min, tabelle m1/m2, verifica isocronismo e compilatore guidato con export PDF.",
+                    url: "/fisica/giordano-bruno/relazione-laboratorio.html"
+                  }
+                ]
+              },
+              {
+                title: "📦 03. Misure Indirette e Propagazione: Aree e Volumi (Relazione 3 - Voto 3)",
+                topics: [
+                  {
+                    title: "Lezione Interattiva LIM (SC 1.1.4): Propagazione Errori su Aree e Volumi",
+                    desc: "Slide animate per LIM 100vh: misure dirette vs indirette, analogia dei vagoni sfocati, la cornice fantasma dell'area, volume del parallelepipedo e cilindro (doppio peso del raggio), conversione mm³ in m³ e laboratorio 3D live.",
+                    url: "/fisica/giordano-bruno/misure-indirette-propagazione.html"
+                  },
+                  {
+                    title: "Laboratorio Digitale LIM (SC 1.3.5): Trattamento Dati con Excel & Fogli",
+                    desc: "Slide animate per LIM 100vh: la catena di montaggio di Excel, l'incantesimo dell'uguale '=', formule statistiche e di propagazione, autofill magico col quadratino verde, simulatore foglio interattivo con visione a Raggi X e guida tabella Relazione 3.",
+                    url: "/fisica/giordano-bruno/excel-laboratorio-fisica.html"
+                  },
+                  {
+                    title: "Compilatore Relazione 3 in Aula & Scheda Stampabile (Voto 3)",
+                    desc: "Modulo pratico per la prova valutata in aula (50 min): acquisizione quote al calibro, calcolo volume e propagazione per parallelepipedo e cilindro, analisi critica, rubrica docente e download automatico del PDF ufficiale.",
+                    url: "/fisica/giordano-bruno/relazione-misure-indirette.html"
+                  }
+                ]
+              }
+            ]
           }
 
 
