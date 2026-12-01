@@ -1037,7 +1037,7 @@ const MATERIE = [
 
                     title: "📋 Istruzioni Passo-Passo: Come svolgere il Laboratorio (Leggi prima di iniziare)",
 
-                    desc: "Guida chiara in 4 fasi per le classi seconde: demo guidata Esercizio 0, svolgimento e verifica delle 5 prove, salvataggio dati, compilazione Relazione PDF e consegna su Google Classroom.",
+                    desc: "Guida chiara in 5 fasi per le classi seconde: demo guidata Esercizio 0, svolgimento e verifica delle 8 prove, salvataggio dati, compilazione Relazione PDF e consegna su Google Classroom.",
 
                     url: "/fisica/giordano-bruno/istruzioni-lab-seconde.html"
 
