@@ -5619,7 +5619,7 @@ function renderChaptersView() {
 
 
 
-          <span class="chapters-bonus-btn__badge">1ª VERIFICA</span>
+          <span class="chapters-bonus-btn__badge">2ª VERIFICA</span>
 
 
 
