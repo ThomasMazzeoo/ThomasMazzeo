@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifica Pratica Fogli Google — Ambiente Blindato</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: 'Consolas', 'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 70%);
+    }
+    .hidden { display: none !important; }
+
+    .start-card, .end-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--primary);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: 1.55rem; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+    .subtitle { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+    }
+
+    .rules-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #fde68a;
+      line-height: 1.5;
+      margin: 16px 0 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { width: 100%; background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    .error-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .loader-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 500;
+    }
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid rgba(56, 189, 248, 0.25);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .exam-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+    }
+
+    .top-bar {
+      height: 52px;
+      background: #0f172a;
+      border-bottom: 1.5px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .student-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .metrics-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .metric-chip.warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+    .metric-chip.danger {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .sheet-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .cheat-banner {
+      background: #b91c1c;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    dialog {
+      margin: auto;
+      padding: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      max-width: 440px;
+      width: calc(100% - 32px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-body { padding: 24px; }
+    .dlg-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+    .dlg-text { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+    .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SCHERMATA INIZIALE -->
+  <main id="startScreen" class="screen">
+    <section class="start-card">
+      <div class="badge">🔒 Ambiente d'Esame Blindato</div>
+      <h1>Verifica Pratica Fogli Google</h1>
+      <p class="subtitle">Inserisci i tuoi dati per generare automaticamente la tua copia personale della verifica e avviare la sessione monitorata.</p>
+
+      <form id="startForm">
+        <div class="form-group">
+          <label for="inpNome">Nome</label>
+          <input id="inpNome" type="text" required autocomplete="given-name" placeholder="Es. Marco">
+        </div>
+        <div class="form-group">
+          <label for="inpCognome">Cognome</label>
+          <input id="inpCognome" type="text" required autocomplete="family-name" placeholder="Es. Rossi">
+        </div>
+        <div class="form-group">
+          <label for="inpClasse">Classe</label>
+          <input id="inpClasse" type="text" required placeholder="Es. 3L">
+        </div>
+
+        <div class="rules-box">
+          <strong>Regole della prova:</strong><br>
+          • Durata: <strong><span id="lblDurata">50</span> minuti</strong> con consegna automatica allo scadere.<br>
+          • Obbligo di <strong>Schermo Intero</strong>: uscire dalla scheda, cambiare finestra o premere <code>Esc</code> genera un avviso registrato nel log docente.<br>
+          • Alla <strong>3ª infrazione</strong> il foglio viene consegnato e bloccato automaticamente.
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnStart">▶ Inizia Verifica</button>
+        <div id="startError" class="error-msg" role="alert"></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- LOADER CREAZIONE COPIA -->
+  <div id="loaderScreen" class="loader-screen hidden" aria-live="polite">
+    <div class="spinner"></div>
+    <div id="loaderText" style="font-weight:700; font-size:1.05rem;">Creazione della tua copia personale su Google Drive...</div>
+    <div style="font-size:0.86rem; color:var(--muted);">Non chiudere né cambiare scheda.</div>
+  </div>
+
+  <!-- 2. INTERFACCIA ESAME A TUTTO SCHERMO -->
+  <section id="examShell" class="exam-shell hidden">
+    <header class="top-bar">
+      <div class="student-pill">
+        <span class="status-dot"></span>
+        <span id="barStudent">—</span>
+      </div>
+
+      <div class="metrics-group">
+        <div class="metric-chip" id="timerChip" title="Tempo rimanente">⏱️ <span id="timerDisplay">50:00</span></div>
+        <div class="metric-chip" id="warnChip" title="Avvisi anti-cheating">⚠️ Avvisi: <span id="warnDisplay">0/3</span></div>
+        <button type="button" class="btn btn-danger" style="padding:7px 14px; font-size:0.86rem;" id="btnOpenSubmit">Consegna Verifica</button>
+      </div>
+    </header>
+
+    <div id="cheatBanner" class="cheat-banner hidden" role="alert">
+      <span id="cheatBannerText">⚠️ Infrazione rilevata: sei uscito dall'area d'esame!</span>
+      <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.82rem; color:#fff; border-color:rgba(255,255,255,0.5);" id="btnReturnFullscreen">⛶ Torna a Schermo Intero</button>
+    </div>
+
+    <iframe
+      id="sheetFrame"
+      class="sheet-frame"
+      title="Foglio Google della Verifica"
+      allow="clipboard-read; clipboard-write"
+    ></iframe>
+  </section>
+
+  <!-- 3. SCHERMATA FINE PROVA -->
+  <main id="endScreen" class="screen hidden">
+    <section class="end-card" style="border-top-color: var(--emerald);">
+      <div class="badge" id="endBadge" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(52,211,153,0.4);">✅ Verifica Consegnata</div>
+      <h1 id="endTitle">Prova terminata e file bloccato</h1>
+      <p class="subtitle" id="endDesc">Il tuo Foglio Google è stato consegnato correttamente e i permessi di modifica sono stati rimossi.</p>
+      <div style="background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:14px; font-size:0.88rem; line-height:1.7;" id="endSummary"></div>
+    </section>
+  </main>
+
+  <!-- DIALOG CONFERMA CONSEGNA -->
+  <dialog id="confirmSubmitDialog" aria-labelledby="confirmSubmitTitle">
+    <div class="dlg-body">
+      <h1 id="confirmSubmitTitle" class="dlg-title">Confermi la consegna della verifica?</h1>
+      <p class="dlg-text">Dopo la consegna i permessi di scrittura sul tuo Foglio Google verranno rimossi immediatamente e non potrai più modificarlo.</p>
+      <form method="dialog" class="dlg-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Annulla</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Sì, Consegna Ora</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    const EXAM_DURATION_MINUTES = Number('<?= EXAM_DURATION_MINUTES ?>') || 50;
+    const MAX_WARNINGS = Number('<?= MAX_WARNINGS ?>') || 3;
+
+    const state = {
+      started: false,
+      finished: false,
+      submitting: false,
+      fileId: null,
+      fileName: '',
+      studente: '',
+      classe: '',
+      warnings: 0,
+      remainingSeconds: EXAM_DURATION_MINUTES * 60,
+      timerInterval: null,
+      lastInfractionAt: 0,
+      fullscreenArmed: false
+    };
+
+    const el = {
+      startScreen: document.getElementById('startScreen'),
+      loaderScreen: document.getElementById('loaderScreen'),
+      loaderText: document.getElementById('loaderText'),
+      examShell: document.getElementById('examShell'),
+      endScreen: document.getElementById('endScreen'),
+      startForm: document.getElementById('startForm'),
+      startError: document.getElementById('startError'),
+      btnStart: document.getElementById('btnStart'),
+      barStudent: document.getElementById('barStudent'),
+      timerChip: document.getElementById('timerChip'),
+      timerDisplay: document.getElementById('timerDisplay'),
+      warnChip: document.getElementById('warnChip'),
+      warnDisplay: document.getElementById('warnDisplay'),
+      cheatBanner: document.getElementById('cheatBanner'),
+      cheatBannerText: document.getElementById('cheatBannerText'),
+      btnReturnFullscreen: document.getElementById('btnReturnFullscreen'),
+      btnOpenSubmit: document.getElementById('btnOpenSubmit'),
+      sheetFrame: document.getElementById('sheetFrame'),
+      confirmDialog: document.getElementById('confirmSubmitDialog'),
+      endBadge: document.getElementById('endBadge'),
+      endTitle: document.getElementById('endTitle'),
+      endDesc: document.getElementById('endDesc'),
+      endSummary: document.getElementById('endSummary')
+    };
+
+    document.getElementById('lblDurata').textContent = EXAM_DURATION_MINUTES;
+
+    function showError(msg) {
+      el.startError.textContent = msg;
+      el.startError.style.display = 'block';
+    }
+
+    async function requestFullscreenSafe() {
+      const root = document.documentElement;
+      if (document.fullscreenElement) return true;
+      try {
+        if (root.requestFullscreen) {
+          await root.requestFullscreen();
+          return true;
+        }
+      } catch (err) {
+        console.warn('Fullscreen non disponibile nel contesto corrente:', err);
+      }
+      return false;
+    }
+
+    el.startForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      el.startError.style.display = 'none';
+
+      const nome = document.getElementById('inpNome').value.trim();
+      const cognome = document.getElementById('inpCognome').value.trim();
+      const classe = document.getElementById('inpClasse').value.trim();
+
+      if (!nome || !cognome || !classe) {
+        showError('Inserisci Nome, Cognome e Classe.');
+        return;
+      }
+
+      el.btnStart.disabled = true;
+      const fsOk = await requestFullscreenSafe();
+
+      el.startScreen.classList.add('hidden');
+      el.loaderText.textContent = 'Creazione della tua copia personale su Google Drive...';
+      el.loaderScreen.classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          state.started = true;
+          state.fileId = res.fileId;
+          state.fileName = res.fileName;
+          state.studente = res.studente;
+          state.classe = res.classe;
+          state.fullscreenArmed = fsOk || Boolean(document.fullscreenElement);
+
+          el.barStudent.textContent = res.studente + ' (' + res.classe + ')';
+          el.warnDisplay.textContent = '0/' + MAX_WARNINGS;
+          el.sheetFrame.src = res.editUrl;
+
+          el.loaderScreen.classList.add('hidden');
+          el.examShell.classList.remove('hidden');
+          startTimer();
+        })
+        .withFailureHandler((err) => {
+          el.loaderScreen.classList.add('hidden');
+          el.startScreen.classList.remove('hidden');
+          el.btnStart.disabled = false;
+          showError('Errore avvio verifica: ' + (err && err.message ? err.message : err));
+        })
+        .iniziaVerifica(nome, cognome, classe);
+    });
+
+    function startTimer() {
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (state.finished) return;
+        state.remainingSeconds--;
+        updateTimerDisplay();
+        if (state.remainingSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          finalizeExam('Tempo scaduto (auto-consegna)');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.max(0, Math.floor(state.remainingSeconds / 60));
+      const s = Math.max(0, state.remainingSeconds % 60);
+      el.timerDisplay.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      if (state.remainingSeconds <= 300) {
+        el.timerChip.classList.add('danger');
+      } else if (state.remainingSeconds <= 600) {
+        el.timerChip.classList.add('warn');
+      }
+    }
+
+    function handleInfraction(tipo) {
+      if (!state.started || state.finished || state.submitting) return;
+
+      const now = Date.now();
+      if (now - state.lastInfractionAt < 2500) return;
+      state.lastInfractionAt = now;
+
+      state.warnings++;
+      el.warnDisplay.textContent = state.warnings + '/' + MAX_WARNINGS;
+      el.warnChip.classList.toggle('warn', state.warnings === 1);
+      el.warnChip.classList.toggle('danger', state.warnings >= 2);
+
+      el.cheatBannerText.textContent =
+        '⚠️ Infrazione ' + state.warnings + '/' + MAX_WARNINGS + ' (' + tipo + '): evento registrato nel log del docente!';
+      el.cheatBanner.classList.remove('hidden');
+
+      google.script.run.registraInfrazione(state.fileId, state.studente, tipo, state.warnings);
+
+      if (state.warnings >= MAX_WARNINGS) {
+        finalizeExam('Raggiunto limite massimo di infrazioni (' + MAX_WARNINGS + '/' + MAX_WARNINGS + ')');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        handleInfraction('Cambio scheda o finestra ridotta a icona');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        state.fullscreenArmed = true;
+        el.cheatBanner.classList.add('hidden');
+      } else if (state.fullscreenArmed && state.started && !state.finished) {
+        handleInfraction('Uscita dallo Schermo Intero');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (!state.started || state.finished) return;
+      setTimeout(() => {
+        if (document.activeElement === el.sheetFrame) return;
+        if (el.confirmDialog.open) return;
+        handleInfraction('Perdita focus finestra (altra applicazione)');
+      }, 60);
+    });
+
+    el.btnReturnFullscreen.addEventListener('click', async () => {
+      const ok = await requestFullscreenSafe();
+      if (ok) el.cheatBanner.classList.add('hidden');
+    });
+
+    el.btnOpenSubmit.addEventListener('click', () => {
+      if (state.finished || state.submitting) return;
+      el.confirmDialog.showModal();
+    });
+
+    el.confirmDialog.addEventListener('close', () => {
+      const choice = el.confirmDialog.returnValue;
+      el.confirmDialog.returnValue = '';
+      if (choice === 'confirm') {
+        finalizeExam('Consegna manuale dello studente');
+      }
+    });
+
+    function finalizeExam(motivo) {
+      if (state.finished || state.submitting) return;
+      state.submitting = true;
+      state.finished = true;
+      clearInterval(state.timerInterval);
+
+      el.sheetFrame.src = 'about:blank';
+      el.examShell.classList.add('hidden');
+      el.loaderText.textContent = 'Consegna in corso e blocco dei permessi sul foglio...';
+      el.loaderScreen.classList.remove('hidden');
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      const showEnd = (oraConsegna, statoBlocco) => {
+        el.loaderScreen.classList.add('hidden');
+        const forced = state.warnings >= MAX_WARNINGS;
+        if (forced) {
+          el.endBadge.textContent = '🚫 Consegna Automatica per Infrazioni';
+          el.endBadge.style.background = 'rgba(239,68,68,0.18)';
+          el.endBadge.style.color = '#fca5a5';
+          el.endBadge.style.borderColor = 'rgba(239,68,68,0.45)';
+          el.endTitle.textContent = 'Verifica terminata automaticamente';
+        }
+        el.endDesc.textContent = 'Motivo: ' + motivo + '.';
+        el.endSummary.innerHTML =
+          '<strong>Studente:</strong> ' + state.studente + ' (' + state.classe + ')<br>' +
+          '<strong>File:</strong> ' + state.fileName + '<br>' +
+          '<strong>Avvisi registrati:</strong> ' + state.warnings + '/' + MAX_WARNINGS + '<br>' +
+          '<strong>Ora consegna:</strong> ' + (oraConsegna || new Date().toLocaleTimeString('it-IT')) + '<br>' +
+          '<strong>Stato file:</strong> ' + (statoBlocco || 'Permessi di modifica revocati');
+        el.endScreen.classList.remove('hidden');
+      };
+
+      google.script.run
+        .withSuccessHandler((res) => showEnd(res && res.oraConsegna, res && res.statoBlocco))
+        .withFailureHandler(() => showEnd(null, 'Consegna inviata (verifica lato docente)'))
+        .consegnaVerifica(state.fileId, state.studente, motivo);
+    }
+  </script>
+</body>
+</html>

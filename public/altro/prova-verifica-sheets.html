@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prova Verifica Pratica Fogli Google (Ambiente Blindato) | Thomas Mazzeo</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: 'Consolas', 'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    .hidden { display: none !important; }
+
+    .portal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(17, 24, 39, 0.94);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .screen {
+      min-height: calc(100vh - 61px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 70%);
+    }
+
+    .start-card, .end-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--primary);
+      border-radius: 16px;
+      padding: 26px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .end-card { max-width: 780px; border-top-color: var(--emerald); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      margin-bottom: 10px;
+    }
+    .badge.amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+
+    h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+    .subtitle { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 540px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 13px; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+    }
+
+    .test-box {
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .rules-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      color: #fde68a;
+      line-height: 1.5;
+      margin: 14px 0 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    .loader-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 500;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(56, 189, 248, 0.25);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .exam-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+      z-index: 300;
+    }
+
+    .top-bar {
+      height: 52px;
+      background: #0f172a;
+      border-bottom: 1.5px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .student-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .metrics-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .metric-chip.warn { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fde68a; }
+    .metric-chip.danger { background: rgba(239, 68, 68, 0.22); border-color: var(--danger); color: #fecaca; }
+
+    .sheet-frame { flex: 1; width: 100%; border: 0; background: #ffffff; }
+
+    .cheat-banner {
+      background: #b91c1c;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.82rem;
+    }
+    .log-table th, .log-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .log-table th {
+      background: rgba(14, 165, 233, 0.12);
+      color: #38bdf8;
+      font-weight: 800;
+    }
+
+    /* Dialog nativi (modern-web-guidance: dialog) */
+    dialog {
+      margin: auto;
+      padding: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      max-width: 460px;
+      width: calc(100% - 32px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    dialog.wide-dialog { max-width: 780px; }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-body { padding: 22px 24px; max-height: 85vh; overflow-y: auto; }
+    .dlg-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+    .dlg-text { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+    .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    pre.code-preview {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      max-height: 220px;
+      overflow: auto;
+      margin: 8px 0 14px;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="portal-bar" id="portalBar">
+    <a href="/#altro" class="btn btn-ghost" style="padding:7px 14px; font-size:0.86rem;">← Torna al Portale</a>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="badge amber" style="margin-bottom:0;">🧪 Modalità Prova Sito Web</span>
+      <button type="button" class="btn btn-amber" style="padding:7px 14px; font-size:0.86rem;" command="show-modal" commandfor="deployGuideDialog" id="btnOpenGuide">
+        🛠️ Guida Deploy Apps Script
+      </button>
+    </div>
+  </header>
+
+  <!-- 1. SCHERMATA INIZIALE -->
+  <main id="startScreen" class="screen">
+    <section class="start-card">
+      <div class="badge">🔒 Prototipo Verifica Blindata Fogli Google</div>
+      <h1>Verifica Pratica Fogli Google</h1>
+      <p class="subtitle">
+        Prova interattiva dell'ambiente blindato direttamente sul tuo sito. Simula creazione copia, iframe a schermo intero, anti-cheating e log delle infrazioni prima del deploy su Google Apps Script + Classroom.
+      </p>
+
+      <form id="startForm">
+        <div class="row-2">
+          <div class="form-group">
+            <label for="inpNome">Nome</label>
+            <input id="inpNome" type="text" required value="Marco" placeholder="Es. Marco">
+          </div>
+          <div class="form-group">
+            <label for="inpCognome">Cognome</label>
+            <input id="inpCognome" type="text" required value="Rossi" placeholder="Es. Rossi">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="inpClasse">Classe</label>
+            <input id="inpClasse" type="text" required value="3L" placeholder="Es. 3L">
+          </div>
+          <div class="form-group">
+            <label for="selDurata">Timer di prova</label>
+            <select id="selDurata">
+              <option value="50" selected>50 minuti (Verifica reale)</option>
+              <option value="2">2 minuti (Test rapido)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="test-box">
+          <label for="inpCustomUrl">URL Foglio Google di prova (opzionale)</label>
+          <input id="inpCustomUrl" type="url" placeholder="Lascia vuoto per usare il Foglio Sandbox interattivo integrato">
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:5px;">
+            Se incolli un link <code>docs.google.com/spreadsheets/d/.../edit</code> verrà aperto in modalità <code>?rm=minimal</code> dentro l'iframe. Se lo lasci vuoto usi il foglio simulato con celle e formule.
+          </div>
+        </div>
+
+        <div class="rules-box">
+          <strong>Comportamento anti-cheating attivo anche in prova:</strong><br>
+          • Cliccare dentro l'iframe del foglio <strong>NON</strong> genera falsi avvisi (controllo su <code>document.activeElement</code>).<br>
+          • Premere <code>Esc</code>, cambiare scheda o cliccare un'altra finestra registra un'infrazione (max <strong>3/3</strong> → auto-consegna).
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="btnStart">▶ Inizia Verifica di Prova</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loaderScreen" class="loader-screen hidden" aria-live="polite">
+    <div class="spinner"></div>
+    <div id="loaderText" style="font-weight:700; font-size:1.05rem;">Inizializzazione copia Verifica_Excel...</div>
+  </div>
+
+  <!-- 2. INTERFACCIA ESAME -->
+  <section id="examShell" class="exam-shell hidden">
+    <header class="top-bar">
+      <div class="student-pill">
+        <span class="status-dot"></span>
+        <span id="barStudent">—</span>
+      </div>
+
+      <div class="metrics-group">
+        <div class="metric-chip" id="timerChip">⏱️ <span id="timerDisplay">50:00</span></div>
+        <div class="metric-chip" id="warnChip">⚠️ Avvisi: <span id="warnDisplay">0/3</span></div>
+        <button type="button" class="btn btn-danger" style="padding:7px 14px; font-size:0.86rem;" id="btnOpenSubmit">Consegna Verifica</button>
+      </div>
+    </header>
+
+    <div id="cheatBanner" class="cheat-banner hidden" role="alert">
+      <span id="cheatBannerText">⚠️ Infrazione rilevata!</span>
+      <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.82rem; color:#fff; border-color:rgba(255,255,255,0.5);" id="btnReturnFullscreen">⛶ Torna a Schermo Intero</button>
+    </div>
+
+    <iframe id="sheetFrame" class="sheet-frame" title="Foglio della Verifica" allow="clipboard-read; clipboard-write"></iframe>
+  </section>
+
+  <!-- 3. SCHERMATA FINE PROVA + LOG DOCENTE SIMULATO -->
+  <main id="endScreen" class="screen hidden">
+    <section class="end-card">
+      <div class="badge" id="endBadge" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(52,211,153,0.4);">✅ Verifica Consegnata (Prova)</div>
+      <h1 id="endTitle">Prova terminata e file bloccato</h1>
+      <p class="subtitle" id="endDesc">Riepilogo della sessione e anteprima delle righe che `Codice.gs` scrive nel Foglio Log del docente.</p>
+      <div style="background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:0.88rem; line-height:1.65;" id="endSummary"></div>
+
+      <h2 style="font-size:1rem; font-weight:800; margin-top:18px; color:#38bdf8;">📋 Log_Verifica (Simulazione Foglio Docente)</h2>
+      <div style="overflow-x:auto;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Evento</th>
+              <th>Studente</th>
+              <th>Dettagli</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnRetry">↺ Nuova Prova</button>
+        <a href="/#altro" class="btn btn-ghost">← Torna al Portale</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIALOG CONFERMA CONSEGNA -->
+  <dialog id="confirmSubmitDialog" aria-labelledby="confirmSubmitTitle">
+    <div class="dlg-body">
+      <h1 id="confirmSubmitTitle" class="dlg-title">Confermi la consegna della verifica?</h1>
+      <p class="dlg-text">Nella versione Apps Script reale i permessi di scrittura verranno revocati immediatamente sul file dello studente.</p>
+      <form method="dialog" class="dlg-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Annulla</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Sì, Consegna Ora</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG GUIDA DEPLOY APPS SCRIPT -->
+  <dialog id="deployGuideDialog" class="wide-dialog" aria-labelledby="deployGuideTitle">
+    <div class="dlg-body">
+      <h1 id="deployGuideTitle" class="dlg-title">🛠️ Pubblicazione su Google Apps Script (script.google.com)</h1>
+      <p class="dlg-text">I sorgenti completi sono salvati nel repository in <code>apps-script/verifica-sheets/Codice.gs</code> e <code>apps-script/verifica-sheets/Index.html</code>.</p>
+      <ol style="padding-left:20px; font-size:0.88rem; color:#cbd5e1; line-height:1.65; margin-bottom:14px;">
+        <li>Crea su Google Drive: un <strong>Foglio Google modello</strong> (traccia), una <strong>Cartella consegne</strong> e un <strong>Foglio Log docente</strong>, copiando i rispettivi ID dagli URL.</li>
+        <li>Apri <a href="https://script.google.com" target="_blank" rel="noopener" style="color:#38bdf8;">script.google.com</a> → <strong>Nuovo progetto</strong>.</li>
+        <li>Incolla <code>Codice.gs</code> e sostituisci <code>TEMPLATE_ID</code>, <code>CARTELLA_CONSEGNE_ID</code> e <code>LOG_SPREADSHEET_ID</code>.</li>
+        <li>Premi <strong>+ → HTML</strong>, chiamalo esattamente <code>Index</code> e incolla <code>Index.html</code>.</li>
+        <li>Clicca <strong>Distribuisci → Nuova distribuzione → Tipo: App web</strong>:
+          <br>• <strong>Esegui come:</strong> <code>Me</code> (account docente)
+          <br>• <strong>Chi ha accesso:</strong> <code>Chiunque</code>
+        </li>
+        <li>Autorizza Drive e Fogli Google e copia l'URL finale <code>/exec</code> da dare agli studenti su Classroom (o da integrare nel sito).</li>
+      </ol>
+      <form method="dialog" class="dlg-actions">
+        <button type="submit" value="close" class="btn btn-primary" autofocus>Chiudi</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    const MAX_WARNINGS = 3;
+    const state = {
+      started: false,
+      finished: false,
+      submitting: false,
+      studente: '',
+      classe: '',
+      fileName: '',
+      warnings: 0,
+      remainingSeconds: 50 * 60,
+      timerInterval: null,
+      lastInfractionAt: 0,
+      fullscreenArmed: false,
+      logs: []
+    };
+
+    const el = {
+      portalBar: document.getElementById('portalBar'),
+      startScreen: document.getElementById('startScreen'),
+      loaderScreen: document.getElementById('loaderScreen'),
+      loaderText: document.getElementById('loaderText'),
+      examShell: document.getElementById('examShell'),
+      endScreen: document.getElementById('endScreen'),
+      startForm: document.getElementById('startForm'),
+      barStudent: document.getElementById('barStudent'),
+      timerChip: document.getElementById('timerChip'),
+      timerDisplay: document.getElementById('timerDisplay'),
+      warnChip: document.getElementById('warnChip'),
+      warnDisplay: document.getElementById('warnDisplay'),
+      cheatBanner: document.getElementById('cheatBanner'),
+      cheatBannerText: document.getElementById('cheatBannerText'),
+      btnReturnFullscreen: document.getElementById('btnReturnFullscreen'),
+      btnOpenSubmit: document.getElementById('btnOpenSubmit'),
+      sheetFrame: document.getElementById('sheetFrame'),
+      confirmDialog: document.getElementById('confirmSubmitDialog'),
+      deployGuideDialog: document.getElementById('deployGuideDialog'),
+      btnOpenGuide: document.getElementById('btnOpenGuide'),
+      endBadge: document.getElementById('endBadge'),
+      endTitle: document.getElementById('endTitle'),
+      endDesc: document.getElementById('endDesc'),
+      endSummary: document.getElementById('endSummary'),
+      logTableBody: document.getElementById('logTableBody'),
+      btnRetry: document.getElementById('btnRetry')
+    };
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      el.btnOpenGuide.addEventListener('click', () => el.deployGuideDialog.showModal());
+    }
+
+    function nowStr() {
+      return new Date().toLocaleString('it-IT');
+    }
+
+    function buildSandboxSrcdoc(fileName) {
+      return `<!DOCTYPE html>
+<html lang="it">
+<head><meta charset="UTF-8"><style>
+  body{margin:0;font-family:'Segoe UI',sans-serif;background:#f8fafc;color:#0f172a}
+  .bar{background:#15803d;color:#fff;padding:8px 14px;font-weight:700;font-size:13px;display:flex;justify-content:space-between}
+  .fx{background:#fff;border-bottom:1px solid #cbd5e1;padding:6px 12px;font-family:Consolas,monospace;font-size:13px;display:flex;gap:10px;align-items:center}
+  table{border-collapse:collapse;width:100%;background:#fff}
+  th,td{border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;min-width:110px}
+  th{background:#f1f5f9;color:#475569;font-weight:700;text-align:center}
+  td[contenteditable]{outline:none;cursor:cell}
+  td[contenteditable]:focus{background:#e0f2fe;box-shadow:inset 0 0 0 2px #0284c7}
+</style></head>
+<body>
+  <div class="bar"><span>📊 ${fileName} (Foglio Sandbox di Prova)</span><span>Puoi cliccare e scrivere nelle celle senza attivare falsi avvisi!</span></div>
+  <div class="fx"><strong>fx</strong><span id="fxBar">Seleziona una cella per modificare i valori o scrivere formule di prova</span></div>
+  <table>
+    <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+    <tr><th>1</th><td><strong>Prodotto</strong></td><td><strong>Prezzo (€)</strong></td><td><strong>Quantità</strong></td><td><strong>Totale (€)</strong></td></tr>
+    <tr><th>2</th><td contenteditable="true">Scatole EcoBox</td><td contenteditable="true" data-num="12">12</td><td contenteditable="true" data-num="50">50</td><td contenteditable="true">=B2*C2</td></tr>
+    <tr><th>3</th><td contenteditable="true">Pellicola BioWrap</td><td contenteditable="true" data-num="28">28</td><td contenteditable="true" data-num="20">20</td><td contenteditable="true">=B3*C3</td></tr>
+    <tr><th>4</th><td contenteditable="true">Nastro Kraft</td><td contenteditable="true" data-num="6">6</td><td contenteditable="true" data-num="80">80</td><td contenteditable="true">=B4*C4</td></tr>
+    <tr><th>5</th><td contenteditable="true"><strong>TOTALE</strong></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true">=SOMMA(D2:D4)</td></tr>
+  </table>
+  <script>
+    document.querySelectorAll('td[contenteditable]').forEach(td=>{
+      td.addEventListener('focus',()=>{document.getElementById('fxBar').textContent=td.textContent;});
+      td.addEventListener('input',()=>{document.getElementById('fxBar').textContent=td.textContent;});
+    });
+  <\/script>
+</body></html>`;
+    }
+
+    function normalizeSheetUrl(raw) {
+      const m = raw.match(/https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/edit?rm=minimal';
+      return raw;
+    }
+
+    async function requestFullscreenSafe() {
+      if (document.fullscreenElement) return true;
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    el.startForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('inpNome').value.trim();
+      const cognome = document.getElementById('inpCognome').value.trim();
+      const classe = document.getElementById('inpClasse').value.trim();
+      const mins = Number(document.getElementById('selDurata').value) || 50;
+      const customUrl = document.getElementById('inpCustomUrl').value.trim();
+
+      state.started = false;
+      state.finished = false;
+      state.submitting = false;
+      state.warnings = 0;
+      state.remainingSeconds = mins * 60;
+      state.studente = cognome + ' ' + nome;
+      state.classe = classe;
+      state.fileName = 'Verifica_Excel_' + classe.replace(/\s+/g, '_') + '_' + cognome.replace(/\s+/g, '_') + '_' + nome.replace(/\s+/g, '_');
+      state.logs = [];
+
+      const fsOk = await requestFullscreenSafe();
+      el.startScreen.classList.add('hidden');
+      el.portalBar.classList.add('hidden');
+      el.loaderText.textContent = 'Creazione copia ' + state.fileName + '...';
+      el.loaderScreen.classList.remove('hidden');
+
+      setTimeout(() => {
+        state.started = true;
+        state.fullscreenArmed = fsOk || Boolean(document.fullscreenElement);
+        state.logs.push({ ts: nowStr(), ev: 'INIZIO_VERIFICA', st: state.studente, det: 'Copia creata e permessi EDIT attivati' });
+
+        el.barStudent.textContent = state.studente + ' (' + state.classe + ')';
+        el.warnDisplay.textContent = '0/' + MAX_WARNINGS;
+        el.warnChip.classList.remove('warn', 'danger');
+        el.timerChip.classList.remove('warn', 'danger');
+        el.cheatBanner.classList.add('hidden');
+
+        if (customUrl) {
+          el.sheetFrame.removeAttribute('srcdoc');
+          el.sheetFrame.src = normalizeSheetUrl(customUrl);
+        } else {
+          el.sheetFrame.removeAttribute('src');
+          el.sheetFrame.srcdoc = buildSandboxSrcdoc(state.fileName);
+        }
+
+        el.loaderScreen.classList.add('hidden');
+        el.examShell.classList.remove('hidden');
+        startTimer();
+      }, 650);
+    });
+
+    function startTimer() {
+      updateTimerDisplay();
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.finished) return;
+        state.remainingSeconds--;
+        updateTimerDisplay();
+        if (state.remainingSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          finalizeExam('Tempo scaduto (auto-consegna)');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.max(0, Math.floor(state.remainingSeconds / 60));
+      const s = Math.max(0, state.remainingSeconds % 60);
+      el.timerDisplay.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      el.timerChip.classList.toggle('danger', state.remainingSeconds <= 300);
+      el.timerChip.classList.toggle('warn', state.remainingSeconds > 300 && state.remainingSeconds <= 600);
+    }
+
+    function handleInfraction(tipo) {
+      if (!state.started || state.finished || state.submitting) return;
+      const now = Date.now();
+      if (now - state.lastInfractionAt < 2500) return;
+      state.lastInfractionAt = now;
+
+      state.warnings++;
+      el.warnDisplay.textContent = state.warnings + '/' + MAX_WARNINGS;
+      el.warnChip.classList.toggle('warn', state.warnings === 1);
+      el.warnChip.classList.toggle('danger', state.warnings >= 2);
+
+      el.cheatBannerText.textContent = '⚠️ Infrazione ' + state.warnings + '/' + MAX_WARNINGS + ' (' + tipo + ') registrata nel log!';
+      el.cheatBanner.classList.remove('hidden');
+
+      state.logs.push({ ts: nowStr(), ev: 'INFRAZIONE', st: state.studente, det: tipo + ' (' + state.warnings + '/' + MAX_WARNINGS + ')' });
+
+      if (state.warnings >= MAX_WARNINGS) {
+        finalizeExam('Raggiunto limite massimo di infrazioni (3/3)');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) handleInfraction('Cambio scheda o finestra ridotta a icona');
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        state.fullscreenArmed = true;
+        el.cheatBanner.classList.add('hidden');
+      } else if (state.fullscreenArmed && state.started && !state.finished) {
+        handleInfraction('Uscita dallo Schermo Intero');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (!state.started || state.finished) return;
+      setTimeout(() => {
+        if (document.activeElement === el.sheetFrame) return;
+        if (el.confirmDialog.open) return;
+        handleInfraction('Perdita focus finestra (altra app)');
+      }, 60);
+    });
+
+    el.btnReturnFullscreen.addEventListener('click', async () => {
+      const ok = await requestFullscreenSafe();
+      if (ok) el.cheatBanner.classList.add('hidden');
+    });
+
+    el.btnOpenSubmit.addEventListener('click', () => {
+      if (!state.finished && !state.submitting) el.confirmDialog.showModal();
+    });
+
+    el.confirmDialog.addEventListener('close', () => {
+      const choice = el.confirmDialog.returnValue;
+      el.confirmDialog.returnValue = '';
+      if (choice === 'confirm') finalizeExam('Consegna manuale dello studente');
+    });
+
+    function finalizeExam(motivo) {
+      if (state.finished || state.submitting) return;
+      state.submitting = true;
+      state.finished = true;
+      clearInterval(state.timerInterval);
+
+      el.sheetFrame.removeAttribute('srcdoc');
+      el.sheetFrame.src = 'about:blank';
+      el.examShell.classList.add('hidden');
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      state.logs.push({ ts: nowStr(), ev: 'CONSEGNA', st: state.studente, det: motivo + ' — Condivisione pubblica revocata (PRIVATE)' });
+
+      const forced = state.warnings >= MAX_WARNINGS;
+      el.endBadge.textContent = forced ? '🚫 Consegna Automatica per Infrazioni (Prova)' : '✅ Verifica Consegnata (Prova)';
+      el.endBadge.style.background = forced ? 'rgba(239,68,68,0.18)' : 'rgba(16,185,129,0.16)';
+      el.endBadge.style.color = forced ? '#fca5a5' : '#34d399';
+      el.endBadge.style.borderColor = forced ? 'rgba(239,68,68,0.45)' : 'rgba(52,211,153,0.4)';
+      el.endTitle.textContent = forced ? 'Verifica terminata automaticamente' : 'Prova terminata e file bloccato';
+      el.endSummary.innerHTML =
+        '<strong>Studente:</strong> ' + state.studente + ' (' + state.classe + ')<br>' +
+        '<strong>File generato:</strong> ' + state.fileName + '<br>' +
+        '<strong>Avvisi registrati:</strong> ' + state.warnings + '/' + MAX_WARNINGS + '<br>' +
+        '<strong>Motivo fine prova:</strong> ' + motivo;
+
+      el.logTableBody.innerHTML = state.logs.map(l =>
+        '<tr><td>' + l.ts + '</td><td><strong>' + l.ev + '</strong></td><td>' + l.st + '</td><td>' + l.det + '</td></tr>'
+      ).join('');
+
+      el.portalBar.classList.remove('hidden');
+      el.endScreen.classList.remove('hidden');
+    }
+
+    el.btnRetry.addEventListener('click', () => {
+      el.endScreen.classList.add('hidden');
+      el.startScreen.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

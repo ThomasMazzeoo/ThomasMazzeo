@@ -3059,6 +3059,25 @@ const MATERIE = [
       },
 
       {
+        id: "prove-esame",
+        title: "Prove & Prototipi Esame",
+        icon: "🧪",
+        desc: "Ambienti di test e prototipi per verifiche pratiche al computer.",
+        chapters: [
+          {
+            title: "Prototipo Verifica Blindata",
+            topics: [
+              {
+                title: "🔒 Verifica Pratica Blindata su Fogli Google (Prova)",
+                desc: "Ambiente di prova con schermo intero obbligatorio, iframe Foglio Google/Sandbox, timer 50 min, anti-cheating (visibilitychange, fullscreenchange, blur con filtro iframe) e log docente simulato.",
+                url: "/altro/prova-verifica-sheets.html"
+              }
+            ]
+          }
+        ]
+      },
+
+      {
 
 
 
