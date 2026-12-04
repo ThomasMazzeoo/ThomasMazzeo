@@ -231,7 +231,28 @@
     .metric-chip.warn { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fde68a; }
     .metric-chip.danger { background: rgba(239, 68, 68, 0.22); border-color: var(--danger); color: #fecaca; }
 
-    .sheet-frame { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; background: #ffffff; }
+    .sheet-stage { position: relative; flex: 1; min-width: 0; height: 100%; }
+    .sheet-frame { width: 100%; height: 100%; border: 0; background: #ffffff; display: block; }
+    .sheets-topright-shield {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 345px;
+      height: 58px;
+      background: #f9fbfd;
+      border-bottom-left-radius: 10px;
+      border-left: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      user-select: none;
+    }
 
     .workspace-split { flex: 1; min-height: 0; display: flex; width: 100%; }
     .traccia-panel {
@@ -415,7 +436,7 @@
           <label for="inpCustomUrl">URL Foglio Google di prova (opzionale)</label>
           <input id="inpCustomUrl" type="url" placeholder="Lascia vuoto per usare il Foglio Sandbox interattivo integrato">
           <div style="font-size:0.78rem; color:var(--muted); margin-top:5px;">
-            Se incolli un link <code>docs.google.com/spreadsheets/d/.../edit</code> verrà aperto in modalità <code>?rm=minimal</code> dentro l'iframe. Se lo lasci vuoto usi il foglio simulato con celle e formule.
+            Se incolli un link <code>docs.google.com/spreadsheets/d/.../edit</code> verrà aperto nell'iframe con tutta la barra di formattazione attiva (<code>€</code>, <code>%</code>, bordi, grafici) e l'angolo <em>Condividi / AI</em> schermato. Se lo lasci vuoto usi il foglio simulato.
           </div>
         </div>
 
@@ -484,7 +505,12 @@
         </div>
       </aside>
 
-      <iframe id="sheetFrame" class="sheet-frame" title="Foglio della Verifica" allow="clipboard-read; clipboard-write"></iframe>
+      <div class="sheet-stage">
+        <div class="sheets-topright-shield hidden" id="sheetsTopRightShield" title="Condivisione e strumenti AI disabilitati">
+          🔒 Condivisione &amp; AI bloccate
+        </div>
+        <iframe id="sheetFrame" class="sheet-frame" title="Foglio della Verifica" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
     </div>
   </section>
 
@@ -590,6 +616,7 @@
       tracciaPanel: document.getElementById('tracciaPanel'),
       btnOpenSubmit: document.getElementById('btnOpenSubmit'),
       btnConfirmSubmit: document.getElementById('btnConfirmSubmit'),
+      sheetsTopRightShield: document.getElementById('sheetsTopRightShield'),
       sheetFrame: document.getElementById('sheetFrame'),
       confirmDialog: document.getElementById('confirmSubmitDialog'),
       deployGuideDialog: document.getElementById('deployGuideDialog'),
@@ -645,7 +672,7 @@
 
     function normalizeSheetUrl(raw) {
       const m = raw.match(/https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-      if (m) return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/edit?rm=minimal';
+      if (m) return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/edit';
       return raw;
     }
 
@@ -698,9 +725,11 @@
         if (customUrl) {
           el.sheetFrame.removeAttribute('srcdoc');
           el.sheetFrame.src = normalizeSheetUrl(customUrl);
+          el.sheetsTopRightShield.classList.remove('hidden');
         } else {
           el.sheetFrame.removeAttribute('src');
           el.sheetFrame.srcdoc = buildSandboxSrcdoc(state.fileName);
+          el.sheetsTopRightShield.classList.add('hidden');
         }
 
         el.loaderScreen.classList.add('hidden');

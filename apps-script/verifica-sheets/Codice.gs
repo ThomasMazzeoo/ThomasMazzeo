@@ -69,9 +69,11 @@ function iniziaVerifica(nome, cognome, classe) {
 
   // Permessi necessari affinché lo studente lavori dentro l'iframe senza blocchi di login
   studentFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);
+  // Impedisce agli editor di condividere il foglio o modificare i permessi
+  studentFile.setShareableByEditors(false);
 
   const fileId = studentFile.getId();
-  const editUrl = 'https://docs.google.com/spreadsheets/d/' + fileId + '/edit?rm=minimal';
+  const editUrl = 'https://docs.google.com/spreadsheets/d/' + fileId + '/edit';
   const fullStudentName = (cognome.trim() + ' ' + nome.trim()).trim();
   const nowStr = formatTimestamp_(new Date());
 
