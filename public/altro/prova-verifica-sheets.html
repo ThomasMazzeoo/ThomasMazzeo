@@ -231,7 +231,68 @@
     .metric-chip.warn { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fde68a; }
     .metric-chip.danger { background: rgba(239, 68, 68, 0.22); border-color: var(--danger); color: #fecaca; }
 
-    .sheet-frame { flex: 1; width: 100%; border: 0; background: #ffffff; }
+    .sheet-frame { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; background: #ffffff; }
+
+    .workspace-split { flex: 1; min-height: 0; display: flex; width: 100%; }
+    .traccia-panel {
+      width: min(440px, 40vw);
+      flex-shrink: 0;
+      background: #0f172a;
+      border-right: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .traccia-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(14, 165, 233, 0.08);
+    }
+    .traccia-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+      font-size: 0.96rem;
+      line-height: 1.62;
+      color: #e2e8f0;
+    }
+    .traccia-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .traccia-card h3 { font-size: 0.98rem; color: #38bdf8; margin-bottom: 6px; }
+    .traccia-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .traccia-check input {
+      width: 16px;
+      height: 16px;
+      margin-top: 4px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .btn-traccia {
+      background: rgba(14, 165, 233, 0.16);
+      color: #38bdf8;
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      padding: 7px 14px;
+      font-size: 0.88rem;
+    }
+    .btn-traccia.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .cheat-banner {
       background: #b91c1c;
@@ -378,15 +439,18 @@
   <!-- 2. INTERFACCIA ESAME -->
   <section id="examShell" class="exam-shell hidden">
     <header class="top-bar">
-      <div class="student-pill">
-        <span class="status-dot"></span>
-        <span id="barStudent">—</span>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="btn btn-traccia active" id="btnToggleTraccia" aria-expanded="true">📋 Traccia</button>
+        <div class="student-pill">
+          <span class="status-dot"></span>
+          <span id="barStudent">—</span>
+        </div>
       </div>
 
       <div class="metrics-group">
         <div class="metric-chip" id="timerChip">⏱️ <span id="timerDisplay">50:00</span></div>
         <div class="metric-chip" id="warnChip">⚠️ Avvisi: <span id="warnDisplay">0/3</span></div>
-        <button type="button" class="btn btn-danger" style="padding:7px 14px; font-size:0.86rem;" id="btnOpenSubmit">Consegna Verifica</button>
+        <button type="button" class="btn btn-danger" style="padding:7px 14px; font-size:0.86rem;" id="btnOpenSubmit">Consegna Compito</button>
       </div>
     </header>
 
@@ -395,7 +459,33 @@
       <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.82rem; color:#fff; border-color:rgba(255,255,255,0.5);" id="btnReturnFullscreen">⛶ Torna a Schermo Intero</button>
     </div>
 
-    <iframe id="sheetFrame" class="sheet-frame" title="Foglio della Verifica" allow="clipboard-read; clipboard-write"></iframe>
+    <div class="workspace-split">
+      <aside id="tracciaPanel" class="traccia-panel" aria-label="Traccia della verifica">
+        <div class="traccia-head">
+          <strong style="font-size:0.95rem; color:#38bdf8;">📋 Consegna della Verifica</strong>
+          <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:0.8rem;" id="btnCloseTraccia">✕ Nascondi</button>
+        </div>
+        <div class="traccia-body" id="tracciaBody">
+          <div class="traccia-card">
+            <h3>Esercizio 1 — Calcoli &amp; Formule Base</h3>
+            <p>Completa la colonna <strong>Totale (€)</strong> moltiplicando Prezzo × Quantità, poi calcola il <strong>Totale Generale</strong> con <code>=SOMMA(...)</code>.</p>
+            <label class="traccia-check"><input type="checkbox"><span>Formule di riga e somma totale inserite</span></label>
+          </div>
+          <div class="traccia-card">
+            <h3>Esercizio 2 — Statistiche &amp; Funzioni</h3>
+            <p>Calcola <strong>Media</strong> (<code>=MEDIA(...)</code>), <strong>Valore Massimo</strong> (<code>=MAX(...)</code>) e conta gli articoli sopra soglia con <code>=CONTA.SE(...)</code>.</p>
+            <label class="traccia-check"><input type="checkbox"><span>Funzioni statistiche completate</span></label>
+          </div>
+          <div class="traccia-card">
+            <h3>Esercizio 3 — Condizioni &amp; Formattazione</h3>
+            <p>Usa <code>=SE(...)</code> per applicare uno sconto del 10% agli ordini superiori a 500 € e formatta tutti gli importi in Valuta (€).</p>
+            <label class="traccia-check"><input type="checkbox"><span>Funzione SE e formato Valuta (€) applicati</span></label>
+          </div>
+        </div>
+      </aside>
+
+      <iframe id="sheetFrame" class="sheet-frame" title="Foglio della Verifica" allow="clipboard-read; clipboard-write"></iframe>
+    </div>
   </section>
 
   <!-- 3. SCHERMATA FINE PROVA + LOG DOCENTE SIMULATO -->
@@ -431,11 +521,11 @@
   <!-- DIALOG CONFERMA CONSEGNA -->
   <dialog id="confirmSubmitDialog" aria-labelledby="confirmSubmitTitle">
     <div class="dlg-body">
-      <h1 id="confirmSubmitTitle" class="dlg-title">Confermi la consegna della verifica?</h1>
-      <p class="dlg-text">Nella versione Apps Script reale i permessi di scrittura verranno revocati immediatamente sul file dello studente.</p>
+      <h1 id="confirmSubmitTitle" class="dlg-title">Confermi la consegna del compito?</h1>
+      <p class="dlg-text">Nella versione Apps Script reale i permessi di scrittura verranno revocati immediatamente sul file dello studente. Attendi il conto alla rovescia di sicurezza prima di confermare.</p>
       <form method="dialog" class="dlg-actions">
         <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Annulla</button>
-        <button type="submit" value="confirm" class="btn btn-danger">Sì, Consegna Ora</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="btnConfirmSubmit" disabled>Attendi 5s...</button>
       </form>
     </div>
   </dialog>
@@ -495,7 +585,11 @@
       cheatBanner: document.getElementById('cheatBanner'),
       cheatBannerText: document.getElementById('cheatBannerText'),
       btnReturnFullscreen: document.getElementById('btnReturnFullscreen'),
+      btnToggleTraccia: document.getElementById('btnToggleTraccia'),
+      btnCloseTraccia: document.getElementById('btnCloseTraccia'),
+      tracciaPanel: document.getElementById('tracciaPanel'),
       btnOpenSubmit: document.getElementById('btnOpenSubmit'),
+      btnConfirmSubmit: document.getElementById('btnConfirmSubmit'),
       sheetFrame: document.getElementById('sheetFrame'),
       confirmDialog: document.getElementById('confirmSubmitDialog'),
       deployGuideDialog: document.getElementById('deployGuideDialog'),
@@ -685,11 +779,39 @@
       if (ok) el.cheatBanner.classList.add('hidden');
     });
 
+    function setTracciaOpen(open) {
+      el.tracciaPanel.classList.toggle('hidden', !open);
+      el.btnToggleTraccia.classList.toggle('active', open);
+      el.btnToggleTraccia.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    el.btnToggleTraccia.addEventListener('click', () => {
+      setTracciaOpen(el.tracciaPanel.classList.contains('hidden'));
+    });
+    el.btnCloseTraccia.addEventListener('click', () => setTracciaOpen(false));
+
+    let confirmTimer = null;
+
     el.btnOpenSubmit.addEventListener('click', () => {
-      if (!state.finished && !state.submitting) el.confirmDialog.showModal();
+      if (state.finished || state.submitting) return;
+      clearInterval(confirmTimer);
+      let secsLeft = 5;
+      el.btnConfirmSubmit.disabled = true;
+      el.btnConfirmSubmit.textContent = 'Attendi ' + secsLeft + 's...';
+      el.confirmDialog.showModal();
+      confirmTimer = setInterval(() => {
+        secsLeft--;
+        if (secsLeft > 0) {
+          el.btnConfirmSubmit.textContent = 'Attendi ' + secsLeft + 's...';
+        } else {
+          clearInterval(confirmTimer);
+          el.btnConfirmSubmit.disabled = false;
+          el.btnConfirmSubmit.textContent = 'Sì, Consegna Compito';
+        }
+      }, 1000);
     });
 
     el.confirmDialog.addEventListener('close', () => {
+      clearInterval(confirmTimer);
       const choice = el.confirmDialog.returnValue;
       el.confirmDialog.returnValue = '';
       if (choice === 'confirm') finalizeExam('Consegna manuale dello studente');

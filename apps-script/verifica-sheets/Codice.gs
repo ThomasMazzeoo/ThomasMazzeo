@@ -19,6 +19,8 @@
 const TEMPLATE_ID = 'INSERISCI_QUI_ID_FOGLIO_MODELLO';
 const CARTELLA_CONSEGNE_ID = 'INSERISCI_QUI_ID_CARTELLA_CONSEGNE';
 const LOG_SPREADSHEET_ID = 'INSERISCI_QUI_ID_FOGLIO_LOG_DOCENTE';
+// Opzionale: inserisci l'ID di un Google Doc con la traccia della verifica (se vuoto usa la traccia integrata in Index.html)
+const TRACCIA_DOC_ID = '';
 
 // Impostazioni verifica
 const EXAM_DURATION_MINUTES = 50;
@@ -84,6 +86,8 @@ function iniziaVerifica(nome, cognome, classe) {
     'https://docs.google.com/spreadsheets/d/' + fileId + '/edit'
   ]);
 
+  const tracciaParagraphs = loadTracciaParagraphs_();
+
   return {
     ok: true,
     fileId: fileId,
@@ -91,8 +95,22 @@ function iniziaVerifica(nome, cognome, classe) {
     studente: fullStudentName,
     classe: cleanClasse,
     oraInizio: nowStr,
-    editUrl: editUrl
+    editUrl: editUrl,
+    tracciaParagraphs: tracciaParagraphs
   };
+}
+
+function loadTracciaParagraphs_() {
+  if (!TRACCIA_DOC_ID) return null;
+  try {
+    const doc = DocumentApp.openById(TRACCIA_DOC_ID);
+    const paras = doc.getBody().getParagraphs()
+      .map(function (p) { return p.getText().trim(); })
+      .filter(function (t) { return t.length > 0; });
+    return paras.length > 0 ? paras : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 /**
