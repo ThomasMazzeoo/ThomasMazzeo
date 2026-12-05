@@ -351,6 +351,11 @@ const MATERIE = [
                 title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
                 desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
                 url: "/informatica/web/laboratorio-4-google-sites.html?classe=3l"
+              },
+              {
+                title: "🌐 Lezione 5: Teoria LIM — SEO, Motori di Ricerca, Web Analytics & AI nel Marketing",
+                desc: "1ª Ora Teoria LIM: Come funziona Google (Crawling, Indicizzazione, Ranking), SEO vs SEM e anatomia SERP, SEO On-Page & Mobile-First, Web Analytics con simulatore Funnel EcoPack e uso critico dell'AI nel Digital Marketing.",
+                url: "/informatica/web/lezione-5-seo-analytics-ai.html?classe=3l"
               }
             ]
           }
@@ -634,6 +639,11 @@ const MATERIE = [
                 title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
                 desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
                 url: "/informatica/web/laboratorio-4-google-sites.html?classe=2h"
+              },
+              {
+                title: "🌐 Lezione 5: Teoria LIM — SEO, Motori di Ricerca, Web Analytics & AI nel Marketing",
+                desc: "1ª Ora Teoria LIM: Come funziona Google (Crawling, Indicizzazione, Ranking), SEO vs SEM e anatomia SERP, SEO On-Page & Mobile-First, Web Analytics con simulatore Funnel EcoPack e uso critico dell'AI nel Digital Marketing.",
+                url: "/informatica/web/lezione-5-seo-analytics-ai.html?classe=2h"
               }
             ]
           }
@@ -917,6 +927,11 @@ const MATERIE = [
                 title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
                 desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
                 url: "/informatica/web/laboratorio-4-google-sites.html?classe=2g"
+              },
+              {
+                title: "🌐 Lezione 5: Teoria LIM — SEO, Motori di Ricerca, Web Analytics & AI nel Marketing",
+                desc: "1ª Ora Teoria LIM: Come funziona Google (Crawling, Indicizzazione, Ranking), SEO vs SEM e anatomia SERP, SEO On-Page & Mobile-First, Web Analytics con simulatore Funnel EcoPack e uso critico dell'AI nel Digital Marketing.",
+                url: "/informatica/web/lezione-5-seo-analytics-ai.html?classe=2g"
               }
             ]
           }

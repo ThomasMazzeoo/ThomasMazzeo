@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lezione 5: SEO, Motori di Ricerca, Web Analytics &amp; AI nel Digital Marketing — AFM &amp; RIM</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --bg-deep: #070c18;
+    --bg-panel: #0d1629;
+    --bg-card: #14223a;
+    --bg-hover: #1c2e4d;
+    --border: rgba(148, 163, 184, 0.25);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --dim: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --purple: #c084fc;
+    --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    --font-mono: 'Consolas', 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #152342 0%, var(--bg-deep) 75%);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: clamp(16px, 1.18vw, 22px);
+    line-height: 1.38;
+  }
+
+  #laser-dot {
+    position: fixed;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 14%, #ff1744 48%, rgba(255,23,68,0) 72%);
+    box-shadow: 0 0 28px 10px rgba(255, 23, 68, 0.85);
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%); display: none;
+  }
+  body.laser-on { cursor: crosshair; }
+  body.laser-on #laser-dot { display: block; }
+
+  #limCanvas {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 2500; pointer-events: none; display: none; touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  .lim-toolbar {
+    position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+    background: rgba(11, 19, 38, 0.98); border: 2px solid var(--amber);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.85), 0 0 20px rgba(251,191,36,0.3);
+    border-radius: 20px; padding: 8px 16px;
+    display: none; align-items: center; gap: 10px;
+    z-index: 3000; backdrop-filter: blur(12px); flex-wrap: wrap; max-width: 96vw;
+  }
+  .lim-toolbar.show { display: flex; }
+  .lim-drag-handle { cursor: grab; color: var(--amber); padding: 2px 8px; font-size: 1.1rem; font-weight: 900; touch-action: none; }
+  .lim-drag-handle:active { cursor: grabbing; }
+  .lim-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 38px; padding: 0 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25);
+    color: #fff; font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: all 0.15s ease;
+  }
+  .lim-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5); }
+  .lim-btn.active { background: rgba(251, 191, 36, 0.3); border-color: var(--amber); color: var(--amber); }
+  .lim-color-dot {
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+    border: 2.5px solid rgba(255,255,255,0.4); transition: transform 0.15s ease;
+  }
+  .lim-color-dot:hover { transform: scale(1.18); }
+  .lim-color-dot.active { border-color: #fff; transform: scale(1.26); box-shadow: 0 0 12px currentColor; }
+
+  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+  .progress-wrap { height: 5px; background: rgba(255,255,255,0.1); flex-shrink: 0; }
+  .progress-bar { height: 100%; width: 11.1%; background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--amber)); transition: width 0.3s ease; }
+
+  .deck { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(10px, 1.4vh, 20px) clamp(16px, 2.2vw, 38px);
+    display: flex; flex-direction: column; gap: clamp(8px, 1.2vh, 14px);
+    opacity: 0; pointer-events: none;
+    transform: translateX(30px) scale(0.99);
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.2, 1, 0.3, 1);
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); z-index: 2; }
+
+  .slide-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; flex-shrink: 0;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+    border-radius: 999px; font-size: 0.8rem; font-weight: 850; letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1.5px solid rgba(56, 189, 248, 0.45);
+  }
+  .badge.amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.5); }
+  .badge.emerald { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.5); }
+  .badge.purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: rgba(192, 132, 252, 0.5); }
+  .badge.rose { background: rgba(251, 113, 133, 0.18); color: var(--rose); border-color: rgba(251, 113, 133, 0.5); }
+
+  h2.title { font-size: clamp(1.3rem, 2vw, 2.15rem); font-weight: 900; color: #fff; letter-spacing: -0.02em; }
+  .hl-cyan { color: var(--cyan); }
+  .hl-emerald { color: var(--emerald); }
+  .hl-amber { color: var(--amber); }
+  .hl-purple { color: var(--purple); }
+  .hl-rose { color: var(--rose); }
+
+  .panel {
+    background: rgba(13, 22, 41, 0.94); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: clamp(11px, 1.5vh, 18px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.5vw, 22px); flex: 1; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.3vw, 18px); flex: 1; min-height: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 7px 16px; border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,0.22); background: var(--bg-card);
+    color: var(--text); font-family: var(--font-sans); font-size: 0.94rem; font-weight: 800;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: rgba(255,255,255,0.45); transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); }
+  .btn-sm { min-height: 36px; padding: 5px 12px; font-size: 0.86rem; border-radius: 10px; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: var(--cyan); color: #fff; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); border-color: var(--emerald); color: #fff; }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #fbbf24); border-color: #fde68a; color: #090e1a; }
+  .btn.active-pill { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.35); }
+
+  .banner {
+    background: linear-gradient(90deg, rgba(14,165,233,0.16), rgba(52,211,153,0.12));
+    border-left: 6px solid var(--cyan); border-radius: 14px;
+    padding: 10px 16px; font-size: clamp(0.94rem, 1.15vw, 1.12rem);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0;
+  }
+
+  .dock {
+    height: 56px; background: rgba(7, 11, 22, 0.98); border-top: 1.5px solid var(--border);
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-shrink: 0; z-index: 40;
+  }
+  .dots { display: flex; gap: 6px; overflow-x: auto; }
+  .dot {
+    min-width: 34px; height: 34px; padding: 0 9px; border-radius: 9px;
+    border: 1.5px solid var(--border); background: rgba(255,255,255,0.06);
+    color: var(--dim); font-weight: 850; font-size: 0.85rem; cursor: pointer;
+  }
+  .dot.active { background: var(--cyan); color: #090e1a; border-color: var(--cyan); }
+
+  .interactive-card {
+    background: rgba(255,255,255,0.04); border: 2px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: all 0.18s ease;
+  }
+  .interactive-card:hover { background: rgba(255,255,255,0.09); border-color: var(--cyan); transform: translateY(-2px); }
+  .interactive-card.selected { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); }
+
+  .serp-box {
+    background: #0b1222; border: 1.5px solid rgba(148,163,184,0.3);
+    border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .serp-item {
+    background: rgba(255,255,255,0.04); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 9px 12px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .serp-item:hover, .serp-item.selected { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+
+  .funnel-bar-track {
+    height: 22px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden;
+  }
+  .funnel-bar-fill {
+    height: 100%; border-radius: 999px; transition: width 0.25s ease;
+  }
+
+  .quiz-opt {
+    padding: 13px 16px; border-radius: 12px; border: 2px solid var(--border);
+    background: rgba(255,255,255,0.05); color: var(--text); font-size: 1rem;
+    font-weight: 750; cursor: pointer; text-align: left; transition: all 0.15s ease;
+  }
+  .quiz-opt:hover:not(:disabled) { background: rgba(255,255,255,0.12); border-color: var(--cyan); transform: translateX(3px); }
+  .quiz-opt.correct { background: rgba(52, 211, 153, 0.22); border-color: var(--emerald); color: #a7f3d0; }
+  .quiz-opt.wrong { background: rgba(251, 113, 133, 0.22); border-color: var(--rose); color: #fecdd3; }
+
+  .step-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px; font-size: 0.9rem;
+  }
+  .step-num {
+    min-width: 26px; height: 26px; border-radius: 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.82rem; background: rgba(56,189,248,0.2); color: var(--cyan);
+  }
+
+  .vf-row {
+    background: rgba(255,255,255,0.04); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  .sim-slider { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 8px; }
+
+  @media (max-width: 960px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="laser-dot"></div>
+<canvas id="limCanvas"></canvas>
+
+<div class="lim-toolbar" id="limToolbar">
+  <span class="lim-drag-handle" title="Trascina">⠿ LIM</span>
+  <button class="lim-btn active" id="btnToolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+  <button class="lim-btn" id="btnToolHighlighter" onclick="setLimTool('highlighter')">🖍️ Evidenziatore</button>
+  <button class="lim-btn" id="btnToolEraser" onclick="setLimTool('eraser')">🧹 Gomma</button>
+  <div style="display:flex; gap:8px; margin:0 4px;">
+    <div class="lim-color-dot active" style="background:#fbbf24; color:#fbbf24;" onclick="setLimColor('#fbbf24', this)"></div>
+    <div class="lim-color-dot" style="background:#38bdf8; color:#38bdf8;" onclick="setLimColor('#38bdf8', this)"></div>
+    <div class="lim-color-dot" style="background:#34d399; color:#34d399;" onclick="setLimColor('#34d399', this)"></div>
+    <div class="lim-color-dot" style="background:#fb7185; color:#fb7185;" onclick="setLimColor('#fb7185', this)"></div>
+    <div class="lim-color-dot" style="background:#ffffff; color:#ffffff;" onclick="setLimColor('#ffffff', this)"></div>
+  </div>
+  <button class="lim-btn" onclick="undoLimDraw()">↩️ Undo</button>
+  <button class="lim-btn" onclick="clearLimCanvas()">🗑️ Pulisci</button>
+  <button class="lim-btn" id="btnLimPassThrough" onclick="toggleLimPassThrough()">👆 Interagisci</button>
+  <button class="lim-btn" style="background:rgba(251,113,133,0.3); border-color:var(--rose);" onclick="toggleLimMode()">✖ Chiudi</button>
+</div>
+
+<div class="app">
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div class="deck">
+
+    <!-- SLIDE 1: COPERTINA -->
+    <section class="slide active" data-idx="0">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <a id="back-to-index-top" href="/#informatica" class="btn btn-sm" style="text-decoration:none; color:var(--cyan); border-color:rgba(56,189,248,0.5);">← Torna all'Indice</a>
+          <span class="badge cyan">Informatica &amp; Marketing • AFM &amp; RIM</span>
+          <span class="badge emerald">Lezione 5 • Chiusura Modulo Web Design</span>
+        </div>
+        <button class="btn btn-sm btn-amber" onclick="toggleLimMode()">🖍️ Scrivi sulla LIM</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <h1 style="font-size:clamp(1.75rem, 2.8vw, 2.85rem); font-weight:900; line-height:1.15; letter-spacing:-0.03em;">
+          <span class="hl-cyan">SEO</span>, Motori di Ricerca, <span class="hl-emerald">Web Analytics</span> &amp; <span class="hl-purple">AI nel Digital Marketing</span>
+        </h1>
+        <p style="font-size:clamp(0.98rem, 1.25vw, 1.2rem); color:var(--muted);">
+          Come farsi trovare su Google senza pagare ogni clic, misurare il funnel di conversione di <strong>EcoPack S.p.A.</strong> e usare l'Intelligenza Artificiale in modo critico.
+        </p>
+      </div>
+
+      <div class="grid-3" style="flex:1; min-height:0;">
+        <div class="panel" style="border-top:5px solid var(--cyan); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:2.1rem;">🔎</span>
+              <span class="badge cyan">Visibilità</span>
+            </div>
+            <div style="font-size:1.18rem; font-weight:900; color:var(--cyan); margin-top:6px;">1. Motori di Ricerca &amp; SEO</div>
+            <p style="font-size:0.9rem; color:var(--muted); margin-top:6px;">
+              Come lavora Google (<strong>Crawling, Indicizzazione, Ranking</strong>), differenza tra <strong>SEO</strong> e <strong>SEM</strong> e regole pratiche On-Page su Google Sites.
+            </p>
+          </div>
+          <div style="font-size:0.84rem; color:var(--cyan); font-weight:800;">✦ Obiettivo: comparire in 1ª pagina quando un cliente cerca imballaggi</div>
+        </div>
+
+        <div class="panel" style="border-top:5px solid var(--emerald); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:2.1rem;">📊</span>
+              <span class="badge emerald">Misurazione</span>
+            </div>
+            <div style="font-size:1.18rem; font-weight:900; color:var(--emerald); margin-top:6px;">2. Web Analytics &amp; Funnel</div>
+            <p style="font-size:0.9rem; color:var(--muted); margin-top:6px;">
+              Metriche chiave (<strong>Sessioni, Bounce Rate, CTR, Conversion Rate</strong>) e simulazione dal vivo di quanto fatturato genera ogni visita.
+            </p>
+          </div>
+          <div style="font-size:0.84rem; color:var(--emerald); font-weight:800;">✦ Ciò che non si misura non si può migliorare</div>
+        </div>
+
+        <div class="panel" style="border-top:5px solid var(--purple); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:2.1rem;">🤖</span>
+              <span class="badge purple">Metodo Critico</span>
+            </div>
+            <div style="font-size:1.18rem; font-weight:900; color:var(--purple); margin-top:6px;">3. AI nel Digital Marketing</div>
+            <p style="font-size:0.9rem; color:var(--muted); margin-top:6px;">
+              Usare l'AI per keyword, bozze di articoli Blog SEO e FAQ aziendali, evitando <strong>allucinazioni</strong>, copia-incolla e rischi di <strong>privacy</strong>.
+            </p>
+          </div>
+          <div style="font-size:0.84rem; color:var(--purple); font-weight:800;">✦ L'AI è un assistente, la responsabilità resta umana</div>
+        </div>
+      </div>
+
+      <div class="banner">
+        <div>
+          ❓ <strong>Domanda guida:</strong>
+          <span style="color:var(--muted); margin-left:6px;"><em>"Avere un sito bellissimo ma introvabile su Google è come aprire un negozio in una strada senza insegne: come portiamo i clienti B2B da EcoPack?"</em></span>
+        </div>
+        <button class="btn btn-primary" onclick="nextSlide()">Iniziamo la Lezione ▶</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: COME FUNZIONA GOOGLE -->
+    <section class="slide" data-idx="1">
+      <div class="slide-head">
+        <div>
+          <span class="badge cyan">Motori di Ricerca • Dietro le quinte</span>
+          <h2 class="title">Come Funziona Google: <span class="hl-cyan">Crawling</span>, <span class="hl-emerald">Indicizzazione</span>, <span class="hl-amber">Ranking</span></h2>
+        </div>
+        <span class="badge">Clicca le 3 fasi alla LIM</span>
+      </div>
+
+      <div class="grid-3" style="flex:0 0 auto;">
+        <div class="interactive-card selected" id="pipe-0" onclick="selectPipeline(0)" style="border-top:4px solid var(--cyan);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:900; color:var(--cyan);">1. CRAWLING (Scansione)</span>
+            <span>🕷️</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">I robot automatici (<strong>Googlebot / Spider</strong>) navigano i link del Web per scoprire pagine nuove o aggiornate.</p>
+        </div>
+
+        <div class="interactive-card" id="pipe-1" onclick="selectPipeline(1)" style="border-top:4px solid var(--emerald);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:900; color:var(--emerald);">2. INDICIZZAZIONE</span>
+            <span>🗂️</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Google legge testi, titoli <code>H1/H2</code> e <strong>Alt Text</strong> delle immagini e archivia la pagina nel suo gigantesco indice.</p>
+        </div>
+
+        <div class="interactive-card" id="pipe-2" onclick="selectPipeline(2)" style="border-top:4px solid var(--amber);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:900; color:var(--amber);">3. RANKING (Classifica)</span>
+            <span>🏆</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Quando un utente cerca qualcosa, l'algoritmo ordina i risultati (<strong>SERP</strong>) dal più pertinente e affidabile in giù.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="pipeDetail" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px; border-left:6px solid var(--cyan);">
+        <span class="badge cyan" id="pipeBadge" style="align-self:flex-start;">Fase 1 • Crawling / Spider</span>
+        <h3 id="pipeTitle" style="font-size:1.35rem; font-weight:900; color:#fff;">Scoperta delle pagine tramite i collegamenti interni</h3>
+        <p id="pipeDesc" style="font-size:1rem; color:var(--muted); line-height:1.55;">
+          Lo spider parte dalle pagine note e segue tutti i pulsanti e link del menu. Se una pagina di EcoPack è "orfana" (nessun link punta a lei), Google fatica a trovarla!
+        </p>
+        <div id="pipeEco" style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:10px 14px; font-size:0.92rem; color:var(--cyan);">
+          <strong>Caso EcoPack S.p.A.:</strong> grazie al menu in alto e ai pulsanti CTA (<em>"Richiedi Preventivo"</em>, <em>"Richiedi Campione Gratuito"</em>), Googlebot visita tutte le 6 pagine del sito senza vicoli ciechi.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: SEO VS SEM & ANATOMIA SERP -->
+    <section class="slide" data-idx="2">
+      <div class="slide-head">
+        <div>
+          <span class="badge amber">Visibilità Organica vs A Pagamento</span>
+          <h2 class="title"><span class="hl-emerald">SEO</span> vs <span class="hl-amber">SEM (Google Ads)</span> &amp; Anatomia di una SERP</h2>
+        </div>
+        <span class="badge emerald">Clicca i risultati nella SERP</span>
+      </div>
+
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="panel" style="border-top:5px solid var(--emerald); flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="color:var(--emerald); font-size:1.15rem; font-weight:900;">🌱 SEO (Search Engine Optimization)</h3>
+              <span class="badge emerald">Organico • Gratuito</span>
+            </div>
+            <ul style="font-size:0.9rem; color:var(--muted); padding-left:18px; margin-top:8px; display:flex; flex-direction:column; gap:5px;">
+              <li><strong>Costo per clic:</strong> € 0 (si investe tempo e qualità dei contenuti).</li>
+              <li><strong>Tempi:</strong> medio-lungo periodo (settimane/mesi), ma dura nel tempo.</li>
+              <li><strong>Fiducia utente:</strong> alta, gli utenti B2B si fidano dei risultati naturali.</li>
+            </ul>
+          </div>
+
+          <div class="panel" style="border-top:5px solid var(--amber); flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="color:var(--amber); font-size:1.15rem; font-weight:900;">💰 SEM / SEA (Google Ads)</h3>
+              <span class="badge amber">Sponsorizzato • PPC</span>
+            </div>
+            <ul style="font-size:0.9rem; color:var(--muted); padding-left:18px; margin-top:8px; display:flex; flex-direction:column; gap:5px;">
+              <li><strong>Costo per clic (PPC):</strong> si paga un budget ogni volta che qualcuno clicca.</li>
+              <li><strong>Tempi:</strong> immediati (attivi una campagna oggi e sei in cima oggi stesso).</li>
+              <li><strong>Limite:</strong> appena finisce il budget, l'annuncio scompare subito.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:rgba(255,255,255,0.08); border-radius:999px; padding:7px 14px; font-size:0.9rem; display:flex; align-items:center; gap:8px;">
+            <span>🔍</span>
+            <strong style="color:#fff;">scatole cartone ecologiche B2B</strong>
+          </div>
+
+          <div class="serp-box">
+            <div class="serp-item selected" id="serp-0" onclick="selectSerp(0)">
+              <div style="font-size:0.74rem; font-weight:900; color:var(--amber);">Sponsorizzato • Google Ads (SEM)</div>
+              <div style="font-weight:850; color:#7dd3fc;">Imballaggi Industriali Express — Consegna 24h</div>
+              <div style="font-size:0.82rem; color:var(--muted);">Preventivi immediati online. Sconto 15% primo ordine.</div>
+            </div>
+
+            <div class="serp-item" id="serp-1" onclick="selectSerp(1)">
+              <div style="font-size:0.74rem; font-weight:900; color:var(--emerald);">Risultato Organico #1 (SEO)</div>
+              <div style="font-weight:850; color:#7dd3fc;">EcoPack S.p.A. — Scatole EcoBox Tripla Onda FSC</div>
+              <div style="font-size:0.82rem; color:var(--muted);">Imballaggi B2B sostenibili certificati ISO 14001. Richiedi campione gratuito.</div>
+            </div>
+
+            <div class="serp-item" id="serp-2" onclick="selectSerp(2)">
+              <div style="font-size:0.74rem; font-weight:900; color:var(--purple);">Scheda Google Maps (Local SEO)</div>
+              <div style="font-weight:850; color:#7dd3fc;">📍 EcoPack S.p.A. • Bologna &bull; ★★★★★ (4,9)</div>
+              <div style="font-size:0.82rem; color:var(--muted);">Produttore imballaggi sostenibili • Aperto fino alle 18:00</div>
+            </div>
+          </div>
+
+          <div id="serpExplain" style="background:rgba(251,191,36,0.14); border:1px solid var(--amber); border-radius:10px; padding:9px 12px; font-size:0.86rem; color:#fde68a;">
+            <strong>Perché è qui?</strong> L'azienda paga un'asta <em>Pay-Per-Click (PPC)</em> per la parola chiave cercata. Appena termina il budget giornaliero, sparisce.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: SEO ON-PAGE & SFIDA PAGINA A VS B -->
+    <section class="slide" data-idx="3">
+      <div class="slide-head">
+        <div>
+          <span class="badge cyan">SEO On-Page • Cosa possiamo ottimizzare su Google Sites</span>
+          <h2 class="title">Le 5 Leve <span class="hl-cyan">SEO On-Page</span> &amp; <span class="hl-emerald">Mobile-First</span></h2>
+        </div>
+        <span class="badge amber">Sfida pratica alla LIM</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="display:flex; flex-direction:column; gap:8px; justify-content:space-between;">
+          <h3 style="font-size:1.1rem; font-weight:900; color:var(--cyan);">5 Regole d'Oro per Ottimizzare EcoPack S.p.A.</h3>
+          <div class="step-chip"><span class="step-num">1</span><span><strong>Keyword Long-Tail:</strong> meglio <em>"scatole cartone tripla onda B2B"</em> (intenzione d'acquisto alta) che il generico <em>"scatole"</em>.</span></div>
+          <div class="step-chip"><span class="step-num">2</span><span><strong>Gerarchia Titoli (H1 → H2 → H3):</strong> un solo Titolo principale chiaro per pagina e sottotitoli ordinati.</span></div>
+          <div class="step-chip"><span class="step-num">3</span><span><strong>Alt Text sulle Immagini:</strong> descrive la foto sia ai non vedenti (UE 2025) sia a Google Immagini.</span></div>
+          <div class="step-chip"><span class="step-num">4</span><span><strong>Link Interni &amp; URL Puliti:</strong> menu coerente e pulsanti CTA verso <em>Prodotti</em> e <em>Contatti</em>.</span></div>
+          <div class="step-chip"><span class="step-num">5</span><span><strong>Mobile-First Indexing:</strong> Google valuta prima la versione Smartphone del sito (velocità e leggibilità!).</span></div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:10px; justify-content:space-between;">
+          <div>
+            <span class="badge emerald">Sfida SEO: quale pagina vince su Google?</span>
+            <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Un cliente B2B cerca: <code>pellicola biodegradabile bancali alimentare</code>. Clicca sulla pagina costruita meglio:</p>
+          </div>
+
+          <div class="interactive-card" id="seoCardA" onclick="pickSeoWinner('A')" style="border-color:rgba(251,113,133,0.45);">
+            <div style="font-weight:900; color:var(--rose);">Pagina A — Approccio "Vetrina Generica"</div>
+            <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">
+              • Titolo pagina: <em>"Prodotti"</em> &bull; URL: <code>/pagina-2</code><br>
+              • Testo: <em>"Abbiamo tanti prodotti ottimi per voi, contattateci!"</em><br>
+              • Immagini senza Alt Text e testo minuscolo su smartphone.
+            </p>
+          </div>
+
+          <div class="interactive-card" id="seoCardB" onclick="pickSeoWinner('B')" style="border-color:rgba(52,211,153,0.45);">
+            <div style="font-weight:900; color:var(--emerald);">Pagina B — Approccio "SEO Orientata al Cliente"</div>
+            <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">
+              • Titolo H1: <em>"Pellicola BioWrap Mais Compostabile per Bancali Alimentari"</em><br>
+              • URL: <code>/prodotti-servizi</code> &bull; Alt Text descrittivo + scheda tecnica.<br>
+              • Pulsante <em>"Richiedi Preventivo"</em> leggibile subito da mobile.
+            </p>
+          </div>
+
+          <div id="seoChallengeFb" style="display:none; padding:9px 12px; border-radius:10px; font-size:0.86rem; font-weight:750;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: WEB ANALYTICS & SIMULATORE FUNNEL -->
+    <section class="slide" data-idx="4">
+      <div class="slide-head">
+        <div>
+          <span class="badge emerald">Web Analytics • Dai Dati alle Decisioni</span>
+          <h2 class="title">Metriche Web &amp; <span class="hl-emerald">Simulatore Funnel EcoPack</span></h2>
+        </div>
+        <span class="badge cyan">Sposta gli slider alla LIM</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="display:flex; flex-direction:column; gap:9px; justify-content:center;">
+          <h3 style="font-size:1.05rem; font-weight:900; color:var(--cyan);">Parametri Mensili del Sito EcoPack</h3>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+              <span>1. Visite mensili (Google + Social)</span><strong id="lblVisits" style="color:var(--cyan);">2.000</strong>
+            </div>
+            <input type="range" class="sim-slider" id="inVisits" min="500" max="10000" step="250" value="2000" oninput="updateFunnel()">
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+              <span>2. % che visita il Catalogo Prodotti</span><strong id="lblCat" style="color:var(--cyan);">45%</strong>
+            </div>
+            <input type="range" class="sim-slider" id="inCat" min="15" max="85" step="5" value="45" oninput="updateFunnel()">
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+              <span>3. % che invia il Modulo Preventivo (Lead)</span><strong id="lblLeadRate" style="color:var(--amber);">8%</strong>
+            </div>
+            <input type="range" class="sim-slider" id="inLeadRate" min="2" max="25" step="1" value="8" oninput="updateFunnel()">
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+              <span>4. % preventivi vinti in Ordine</span><strong id="lblCloseRate" style="color:var(--emerald);">30%</strong>
+            </div>
+            <input type="range" class="sim-slider" id="inCloseRate" min="10" max="60" step="5" value="30" oninput="updateFunnel()">
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+              <span>5. Valore medio ordine B2B (€)</span><strong id="lblAov" style="color:var(--purple);">1.200 €</strong>
+            </div>
+            <input type="range" class="sim-slider" id="inAov" min="500" max="2500" step="100" value="1200" oninput="updateFunnel()">
+          </div>
+
+          <div style="font-size:0.8rem; color:var(--dim); border-top:1px solid var(--border); padding-top:6px;">
+            <strong>Bounce Rate (Rimbalzo):</strong> % di utenti che escono subito dalla 1ª pagina senza interagire. Più è basso, migliore è la UX!
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <h3 style="font-size:1.05rem; font-weight:900; color:var(--emerald);">Imbuto di Conversione (Funnel)</h3>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.86rem;"><span>Visite Totali (100%)</span><strong id="fVisits">2.000</strong></div>
+              <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:100%; background:var(--cyan);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.86rem;"><span>Visite Catalogo B2B</span><strong id="fCat">900</strong></div>
+              <div class="funnel-bar-track"><div class="funnel-bar-fill" id="barCat" style="width:45%; background:#0ea5e9;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.86rem;"><span>Preventivi Ricevuti (Lead)</span><strong id="fLeads">72</strong></div>
+              <div class="funnel-bar-track"><div class="funnel-bar-fill" id="barLeads" style="width:18%; background:var(--amber);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.86rem;"><span>Ordini Chiusi Vinti</span><strong id="fOrders">22</strong></div>
+              <div class="funnel-bar-track"><div class="funnel-bar-fill" id="barOrders" style="width:9%; background:var(--emerald);"></div></div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; text-align:center;">
+              <div style="font-size:0.78rem; color:var(--muted);">Tasso Conversione Totale</div>
+              <div id="fCr" style="font-size:1.45rem; font-weight:900; color:var(--cyan);">1,10%</div>
+            </div>
+            <div style="background:rgba(52,211,153,0.14); border:1px solid rgba(52,211,153,0.4); border-radius:12px; padding:10px; text-align:center;">
+              <div style="font-size:0.78rem; color:var(--muted);">Fatturato Mensile Stimato</div>
+              <div id="fRev" style="font-size:1.45rem; font-weight:900; color:var(--emerald);">26.400 €</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: AI NEL DIGITAL MARKETING -->
+    <section class="slide" data-idx="5">
+      <div class="slide-head">
+        <div>
+          <span class="badge purple">Intelligenza Artificiale in Azienda</span>
+          <h2 class="title">Usare l'<span class="hl-purple">AI nel Digital Marketing</span>: Opportunità vs Rischi</h2>
+        </div>
+        <span class="badge rose">Spirito Critico Obbligatorio</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="border-top:5px solid var(--emerald); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <h3 style="color:var(--emerald); font-size:1.18rem; font-weight:900;">✅ Cosa delegare all'AI (Bene)</h3>
+            <ul style="font-size:0.9rem; color:var(--muted); padding-left:18px; margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+              <li><strong>Keyword Brainstorming:</strong> trovare domande reali cercate dai clienti B2B.</li>
+              <li><strong>Bozze Blog SEO &amp; FAQ:</strong> strutturare scalette con titoli <code>H2</code> chiari.</li>
+              <li><strong>Sintesi Recensioni:</strong> individuare punti di forza e critiche ricorrenti dei Prosumer.</li>
+              <li><strong>Varianti Copy Ads:</strong> testare 3 titoli diversi per LinkedIn e Instagram.</li>
+            </ul>
+          </div>
+
+          <div style="background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); border-radius:12px; padding:10px 12px; font-size:0.86rem;">
+            <strong style="color:var(--emerald);">Formula del Prompt Aziendale:</strong><br>
+            <em>"Agisci come [Ruolo] per [EcoPack S.p.A.], scrivi per [Target B2B], includi [Keyword], evita [dati inventati]."</em>
+          </div>
+        </div>
+
+        <div class="panel" style="border-top:5px solid var(--rose); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <h3 style="color:var(--rose); font-size:1.18rem; font-weight:900;">⚠️ I 4 Rischi da Evitare</h3>
+            <ul style="font-size:0.9rem; color:var(--muted); padding-left:18px; margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+              <li><strong>Allucinazioni:</strong> l'AI può inventare leggi (es. percentuali sul recesso) o certificazioni ISO false!</li>
+              <li><strong>Copia-Incolla Generico:</strong> Google penalizza contenuti ripetitivi senza valore reale (<em>Helpful Content</em>).</li>
+              <li><strong>Privacy &amp; Dati Aziendali:</strong> mai incollare in chat AI pubbliche i dati reali dei clienti del Mini-CRM!</li>
+              <li><strong>Controllo Umano:</strong> la firma finale su sito, prezzi e normativa spetta sempre al team aziendale.</li>
+            </ul>
+          </div>
+
+          <div style="background:rgba(251,113,133,0.12); border:1px solid rgba(251,113,133,0.35); border-radius:12px; padding:10px 12px; font-size:0.86rem;">
+            <strong style="color:var(--rose);">Regola d'oro in classe:</strong> usa l'AI per avere un'idea di partenza, poi <strong>riscrivi, verifica i fatti e adatta al contesto</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: VERO O FALSO ALLA LIM -->
+    <section class="slide" data-idx="6">
+      <div class="slide-head">
+        <div>
+          <span class="badge amber">Verifica Rapida in Classe</span>
+          <h2 class="title">Vero o Falso alla LIM? <span class="hl-amber">(5 Affermazioni)</span></h2>
+        </div>
+        <button class="btn btn-sm" onclick="resetVF()">↺ Azzera Risposte</button>
+      </div>
+
+      <div id="vfContainer" style="display:flex; flex-direction:column; gap:9px; flex:1; justify-content:center;"></div>
+    </section>
+
+    <!-- SLIDE 8: CHECKPOINT QUIZ -->
+    <section class="slide" data-idx="7">
+      <div class="slide-head">
+        <div>
+          <span class="badge emerald">Checkpoint Finale • Quiz a Scelta Multipla</span>
+          <h2 class="title">Metti alla Prova la Classe: <span class="hl-emerald">5 Domande SEO &amp; Analytics</span></h2>
+        </div>
+        <span class="badge amber" id="quizCounterBadge">Domanda 1 di 5</span>
+      </div>
+
+      <div class="panel" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+        <div>
+          <div id="quizCat" style="font-size:0.84rem; font-weight:850; color:var(--cyan); text-transform:uppercase;"></div>
+          <h3 id="quizQuestion" style="font-size:clamp(1.15rem, 1.65vw, 1.55rem); font-weight:900; color:#fff; margin-top:4px;"></h3>
+        </div>
+
+        <div id="quizOptionsBox" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div id="quizFeedbackBox" style="display:none; padding:12px 16px; border-radius:12px; font-size:0.96rem;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:10px;">
+          <button class="btn btn-sm" onclick="prevQuizQuestion()">◀ Domanda Precedente</button>
+          <button class="btn btn-sm btn-primary" onclick="nextQuizQuestion()">Prossima Domanda ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: PONTE VERSO IL LABORATORIO 5 -->
+    <section class="slide" data-idx="8">
+      <div class="slide-head">
+        <div>
+          <span class="badge emerald">Chiusura Percorso • Verso il Laboratorio 5</span>
+          <h2 class="title">Prossima Ora al PC: <span class="hl-emerald">Blog SEO &amp; Audit Completo EcoPack</span></h2>
+        </div>
+        <span class="badge amber">Ultimo Laboratorio</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="border-top:6px solid var(--cyan); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <h3 style="font-size:1.22rem; font-weight:900; color:var(--cyan);">Cosa Faremo nel Laboratorio 5</h3>
+            <p style="font-size:0.92rem; color:var(--muted); margin-top:4px;">
+              Metteremo subito in pratica SEO, Web Analytics e uso critico dell'AI sul nostro progetto <strong>EcoPack S.p.A.</strong>:
+            </p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:9px; flex:1; justify-content:center;">
+            <div class="step-chip"><span class="step-num">1</span><span><strong>Nuova pagina <code>Blog &amp; Guide Eco</code>:</strong> articolo SEO ottimizzato su keyword long-tail con gerarchia <code>H1/H2</code> e CTA al catalogo.</span></div>
+            <div class="step-chip"><span class="step-num">2</span><span><strong>Audit SEO &amp; Mobile-First:</strong> controllo di Alt Text, link rotti, titoli e leggibilità su smartphone.</span></div>
+            <div class="step-chip"><span class="step-num">3</span><span><strong>Simulazione Funnel su Google Fogli:</strong> aggiunta dei KPI di conversione nella <code>Dashboard Marketing</code>.</span></div>
+            <div class="step-chip"><span class="step-num">4</span><span><strong>Collaudo Finale del Progetto:</strong> verifica completa di tutte le pagine EcoPack S.p.A. su Drive.</span></div>
+          </div>
+        </div>
+
+        <div class="panel" style="border-top:6px solid var(--purple); display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div>
+            <span class="badge purple">Sintesi Lezione 5</span>
+            <h3 style="font-size:1.35rem; font-weight:900; color:#fff; margin-top:8px;">Cosa Portiamo a Casa Oggi</h3>
+            <ul style="font-size:0.95rem; color:var(--muted); padding-left:20px; margin-top:8px; display:flex; flex-direction:column; gap:7px;">
+              <li>Google lavora in 3 fasi: <strong>Crawling → Indicizzazione → Ranking</strong>.</li>
+              <li>La <strong>SEO</strong> costruisce traffico organico duraturo; il <strong>SEM</strong> porta clic immediati ma a pagamento.</li>
+              <li>Il <strong>Funnel</strong> misura quanti visitatori diventano preventivi reali e fatturato.</li>
+              <li>L'<strong>AI</strong> accelera la creazione di bozze SEO, ma richiede sempre verifica su dati, leggi e privacy.</li>
+            </ul>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <a id="btn-back-class" href="/#informatica" class="btn btn-primary" style="text-decoration:none;">← Torna alla Pagina della Classe</a>
+            <button class="btn" onclick="goToSlide(0)">↺ Rivedi dalla Slide 1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="dock">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <a id="back-to-index-dock" href="/#informatica" class="btn btn-sm" style="text-decoration:none; color:var(--cyan);">🏠 Indice</a>
+      <button class="btn btn-sm" onclick="prevSlide()">◀ Indietro</button>
+      <button class="btn btn-sm btn-primary" onclick="nextSlide()">Avanti ▶</button>
+    </div>
+    <div class="dots" id="dockDots"></div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="btn btn-sm btn-amber" onclick="toggleLimMode()">✏️ Lavagna LIM</button>
+      <button class="btn btn-sm" id="btnLaserToggle" onclick="toggleLaser()">🔴 Laser</button>
+      <button class="btn btn-sm" onclick="toggleFullScreen()">⛶ Schermo Intero</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+let curSlide = 0;
+const totalSlides = 9;
+const slides = document.querySelectorAll('.slide');
+const progressBar = document.getElementById('progressBar');
+const dotsContainer = document.getElementById('dockDots');
+
+slides.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.textContent = i + 1;
+  d.onclick = () => goToSlide(i);
+  dotsContainer.appendChild(d);
+});
+
+function updateDeck() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === curSlide));
+  document.querySelectorAll('#dockDots .dot').forEach((d, i) => d.classList.toggle('active', i === curSlide));
+  if (progressBar) progressBar.style.width = `${((curSlide + 1) / totalSlides) * 100}%`;
+}
+function nextSlide() { if (curSlide < totalSlides - 1) { curSlide++; updateDeck(); } }
+function prevSlide() { if (curSlide > 0) { curSlide--; updateDeck(); } }
+function goToSlide(n) { if (n >= 0 && n < totalSlides) { curSlide = n; updateDeck(); } }
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+  else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+  else if (e.key === 'l' || e.key === 'L') toggleLaser();
+  else if (e.key === 'w' || e.key === 'W' || e.key === 'd' || e.key === 'D') toggleLimMode();
+  else if (!isNaN(parseInt(e.key)) && parseInt(e.key) >= 1 && parseInt(e.key) <= 9) goToSlide(parseInt(e.key) - 1);
+});
+
+let laserActive = false;
+const laserDot = document.getElementById('laser-dot');
+function toggleLaser() {
+  laserActive = !laserActive;
+  document.body.classList.toggle('laser-on', laserActive);
+  const btn = document.getElementById('btnLaserToggle');
+  if (btn) btn.classList.toggle('active-pill', laserActive);
+}
+window.addEventListener('mousemove', (e) => {
+  if (laserActive && laserDot) { laserDot.style.left = e.clientX + 'px'; laserDot.style.top = e.clientY + 'px'; }
+});
+function toggleFullScreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+// SLIDE 2: Crawling -> Indicizzazione -> Ranking
+const pipeData = [
+  {
+    badge: 'Fase 1 • Crawling / Spider', color: 'var(--cyan)',
+    title: 'Scoperta delle pagine tramite i collegamenti interni',
+    desc: 'Lo spider parte dalle pagine note e segue tutti i pulsanti e link del menu. Se una pagina di EcoPack è "orfana" (nessun link punta a lei), Google fatica a trovarla!',
+    eco: '<strong>Caso EcoPack S.p.A.:</strong> grazie al menu in alto e ai pulsanti CTA (<em>"Richiedi Preventivo"</em>, <em>"Richiedi Campione Gratuito"</em>), Googlebot visita tutte le 6 pagine del sito senza vicoli ciechi.'
+  },
+  {
+    badge: 'Fase 2 • Indicizzazione', color: 'var(--emerald)',
+    title: 'Lettura semantica di titoli, testo e Alt Text',
+    desc: 'Google analizza di cosa parla ogni pagina leggendo H1/H2, parole chiave nel testo e descrizioni Alt Text delle foto (non potendo "vedere" un’immagine senza testo alternativo).',
+    eco: '<strong>Caso EcoPack S.p.A.:</strong> gli Alt Text aggiunti nel Lab 3 (es. <em>"Scatole EcoBox Tripla Onda certificate FSC"</em>) permettono a Google di capire esattamente cosa vendiamo.'
+  },
+  {
+    badge: 'Fase 3 • Ranking (Posizionamento)', color: 'var(--amber)',
+    title: 'Ordine dei risultati nella SERP in base a qualità e pertinenza',
+    desc: 'Oltre 200 segnali decidono chi va al 1° posto: pertinenza con la ricerca, velocità da smartphone (Mobile-First), sicurezza HTTPS e autorevolezza (link e recensioni).',
+    eco: '<strong>Caso EcoPack S.p.A.:</strong> recensioni Prosumer, pagina Blog SEO dedicata e caricamento rapido da mobile spingono EcoPack davanti ai concorrenti.'
+  }
+];
+function selectPipeline(idx) {
+  [0, 1, 2].forEach(i => document.getElementById(`pipe-${i}`).classList.toggle('selected', i === idx));
+  const d = pipeData[idx];
+  const box = document.getElementById('pipeDetail');
+  box.style.borderLeftColor = d.color;
+  const b = document.getElementById('pipeBadge');
+  b.textContent = d.badge;
+  b.style.color = d.color;
+  b.style.borderColor = d.color;
+  document.getElementById('pipeTitle').textContent = d.title;
+  document.getElementById('pipeDesc').textContent = d.desc;
+  const eco = document.getElementById('pipeEco');
+  eco.innerHTML = d.eco;
+  eco.style.color = d.color;
+}
+
+// SLIDE 3: SERP Interattiva
+const serpDetails = [
+  '<strong>Perché è qui?</strong> L’azienda paga un’asta <em>Pay-Per-Click (PPC)</em> su Google Ads per la parola chiave cercata. Appena termina il budget giornaliero, l’annuncio sparisce.',
+  '<strong>Perché è qui?</strong> Risultato <strong>SEO organico</strong>: non paga per ogni clic, ma ha guadagnato il 1° posto grazie a titoli H1 precisi, contenuti utili e sito veloce.',
+  '<strong>Perché è qui?</strong> <strong>Local SEO</strong> tramite Google Maps e Profilo dell’attività: fondamentale per clienti vicini, recensioni ★★★★★ e orari verificati.'
+];
+function selectSerp(idx) {
+  [0, 1, 2].forEach(i => document.getElementById(`serp-${i}`).classList.toggle('selected', i === idx));
+  document.getElementById('serpExplain').innerHTML = serpDetails[idx];
+}
+
+// SLIDE 4: Sfida SEO Pagina A vs Pagina B
+function pickSeoWinner(choice) {
+  const fb = document.getElementById('seoChallengeFb');
+  fb.style.display = 'block';
+  if (choice === 'B') {
+    document.getElementById('seoCardB').classList.add('selected');
+    document.getElementById('seoCardA').classList.remove('selected');
+    fb.style.background = 'rgba(52,211,153,0.18)';
+    fb.style.border = '1.5px solid var(--emerald)';
+    fb.style.color = '#a7f3d0';
+    fb.innerHTML = '✅ <strong>Esatto!</strong> La Pagina B usa keyword long-tail reali nell’H1, URL leggibile, Alt Text e CTA subito visibile da smartphone.';
+  } else {
+    document.getElementById('seoCardA').classList.add('selected');
+    document.getElementById('seoCardB').classList.remove('selected');
+    fb.style.background = 'rgba(251,113,133,0.18)';
+    fb.style.border = '1.5px solid var(--rose)';
+    fb.style.color = '#fecdd3';
+    fb.innerHTML = '❌ <strong>Attenzione:</strong> "Prodotti" e "/pagina-2" non dicono nulla a Google su cosa vendi; senza Alt Text e usabilità mobile la Pagina A finisce in fondo alla SERP.';
+  }
+}
+
+// SLIDE 5: Simulatore Funnel
+function updateFunnel() {
+  const visits = Number(document.getElementById('inVisits').value);
+  const catPct = Number(document.getElementById('inCat').value);
+  const leadPct = Number(document.getElementById('inLeadRate').value);
+  const closePct = Number(document.getElementById('inCloseRate').value);
+  const aov = Number(document.getElementById('inAov').value);
+
+  document.getElementById('lblVisits').textContent = visits.toLocaleString('it-IT');
+  document.getElementById('lblCat').textContent = catPct + '%';
+  document.getElementById('lblLeadRate').textContent = leadPct + '%';
+  document.getElementById('lblCloseRate').textContent = closePct + '%';
+  document.getElementById('lblAov').textContent = aov.toLocaleString('it-IT') + ' €';
+
+  const catVisits = Math.round(visits * (catPct / 100));
+  const leads = Math.round(catVisits * (leadPct / 100));
+  const orders = Math.round(leads * (closePct / 100));
+  const cr = (orders / visits) * 100;
+  const rev = orders * aov;
+
+  document.getElementById('fVisits').textContent = visits.toLocaleString('it-IT');
+  document.getElementById('fCat').textContent = catVisits.toLocaleString('it-IT');
+  document.getElementById('fLeads').textContent = leads.toLocaleString('it-IT');
+  document.getElementById('fOrders').textContent = orders.toLocaleString('it-IT');
+  document.getElementById('fCr').textContent = cr.toFixed(2).replace('.', ',') + '%';
+  document.getElementById('fRev').textContent = rev.toLocaleString('it-IT') + ' €';
+
+  document.getElementById('barCat').style.width = Math.max(8, catPct) + '%';
+  document.getElementById('barLeads').style.width = Math.max(5, (leads / visits) * 100) + '%';
+  document.getElementById('barOrders').style.width = Math.max(3, (orders / visits) * 100) + '%';
+}
+updateFunnel();
+
+// SLIDE 7: Vero / Falso
+const vfItems = [
+  { s: '1. Con la SEO si paga Google ogni volta che un utente clicca sul risultato organico.', ans: false, exp: 'Falso! I clic sui risultati organici (SEO) sono gratuiti; si paga per ogni clic solo nel SEM / Google Ads (PPC).' },
+  { s: '2. L’Alt Text delle immagini aiuta sia l’accessibilità sia l’indicizzazione su Google.', ans: true, exp: 'Vero! I motori di ricerca leggono l’Alt Text per capire cosa rappresenta ogni foto del catalogo.' },
+  { s: '3. Una keyword "long-tail" (es. "scatole tripla onda B2B") è più specifica e converte meglio di una parola generica.', ans: true, exp: 'Vero! Ha meno concorrenza e intercetta utenti con un bisogno di acquisto già definito.' },
+  { s: '4. Un Bounce Rate (frequenza di rimbalzo) alto significa che gli utenti visitano tante pagine del sito.', ans: false, exp: 'Falso! Significa l’opposto: gli utenti entrano in una pagina e abbandonano subito senza interagire.' },
+  { s: '5. È sicuro incollare i dati reali dei clienti del Mini-CRM dentro un chatbot AI pubblico per analizzarli.', ans: false, exp: 'Falso! Violerebbe la privacy (GDPR) e la riservatezza aziendale: i dati personali non vanno condivisi in chiaro.' }
+];
+function resetVF() {
+  const box = document.getElementById('vfContainer');
+  box.innerHTML = '';
+  vfItems.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'vf-row';
+    row.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-weight:800; font-size:0.98rem;">${item.s}</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="vfT-${i}" onclick="answerVF(${i}, true)">✓ Vero</button>
+          <button class="btn btn-sm" id="vfF-${i}" onclick="answerVF(${i}, false)">✕ Falso</button>
+        </div>
+      </div>
+      <div id="vfFb-${i}" style="display:none; font-size:0.86rem; padding:6px 10px; border-radius:8px;"></div>
+    `;
+    box.appendChild(row);
+  });
+}
+function answerVF(i, chosen) {
+  const item = vfItems[i];
+  const ok = chosen === item.ans;
+  document.getElementById(`vfT-${i}`).disabled = true;
+  document.getElementById(`vfF-${i}`).disabled = true;
+  const fb = document.getElementById(`vfFb-${i}`);
+  fb.style.display = 'block';
+  fb.style.background = ok ? 'rgba(52,211,153,0.18)' : 'rgba(251,113,133,0.18)';
+  fb.style.color = ok ? '#a7f3d0' : '#fecdd3';
+  fb.textContent = (ok ? '✅ Esatto! ' : '❌ Attenzione: ') + item.exp;
+}
+resetVF();
+
+// SLIDE 8: Quiz Scelta Multipla
+const quizQuestions = [
+  {
+    cat: 'Motori di Ricerca',
+    q: 'In quale ordine avvengono le 3 fasi principali di funzionamento di Google?',
+    options: [
+      { t: 'Ranking → Crawling → Indicizzazione', c: false },
+      { t: 'Crawling → Indicizzazione → Ranking', c: true },
+      { t: 'Indicizzazione → Pagamento → Crawling', c: false },
+      { t: 'Publishing → Advertising → Crawling', c: false }
+    ],
+    exp: 'Prima gli spider scoprono le pagine (Crawling), poi Google le cataloga (Indicizzazione) e infine le ordina nella SERP (Ranking).'
+  },
+  {
+    cat: 'SEO vs SEM',
+    q: 'Qual è il principale vantaggio del SEM (Google Ads) rispetto alla SEO?',
+    options: [
+      { t: 'È gratuito per sempre senza budget', c: false },
+      { t: 'Porta visibilità immediata in cima alla SERP fin dal primo giorno', c: true },
+      { t: 'Non richiede una pagina di destinazione funzionante', c: false },
+      { t: 'Funziona solo se non ci sono immagini sul sito', c: false }
+    ],
+    exp: 'Il SEM è immediato (a pagamento PPC), mentre la SEO richiede tempo ma genera traffico organico duraturo.'
+  },
+  {
+    cat: 'SEO On-Page & UX',
+    q: 'Che cosa significa "Mobile-First Indexing"?',
+    options: [
+      { t: 'Google mostra il sito solo a chi naviga da computer desktop', c: false },
+      { t: 'Google valuta prioritariamente la versione Smartphone del sito per il ranking', c: true },
+      { t: 'Bisogna creare un’app Android prima di aprire un sito', c: false },
+      { t: 'Le immagini devono essere tutte senza Alt Text', c: false }
+    ],
+    exp: 'Oggi la maggioranza del traffico arriva da smartphone: Google giudica leggibilità, velocità e usabilità partendo dal mobile.'
+  },
+  {
+    cat: 'Web Analytics',
+    q: 'Se 1.000 utenti visitano il sito EcoPack e 25 inviano il modulo preventivo, qual è il Tasso di Conversione (Lead)?',
+    options: [
+      { t: '25%', c: false },
+      { t: '0,25%', c: false },
+      { t: '2,5%', c: true },
+      { t: '40%', c: false }
+    ],
+    exp: 'Tasso di Conversione = (25 / 1.000) × 100 = 2,5%.'
+  },
+  {
+    cat: 'AI nel Digital Marketing',
+    q: 'Quale comportamento è corretto quando si usa l’AI per scrivere un articolo Blog SEO aziendale?',
+    options: [
+      { t: 'Copiare e incollare il testo senza rileggerlo', c: false },
+      { t: 'Far inventare all’AI certificazioni e statistiche per sembrare più convincenti', c: false },
+      { t: 'Usare l’AI per la scaletta/bozza, poi verificare dati reali, leggi e adattare al tono aziendale', c: true },
+      { t: 'Inserire i dati personali dei clienti nel prompt', c: false }
+    ],
+    exp: 'L’AI accelera la bozza, ma la verifica di fatti, normativa e privacy resta sempre responsabilità umana.'
+  }
+];
+let curQIdx = 0;
+function renderQuiz() {
+  const q = quizQuestions[curQIdx];
+  document.getElementById('quizCounterBadge').textContent = `Domanda ${curQIdx + 1} di ${quizQuestions.length}`;
+  document.getElementById('quizCat').textContent = q.cat;
+  document.getElementById('quizQuestion').textContent = q.q;
+  const fb = document.getElementById('quizFeedbackBox'); fb.style.display = 'none';
+  const box = document.getElementById('quizOptionsBox'); box.innerHTML = '';
+  q.options.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<strong>${['A', 'B', 'C', 'D'][oi]}.</strong> ${opt.t}`;
+    btn.onclick = () => {
+      box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      btn.classList.add(opt.c ? 'correct' : 'wrong');
+      fb.style.display = 'block';
+      fb.style.background = opt.c ? 'rgba(52,211,153,0.18)' : 'rgba(251,113,133,0.18)';
+      fb.style.border = `2px solid ${opt.c ? 'var(--emerald)' : 'var(--rose)'}`;
+      fb.style.color = opt.c ? '#a7f3d0' : '#fecdd3';
+      fb.innerHTML = `${opt.c ? '🎉 <strong>Corretto!</strong>' : '❌ <strong>Non esatto.</strong>'} ${q.exp}`;
+    };
+    box.appendChild(btn);
+  });
+}
+function nextQuizQuestion() { curQIdx = (curQIdx + 1) % quizQuestions.length; renderQuiz(); }
+function prevQuizQuestion() { curQIdx = (curQIdx - 1 + quizQuestions.length) % quizQuestions.length; renderQuiz(); }
+renderQuiz();
+
+// Lavagna LIM
+const limCanvas = document.getElementById('limCanvas');
+const limCtx = limCanvas.getContext('2d');
+const limToolbar = document.getElementById('limToolbar');
+let limActive = false, limPassThrough = false, limDrawing = false;
+let limTool = 'pen', limColor = '#fbbf24', limDrawHistory = [], curStroke = [];
+
+function resizeLimCanvas() { limCanvas.width = window.innerWidth; limCanvas.height = window.innerHeight; redrawLimCanvas(); }
+window.addEventListener('resize', resizeLimCanvas); resizeLimCanvas();
+function toggleLimMode() { limActive = !limActive; limCanvas.classList.toggle('active', limActive); limToolbar.classList.toggle('show', limActive); if (limActive) resizeLimCanvas(); }
+function setLimTool(tool) {
+  limTool = tool;
+  document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+  document.getElementById('btnToolHighlighter').classList.toggle('active', tool === 'highlighter');
+  document.getElementById('btnToolEraser').classList.toggle('active', tool === 'eraser');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function setLimColor(color, el) {
+  limColor = color;
+  document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (limTool === 'eraser') setLimTool('pen');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function toggleLimPassThrough() {
+  limPassThrough = !limPassThrough;
+  limCanvas.classList.toggle('pass-through', limPassThrough);
+  const b = document.getElementById('btnLimPassThrough');
+  b.classList.toggle('active', limPassThrough);
+  b.textContent = limPassThrough ? '✏️ Torna a Scrivere' : '👆 Interagisci';
+}
+function getLimCanvasPos(cx, cy) { const r = limCanvas.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
+function startLimDraw(x, y) {
+  if (limPassThrough) return; limDrawing = true;
+  curStroke = [{ x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) }];
+  drawLimSegment(x, y, x, y, curStroke[0]);
+}
+function moveLimDraw(x, y) {
+  if (!limDrawing || limPassThrough) return;
+  const last = curStroke[curStroke.length - 1];
+  const pt = { x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) };
+  curStroke.push(pt); drawLimSegment(last.x, last.y, x, y, pt);
+}
+function stopLimDraw() { if (limDrawing && curStroke.length > 0) limDrawHistory.push([...curStroke]); limDrawing = false; curStroke = []; }
+function drawLimSegment(x1, y1, x2, y2, s) {
+  limCtx.save(); limCtx.lineCap = 'round'; limCtx.lineJoin = 'round'; limCtx.lineWidth = s.width;
+  if (s.tool === 'eraser') limCtx.globalCompositeOperation = 'destination-out';
+  else { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = s.tool === 'highlighter' ? (s.color + '66') : s.color; }
+  limCtx.beginPath(); limCtx.moveTo(x1, y1); limCtx.lineTo(x2, y2); limCtx.stroke(); limCtx.restore();
+}
+function redrawLimCanvas() {
+  limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+  for (const stroke of limDrawHistory) for (let i = 1; i < stroke.length; i++) drawLimSegment(stroke[i-1].x, stroke[i-1].y, stroke[i].x, stroke[i].y, stroke[i]);
+}
+function undoLimDraw() { if (limDrawHistory.length > 0) { limDrawHistory.pop(); redrawLimCanvas(); } }
+function clearLimCanvas() { limDrawHistory = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); }
+limCanvas.addEventListener('mousedown', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); startLimDraw(p.x, p.y); });
+limCanvas.addEventListener('mousemove', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); moveLimDraw(p.x, p.y); });
+window.addEventListener('mouseup', stopLimDraw);
+limCanvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); startLimDraw(p.x, p.y); } }, { passive: false });
+limCanvas.addEventListener('touchmove', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); moveLimDraw(p.x, p.y); e.preventDefault(); } }, { passive: false });
+limCanvas.addEventListener('touchend', stopLimDraw);
+
+let isDraggingToolbar = false, tbStartX = 0, tbStartY = 0, tbInitLeft = 0, tbInitTop = 0;
+const dragHandle = document.querySelector('.lim-drag-handle');
+if (dragHandle) {
+  dragHandle.addEventListener('pointerdown', (e) => {
+    isDraggingToolbar = true; try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    const rect = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none'; limToolbar.style.left = rect.left + 'px'; limToolbar.style.top = rect.top + 'px'; limToolbar.style.bottom = 'auto';
+    tbStartX = e.clientX; tbStartY = e.clientY; tbInitLeft = rect.left; tbInitTop = rect.top; e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingToolbar) return;
+    limToolbar.style.left = Math.max(10, Math.min(window.innerWidth - limToolbar.offsetWidth - 10, tbInitLeft + (e.clientX - tbStartX))) + 'px';
+    limToolbar.style.top = Math.max(10, Math.min(window.innerHeight - limToolbar.offsetHeight - 10, tbInitTop + (e.clientY - tbStartY))) + 'px';
+  });
+  window.addEventListener('pointerup', (e) => { if (isDraggingToolbar) { isDraggingToolbar = false; try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {} } });
+}
+
+(function initClasseBackLinks() {
+  const classe = new URLSearchParams(window.location.search).get('classe');
+  const topBack = document.getElementById('back-to-index-top');
+  const dockBack = document.getElementById('back-to-index-dock');
+  const btnBackClass = document.getElementById('btn-back-class');
+  if (!classe) return;
+  let target = '/#informatica', label = '← Torna alla Classe';
+  if (classe === '3l') { target = '/#3l-relazioni-internazionali'; label = '← Torna a 3°L RIM'; }
+  else if (classe === '2h') { target = '/#2h-finanza-marketing'; label = '← Torna a 2H AFM'; }
+  else if (classe === '2g') { target = '/#2g-finanza-marketing'; label = '← Torna a 2G AFM'; }
+  if (topBack) { topBack.href = target; topBack.textContent = label; }
+  if (dockBack) { dockBack.href = target; }
+  if (btnBackClass) { btnBackClass.href = target; btnBackClass.textContent = label; }
+})();
+
+updateDeck();
+</script>
+</body>
+</html>
