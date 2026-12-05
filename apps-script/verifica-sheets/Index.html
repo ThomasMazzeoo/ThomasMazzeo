@@ -256,7 +256,25 @@
       font-weight: 700;
       color: #475569;
       user-select: none;
+      transition: top 0.2s ease;
     }
+    .sheets-topright-shield.shifted-down {
+      top: 48px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .shield-shift-btn {
+      margin-left: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .shield-shift-btn:hover { background: #e2e8f0; color: #0f172a; }
 
     .workspace-split {
       position: relative;
@@ -673,8 +691,9 @@
       </aside>
 
       <div class="sheet-stage">
-        <div class="sheets-topright-shield" title="Condivisione e strumenti AI disabilitati">
-          🔒 Condivisione &amp; AI bloccate
+        <div class="sheets-topright-shield" id="sheetsTopRightShield" title="Condivisione e strumenti AI disabilitati">
+          <span>🔒 Condivisione &amp; AI bloccate</span>
+          <button type="button" id="btnShiftShield" class="shield-shift-btn" title="Sposta giù lo scudo per 8 secondi così puoi cliccare la X dell'avviso blu">✕ Avviso blu?</button>
         </div>
         <iframe
           id="sheetFrame"
@@ -1082,6 +1101,36 @@
         .withFailureHandler(() => showEnd(null, 'Consegna inviata (verifica lato docente)'))
         .consegnaVerifica(state.fileId, state.studente, motivo);
     }
+
+    (function initShieldShift() {
+      const shield = document.getElementById('sheetsTopRightShield');
+      const btn = document.getElementById('btnShiftShield');
+      if (!shield || !btn) return;
+      let timer = null;
+      const resetShield = () => {
+        clearInterval(timer);
+        timer = null;
+        shield.classList.remove('shifted-down');
+        btn.textContent = '✕ Avviso blu?';
+      };
+      btn.addEventListener('click', () => {
+        if (shield.classList.contains('shifted-down')) {
+          resetShield();
+          return;
+        }
+        let secs = 8;
+        shield.classList.add('shifted-down');
+        btn.textContent = '↑ Riporta su (' + secs + 's)';
+        timer = setInterval(() => {
+          secs--;
+          if (secs > 0) {
+            btn.textContent = '↑ Riporta su (' + secs + 's)';
+          } else {
+            resetShield();
+          }
+        }, 1000);
+      });
+    })();
   </script>
 </body>
 </html>
