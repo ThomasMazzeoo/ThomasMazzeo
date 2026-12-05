@@ -349,7 +349,7 @@ const MATERIE = [
               },
               {
                 title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
-                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e pubblicazione.",
+                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
                 url: "/informatica/web/laboratorio-4-google-sites.html?classe=3l"
               }
             ]
@@ -632,7 +632,7 @@ const MATERIE = [
               },
               {
                 title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
-                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e pubblicazione.",
+                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
                 url: "/informatica/web/laboratorio-4-google-sites.html?classe=2h"
               }
             ]
@@ -915,7 +915,7 @@ const MATERIE = [
               },
               {
                 title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
-                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e pubblicazione.",
+                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
                 url: "/informatica/web/laboratorio-4-google-sites.html?classe=2g"
               }
             ]
