@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio 5: Blog SEO, Mobile-First, Audit UX &amp; Funnel Analytics | IIS Archimede</title>
+  <meta name="description" content="Guida operativa finale (70 min) per il quinto laboratorio al PC con Google Sites e Google Fogli per classi AFM e RIM: Blog &amp; Guide Eco, FAQ SEO, Audit Mobile-First, Funnel di Conversione, Fact-Checking AI e consegna definitiva.">
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-dark: #cbd5e1;
+      --text-dark: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-border: #bae6fd;
+      --accent-navy: #1e293b;
+      --success: #16a34a;
+      --success-dark: #15803d;
+      --success-light: #dcfce7;
+      --success-border: #bbf7d0;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --danger-border: #fecaca;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      background-color: var(--bg-page); color: var(--text-body);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.6;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+
+    .top-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .top-header-left { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: var(--primary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 0.4rem 0.75rem; border-radius: 6px;
+      background: var(--primary-light); border: 1px solid var(--primary-border); transition: all 0.2s;
+    }
+    .back-btn:hover { background: #bae6fd; color: var(--primary-dark); }
+
+    .header-breadcrumb { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; }
+    .header-breadcrumb strong { color: var(--text-dark); }
+
+    .progress-bar-container {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 999px; height: 10px; width: 180px; overflow: hidden;
+    }
+    .progress-fill { background: linear-gradient(90deg, var(--primary), var(--success)); height: 100%; width: 0%; transition: width 0.4s ease; }
+
+    .main-container {
+      max-width: 1120px; width: 100%; margin: 2rem auto 4rem;
+      padding: 0 1.5rem; display: flex; flex-direction: column; gap: 2rem;
+    }
+
+    .hero-banner {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 5px solid var(--primary); border-radius: 14px;
+      padding: 2rem; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .badges-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.25rem 0.7rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .badge--blue { background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--primary-border); }
+    .badge--green { background: var(--success-light); color: var(--success-dark); border: 1px solid var(--success-border); }
+    .badge--amber { background: var(--warning-light); color: var(--warning); border: 1px solid var(--warning-border); }
+
+    .hero-banner h1 { font-size: 1.85rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.02em; line-height: 1.25; }
+    .hero-desc { font-size: 0.98rem; color: var(--text-body); max-width: 880px; }
+
+    .quick-nav {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    }
+    .quick-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.85rem; background: var(--surface-subtle);
+      border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-dark); text-decoration: none; transition: all 0.2s;
+    }
+    .quick-pill:hover { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+
+    .dossier-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid var(--primary-border); border-left: 5px solid var(--primary);
+      border-radius: 12px; padding: 1.5rem 2rem; box-shadow: var(--shadow-sm);
+    }
+    .dossier-title {
+      font-size: 1.15rem; font-weight: 800; color: var(--primary-dark);
+      margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .dossier-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem; margin-top: 1rem;
+    }
+    .dossier-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.85rem 1rem;
+    }
+    .dossier-item-label {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 0.25rem;
+    }
+    .dossier-item-val { font-size: 0.92rem; font-weight: 700; color: var(--text-dark); }
+    .dossier-item-desc { font-size: 0.82rem; color: var(--text-body); margin-top: 0.25rem; }
+
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem; box-shadow: var(--shadow-sm);
+      scroll-margin-top: 5.5rem;
+    }
+    .step-header {
+      display: flex; align-items: flex-start; gap: 1.25rem;
+      margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+    }
+    .step-number {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--primary); color: #ffffff;
+      font-size: 1.25rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .step-title-wrap { flex: 1; }
+    .step-subtitle {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--primary); margin-bottom: 0.2rem;
+    }
+    .step-title-wrap h2 { font-size: 1.35rem; font-weight: 800; color: var(--text-dark); line-height: 1.3; }
+    .step-time {
+      font-size: 0.78rem; font-weight: 700; color: var(--text-muted);
+      background: var(--surface-subtle); padding: 0.3rem 0.65rem;
+      border-radius: 6px; border: 1px solid var(--border); white-space: nowrap;
+    }
+
+    .step-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 1.75rem; align-items: start; }
+    @media (max-width: 900px) { .step-grid { grid-template-columns: 1fr; } }
+
+    .instructions-list { display: flex; flex-direction: column; gap: 1rem; }
+    .inst-item { display: flex; gap: 0.75rem; align-items: flex-start; }
+    .inst-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary-light); color: var(--primary-dark);
+      font-size: 0.78rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 0.15rem;
+    }
+    .inst-item strong { color: var(--text-dark); }
+    .inst-item code {
+      font-family: var(--font-mono); font-size: 0.84rem;
+      background: var(--surface-subtle); padding: 0.15rem 0.4rem;
+      border-radius: 4px; border: 1px solid var(--border); color: var(--primary-dark);
+    }
+
+    .text-sample-card {
+      position: relative;
+      background: var(--surface-subtle); border: 1px dashed var(--border-dark);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 0.45rem 0;
+      font-size: 0.86rem; color: var(--text-dark);
+    }
+    .text-sample-card .sample-title { font-weight: 800; color: var(--primary-dark); margin-bottom: 0.2rem; display: block; padding-right: 76px; }
+    .text-sample-card .sample-body { color: var(--text-body); line-height: 1.45; display: block; }
+    .copy-btn {
+      position: absolute; top: 0.55rem; right: 0.55rem;
+      background: #ffffff; border: 1px solid var(--border-dark);
+      border-radius: 6px; padding: 0.2rem 0.55rem;
+      font-size: 0.72rem; font-weight: 700; color: var(--primary-dark);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .copy-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+
+    .formula-table {
+      width: 100%; border-collapse: collapse; margin: 0.5rem 0;
+      font-size: 0.8rem; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .formula-table th {
+      background: var(--accent-navy); color: #ffffff; text-align: left;
+      padding: 0.45rem 0.65rem; font-weight: 700; font-size: 0.75rem;
+    }
+    .formula-table td {
+      padding: 0.45rem 0.65rem; border-top: 1px solid var(--border); vertical-align: top;
+    }
+    .formula-table code { font-size: 0.77rem; word-break: break-word; }
+
+    .ai-draft-box {
+      background: #fff1f2; border: 1.5px solid var(--danger-border);
+      border-left: 5px solid var(--danger); border-radius: 10px;
+      padding: 1rem 1.15rem; font-size: 0.88rem; color: #881337; line-height: 1.55;
+    }
+
+    .callout {
+      padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.86rem;
+      margin-top: 0.75rem; display: flex; gap: 0.65rem; align-items: flex-start;
+    }
+    .callout--tip { background: var(--success-light); border: 1px solid var(--success-border); color: #14532d; }
+    .callout--warn { background: var(--warning-light); border: 1px solid var(--warning-border); color: #78350f; }
+
+    .book-fig-box {
+      border: 1px solid var(--border-dark); border-radius: 10px;
+      overflow: hidden; background: #ffffff; box-shadow: var(--shadow-sm); margin-bottom: 1rem;
+    }
+    .book-fig-header {
+      background: var(--accent-navy); color: #ffffff;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; padding: 0.45rem 0.85rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .book-fig-img {
+      width: 100%; height: auto; max-height: 360px; object-fit: contain;
+      background: #f8fafc; display: block; cursor: zoom-in;
+      border-bottom: 1px solid var(--border); transition: opacity 0.2s;
+    }
+    .book-fig-img:hover { opacity: 0.96; }
+    .book-fig-caption {
+      padding: 0.65rem 0.85rem; font-size: 0.8rem; color: var(--text-muted); background: var(--surface-subtle);
+    }
+
+    .checklist-card {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem 1.25rem; margin-top: 1.25rem;
+    }
+    .checklist-title {
+      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+      color: var(--text-dark); margin-bottom: 0.6rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      margin-bottom: 0.45rem; cursor: pointer; font-size: 0.88rem; color: var(--text-body);
+    }
+    .check-item input[type="checkbox"] {
+      margin-top: 0.25rem; width: 16px; height: 16px; accent-color: var(--success); cursor: pointer;
+    }
+
+    .delivery-card {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+      border: 2px solid var(--success-border); border-radius: 14px;
+      padding: 2rem; box-shadow: var(--shadow-md);
+    }
+    .delivery-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem; margin-top: 1.25rem;
+    }
+    .del-step {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.15rem; box-shadow: var(--shadow-sm);
+    }
+    .del-step-num {
+      display: inline-block; background: var(--success); color: white;
+      font-weight: 800; font-size: 0.72rem; padding: 0.2rem 0.6rem;
+      border-radius: 999px; margin-bottom: 0.5rem;
+    }
+    .del-step-title { font-size: 0.98rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.35rem; }
+
+    .lab-lightbox {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(5px);
+      z-index: 99999; align-items: center; justify-content: center; padding: 2rem;
+    }
+    .lab-lightbox.open { display: flex; }
+    .lab-lightbox-content {
+      position: relative; max-width: 92vw; max-height: 90vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .lab-lightbox-img {
+      max-width: 100%; max-height: 82vh; object-fit: contain;
+      border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); background: #fff;
+    }
+    .lab-lightbox-caption {
+      color: #f8fafc; margin-top: 1rem; font-size: 0.95rem;
+      text-align: center; max-width: 800px; line-height: 1.5;
+    }
+    .lab-lightbox-close {
+      position: fixed; top: 1.5rem; right: 2rem;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; width: 42px; height: 42px; border-radius: 50%;
+      font-size: 1.6rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .lab-lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+    @media print {
+      .top-header, .quick-nav, .copy-btn { display: none !important; }
+      .main-container { margin: 0; padding: 0; }
+      .step-card, .hero-banner, .delivery-card { break-inside: avoid; box-shadow: none; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="top-header-left">
+      <a id="back-link" href="/#informatica" class="back-btn">◀ Torna all'Indice</a>
+      <a id="theory-link" href="/informatica/web/lezione-5-seo-analytics-ai.html" class="back-btn" style="background:var(--success-light); border-color:var(--success-border); color:var(--success-dark);">📖 Rivedi Teoria (Lezione 5)</a>
+      <div class="header-breadcrumb">
+        <span>Informatica • Web Design &amp; Marketing</span>
+        <span>/</span>
+        <strong>Laboratorio 5 Finale (70 min)</strong>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <span id="progText" style="font-size:0.8rem; font-weight:700; color:var(--text-dark);">Progresso: 0%</span>
+      <div class="progress-bar-container">
+        <div id="progFill" class="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- HERO -->
+    <section class="hero-banner">
+      <div class="badges-row">
+        <span class="badge badge--blue">🧪 Laboratorio 5 • Gran Finale EcoPack</span>
+        <span class="badge badge--green">SEO, Mobile-First, Funnel &amp; Fact-Checking AI</span>
+        <span class="badge badge--amber">⏱️ 70 minuti operativi al PC</span>
+      </div>
+      <h1>EcoPack Pronto per Google: Blog SEO, Audit Mobile-First, Funnel Analytics &amp; Fact-Checking AI</h1>
+      <p class="hero-desc">
+        Ultimo laboratorio del percorso <strong>EcoPack S.p.A.</strong>: portiamo il sito a <strong>7 pagine complete</strong> creando la sezione <strong>Blog &amp; Guide Eco</strong> ottimizzata SEO (H1/H2, keyword <em>long-tail</em>, FAQ comprimibili, link interni), verifichiamo l'usabilità su <strong>Smartphone</strong>, costruiamo su Google Fogli la 3ª scheda <strong>Funnel &amp; Audit SEO</strong> e facciamo <em>Fact-Checking</em> su una bozza AI.
+      </p>
+
+      <nav class="quick-nav" aria-label="Salta allo step">
+        <a href="#step1" class="quick-pill"><strong>1️⃣</strong> Blog &amp; Guide Eco SEO (18m)</a>
+        <a href="#step2" class="quick-pill"><strong>2️⃣</strong> Audit Mobile-First (12m)</a>
+        <a href="#step3" class="quick-pill"><strong>3️⃣</strong> Funnel &amp; Audit su Fogli (18m)</a>
+        <a href="#step4" class="quick-pill"><strong>4️⃣</strong> Sfida Fact-Checking AI (10m)</a>
+        <a href="#step5" class="quick-pill"><strong>5️⃣</strong> Collaudo &amp; Consegna Drive (12m)</a>
+      </nav>
+    </section>
+
+    <!-- DOSSIER -->
+    <section class="dossier-card">
+      <div class="dossier-title">🎯 Obiettivi Finali del Modulo Web Design &amp; Digital Marketing</div>
+      <div class="dossier-grid">
+        <div class="dossier-item">
+          <div class="dossier-item-label">Step 1 • SEO On-Page</div>
+          <div class="dossier-item-val">Blog &amp; Guide Eco</div>
+          <div class="dossier-item-desc">Articolo B2B su keyword long-tail, 2 FAQ comprimibili e pulsante CTA verso il Catalogo.</div>
+        </div>
+        <div class="dossier-item">
+          <div class="dossier-item-label">Step 2 • Mobile-First</div>
+          <div class="dossier-item-val">Audit Smartphone</div>
+          <div class="dossier-item-desc">Controllo navigazione, Alt Text, titoli e zero pagine orfane in Anteprima Smartphone.</div>
+        </div>
+        <div class="dossier-item">
+          <div class="dossier-item-label">Step 3 • Web Analytics</div>
+          <div class="dossier-item-val">Funnel &amp; Punteggio SEO</div>
+          <div class="dossier-item-desc">Imbuto a 4 stadi con grafico a barre + Checklist Audit con <code>CONTA.SE</code> e <code>SE</code>.</div>
+        </div>
+        <div class="dossier-item">
+          <div class="dossier-item-label">Step 4 • AI Critica</div>
+          <div class="dossier-item-val">Caccia ai 3 Errori AI</div>
+          <div class="dossier-item-desc">Individua e correggi allucinazioni normative, certificazioni false e rischi GDPR.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <article id="step1" class="step-card">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div class="step-title-wrap">
+          <div class="step-subtitle">SEO On-Page &amp; Keyword Long-Tail (Lezione 5)</div>
+          <h2>Nuova Pagina "Blog &amp; Guide Eco", 2 FAQ SEO &amp; Link Interni</h2>
+        </div>
+        <div class="step-time">⏱️ 18 min</div>
+      </div>
+
+      <div class="step-grid">
+        <div class="instructions-list">
+          <div class="inst-item">
+            <div class="inst-num">1</div>
+            <div>
+              <strong>Crea la 7ª pagina:</strong> su Google Sites apri <strong>Pagine</strong> → <strong>+ Nuova pagina</strong> → chiamala <code>Blog &amp; Guide Eco</code> → <strong>Fine</strong>.
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">2</div>
+            <div>
+              <strong>Titolo SEO (H1) ottimizzato:</strong> inserisci una <em>Casella di testo</em> (stile <em>Intestazione</em>) con la keyword long-tail <em>imballaggi ecologici spedizioni B2B</em>:
+              <div class="text-sample-card">
+                <button class="copy-btn" type="button" onclick="copySample(this)">📋 Copia</button>
+                <span class="sample-title">Titolo Principale (H1)</span>
+                <span class="sample-body" data-copy="Guida B2B: Come Scegliere Imballaggi Ecologici per Spedizioni Sicure">Guida B2B: Come Scegliere Imballaggi Ecologici per Spedizioni Sicure</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">3</div>
+            <div>
+              <strong>3 Paragrafi SEO (Sottotitoli H2 + Testo):</strong> aggiungi 3 blocchi di testo ordinati sotto il titolo:
+              <div class="text-sample-card">
+                <button class="copy-btn" type="button" onclick="copySample(this)">📋 Copia</button>
+                <span class="sample-title">1. Perché eliminare la plastica nelle spedizioni B2B</span>
+                <span class="sample-body" data-copy="Ridurre la plastica negli imballaggi abbassa l'impatto ambientale, migliora la reputazione aziendale e risponde alle richieste dei clienti moderni (Prosumer).">Ridurre la plastica negli imballaggi abbassa l'impatto ambientale, migliora la reputazione aziendale e risponde alle richieste dei clienti moderni (Prosumer).</span>
+              </div>
+              <div class="text-sample-card">
+                <button class="copy-btn" type="button" onclick="copySample(this)">📋 Copia</button>
+                <span class="sample-title">2. Scatole EcoBox Tripla Onda vs cartone standard</span>
+                <span class="sample-body" data-copy="Le nostre scatole EcoBox Tripla Onda certificate FSC proteggono carichi pesanti e fragili riducendo fino al 30% i danni in trasporto.">Le nostre scatole EcoBox Tripla Onda certificate FSC proteggono carichi pesanti e fragili riducendo fino al 30% i danni in trasporto.</span>
+              </div>
+              <div class="text-sample-card">
+                <button class="copy-btn" type="button" onclick="copySample(this)">📋 Copia</button>
+                <span class="sample-title">3. Certificazione ISO 14001 e vantaggi per la tua impresa</span>
+                <span class="sample-body" data-copy="Scegliere fornitori certificati ISO 14001 garantisce tracciabilità ambientale, qualità costante e conformità agli standard ESG europei.">Scegliere fornitori certificati ISO 14001 garantisce tracciabilità ambientale, qualità costante e conformità agli standard ESG europei.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">4</div>
+            <div>
+              <strong>Blocco FAQ SEO (2 Gruppi Comprimibili):</strong> aggiungi l'intestazione <code>Domande Frequenti (FAQ SEO)</code> e inserisci 2 volte <strong>Inserisci → Gruppo comprimibile</strong>:
+              <ul style="margin:6px 0 0 18px; font-size:0.86rem;">
+                <li><strong>FAQ 1:</strong> <em>Qual è l'ordine minimo per le scatole EcoBox Tripla Onda?</em> → <code>L'ordine minimo B2B è di 500 scatole, con spedizione in 24/48 ore in tutta Italia e sconto progressivo oltre 1.500 pezzi.</code></li>
+                <li><strong>FAQ 2:</strong> <em>La pellicola BioWrap Mais è adatta ai bancali refrigerati?</em> → <code>Sì, BioWrap Mais è 100% compostabile e mantiene la tenuta elastica anche in celle frigorifere per il settore alimentare.</code></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">5</div>
+            <div>
+              <strong>Link interno SEO (Pulsante CTA):</strong> aggiungi <strong>Inserisci → Pulsante</strong> chiamandolo <code>Scopri il Catalogo EcoPack</code> collegato alla pagina <code>Prodotti / Servizi</code>.
+            </div>
+          </div>
+
+          <div class="checklist-card">
+            <div class="checklist-title">✓ Checklist Step 1</div>
+            <label class="check-item"><input type="checkbox" data-check="s1-1" onchange="updateProgress()"> Creata pagina "Blog &amp; Guide Eco" con titolo SEO H1 e 3 paragrafi H2</label>
+            <label class="check-item"><input type="checkbox" data-check="s1-2" onchange="updateProgress()"> Inseriti 2 Gruppi comprimibili FAQ SEO</label>
+            <label class="check-item"><input type="checkbox" data-check="s1-3" onchange="updateProgress()"> Inserito pulsante "Scopri il Catalogo EcoPack" collegato a Prodotti / Servizi</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="book-fig-box">
+            <div class="book-fig-header">
+              <span>✍️ GOOGLE SITES &bull; ARTICOLO BLOG &amp; GUIDE ECO</span>
+              <span>Clicca per ingrandire</span>
+            </div>
+            <img src="img/lab5_step1_blog_top.png" alt="Pagina Blog & Guide Eco con titolo SEO e 3 sezioni B2B" class="book-fig-img">
+            <div class="book-fig-caption">
+              <strong>Struttura SEO On-Page:</strong> gerarchia chiara con keyword B2B subito leggibile da Googlebot e dai clienti.
+            </div>
+          </div>
+
+          <div class="book-fig-box">
+            <div class="book-fig-header">
+              <span>❓ FAQ SEO COMPRIMIBILI &amp; PULSANTE CTA</span>
+              <span>Clicca per ingrandire</span>
+            </div>
+            <img src="img/lab5_step1_blog_faq.png" alt="FAQ SEO comprimibili e pulsante Scopri il Catalogo EcoPack su Google Sites" class="book-fig-img">
+            <div class="book-fig-caption">
+              <strong>Link Interni:</strong> le FAQ rispondono alle domande reali degli utenti e il pulsante porta traffico verso il Catalogo.
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 2 -->
+    <article id="step2" class="step-card">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div class="step-title-wrap">
+          <div class="step-subtitle">Mobile-First Indexing &amp; Controllo Qualità</div>
+          <h2>Audit SEO &amp; UX in Anteprima Smartphone</h2>
+        </div>
+        <div class="step-time">⏱️ 12 min</div>
+      </div>
+
+      <div class="step-grid">
+        <div class="instructions-list">
+          <div class="inst-item">
+            <div class="inst-num">1</div>
+            <div>
+              <strong>Apri l'Anteprima Smartphone:</strong> clicca sull'icona <strong>Anteprima</strong> nella barra in alto di Google Sites e seleziona l'icona <strong>Telefono 📱</strong> in basso a destra.
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">2</div>
+            <div>
+              <strong>Verifica 5 punti su tutte le 7 pagine:</strong>
+              <ul style="margin:6px 0 0 18px; font-size:0.86rem;">
+                <li><strong>Menu completo (Crawling):</strong> tutte le pagine (incluse le sottopagine) si aprono dal menu hamburger ☰?</li>
+                <li><strong>Leggibilità Mobile-First:</strong> i titoli e il testo del <em>Blog &amp; Guide Eco</em> non escono dai bordi?</li>
+                <li><strong>Pulsanti CTA:</strong> <em>Richiedi Preventivo</em>, <em>Richiedi Campione Gratuito</em> e <em>Scopri il Catalogo EcoPack</em> funzionano?</li>
+                <li><strong>Alt Text:</strong> le foto in <em>Chi Siamo</em> e <em>Prodotti / Servizi</em> hanno tutte il Testo Alternativo?</li>
+                <li><strong>Footer legale:</strong> Sede, P.IVA, PEC e link a <em>Condizioni &amp; Recesso</em> compaiono in fondo?</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="checklist-card">
+            <div class="checklist-title">✓ Checklist Step 2</div>
+            <label class="check-item"><input type="checkbox" data-check="s2-1" onchange="updateProgress()"> Testata tutta la navigazione del sito in Anteprima Smartphone 📱</label>
+            <label class="check-item"><input type="checkbox" data-check="s2-2" onchange="updateProgress()"> Verificati Alt Text, pulsanti CTA e assenza di pagine orfane</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="book-fig-box">
+            <div class="book-fig-header">
+              <span>📱 ANTEPRIMA MOBILE-FIRST &bull; BLOG &amp; GUIDE ECO</span>
+              <span>Clicca per ingrandire</span>
+            </div>
+            <img src="img/lab5_step2_mobile.png" alt="Anteprima Smartphone di Blog & Guide Eco su Google Sites" class="book-fig-img">
+            <div class="book-fig-caption">
+              <strong>Controllo Smartphone:</strong> verifica che titoli, testo e menu ☰ siano impeccabili prima di compilare l'Audit su Google Fogli.
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 3 -->
+    <article id="step3" class="step-card">
+      <div class="step-header">
+        <div class="step-number">3</div>
+        <div class="step-title-wrap">
+          <div class="step-subtitle">Web Analytics &amp; Controllo Automatico su Google Fogli</div>
+          <h2>3ª Scheda "Funnel &amp; Audit SEO" + Grafico a Barre</h2>
+        </div>
+        <div class="step-time">⏱️ 18 min</div>
+      </div>
+
+      <div class="step-grid">
+        <div class="instructions-list">
+          <div class="inst-item">
+            <div class="inst-num">1</div>
+            <div>
+              <strong>Aggiungi la 3ª scheda:</strong> apri <code>Registro Preventivi EcoPack</code>, premi <strong>+</strong> in basso a sinistra e rinomina la nuova scheda in <code>Funnel &amp; Audit SEO</code>.
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">2</div>
+            <div>
+              <strong>Tabella A — Simulatore Funnel di Conversione (<code>A3:D9</code>):</strong>
+              <table class="formula-table">
+                <thead><tr><th>Riga / Fase</th><th>Col. B (Formula / Valore)</th><th>Col. C (% Fase Prec.)</th></tr></thead>
+                <tbody>
+                  <tr><td>4. Visite Sito (Google + Social)</td><td><code>2000</code></td><td><code>100%</code></td></tr>
+                  <tr><td>5. Visite Catalogo Prodotti</td><td><code>=ARROTONDA(B4*C5; 0)</code></td><td><code>45%</code></td></tr>
+                  <tr><td>6. Preventivi Inviati (Lead)</td><td><code>=ARROTONDA(B5*C6; 0)</code></td><td><code>8%</code></td></tr>
+                  <tr><td>7. Ordini Chiusi Vinti</td><td><code>=ARROTONDA(B6*C7; 0)</code></td><td><code>30%</code></td></tr>
+                  <tr><td>8. Tasso Conversione Totale (CR)</td><td><code>=B7/B4</code> <em>(%)</em></td><td>—</td></tr>
+                  <tr><td>9. Fatturato Mensile (€ 1.200/ord)</td><td><code>=B7*1200</code> <em>(€)</em></td><td>—</td></tr>
+                </tbody>
+              </table>
+              Seleziona <code>A3:B7</code> → <strong>Inserisci → Grafico</strong> → scegli <strong>Grafico a barre (orizzontali)</strong> → titolo <code>Funnel di Conversione EcoPack (Mensile)</code>.
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">3</div>
+            <div>
+              <strong>Tabella B — Checklist Audit SEO Automatica (<code>A11:D18</code>):</strong> elenca i 6 controlli SEO/UX in <code>A12:A17</code>, inserisci un <strong>Menu a discesa</strong> (<code>Dati → Convalida dei dati</code>) con valori <code>SÌ, NO</code> in <code>C12:C17</code> + formattazione condizionale (verde = <code>SÌ</code>, rosso = <code>NO</code>). In riga 18 calcola:
+              <ul style="margin:6px 0 0 18px; font-size:0.86rem;">
+                <li><code>B18</code> (Punteggio %): <code>=CONTA.SE(C12:C17; "SÌ")/6</code></li>
+                <li><code>C18</code> (Verdetto): <code>=SE(B18&gt;=0,8; "✅ Sito Pronto per Google"; "⚠️ Completa Ottimizzazione")</code></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="checklist-card">
+            <div class="checklist-title">✓ Checklist Step 3</div>
+            <label class="check-item"><input type="checkbox" data-check="s3-1" onchange="updateProgress()"> Creata scheda "Funnel &amp; Audit SEO" con Tabella A e Grafico a barre</label>
+            <label class="check-item"><input type="checkbox" data-check="s3-2" onchange="updateProgress()"> Creata Tabella B con Convalida SÌ/NO, CONTA.SE e verdetto SE()</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="book-fig-box">
+            <div class="book-fig-header">
+              <span>📊 GOOGLE FOGLI &bull; FUNNEL &amp; GRAFICO A BARRE</span>
+              <span>Clicca per ingrandire</span>
+            </div>
+            <img src="img/lab5_step3_funnel.png" alt="Scheda Funnel & Audit SEO con grafico a barre orizzontali su Google Fogli" class="book-fig-img">
+            <div class="book-fig-caption">
+              <strong>Imbuto Visivo:</strong> da 2.000 visite mensili a 22 ordini chiusi (€ 26.400 di fatturato stimato).
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 4 -->
+    <article id="step4" class="step-card">
+      <div class="step-header">
+        <div class="step-number">4</div>
+        <div class="step-title-wrap">
+          <div class="step-subtitle">Uso Critico dell'Intelligenza Artificiale (Lezione 5)</div>
+          <h2>Sfida "Fact-Checking AI": Trova e Correggi i 3 Errori Nascosti</h2>
+        </div>
+        <div class="step-time">⏱️ 10 min</div>
+      </div>
+
+      <div class="step-grid">
+        <div class="instructions-list">
+          <div class="inst-item">
+            <div class="inst-num">1</div>
+            <div>
+              <strong>Leggi questa bozza di testo generata da un'AI</strong> per un sito aziendale di imballaggi (contiene <strong>3 errori gravi</strong> di normativa, certificazioni e privacy):
+              <div class="ai-draft-box" style="margin-top:0.5rem;">
+                🤖 <strong>Bozza AI da verificare:</strong><br>
+                <em>"Tutti gli ordini su EcoPack sono coperti dalla nostra esclusiva certificazione <strong>ISO 99999 EcoPlus</strong>. Il cliente B2C può esercitare il <strong>diritto di recesso entro 3 giorni</strong> dalla consegna. Per personalizzare subito i preventivi, <strong>copia e incolla l'elenco email dei clienti dal Mini-CRM nella chat dell'AI</strong> per farle scrivere le risposte automatiche."</em>
+              </div>
+            </div>
+          </div>
+
+          <div class="inst-item">
+            <div class="inst-num">2</div>
+            <div>
+              <strong>Compila la Tabella C — Registro Fact-Checking AI (<code>A20:D23</code>)</strong> in fondo alla scheda <code>Funnel &amp; Audit SEO</code> indicando per ciascuno dei <strong>3 errori</strong>:
+              <ul style="margin:6px 0 0 18px; font-size:0.86rem;">
+                <li><em>Errore nella Bozza AI</em>;</li>
+                <li><em>Perché è sbagliato</em> (allucinazione normativa, standard inesistente, violazione GDPR);</li>
+                <li><em>Correzione Verificata</em> (<strong>14 giorni</strong> Codice del Consumo, certificazioni reali <strong>ISO 14001 / FSC</strong>, mai inserire dati reali di clienti in chat AI pubbliche).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="checklist-card">
+            <div class="checklist-title">✓ Checklist Step 4</div>
+            <label class="check-item"><input type="checkbox" data-check="s4-1" onchange="updateProgress()"> Individuati e documentati tutti e 3 gli errori nella Tabella C su Google Fogli</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="book-fig-box">
+            <div class="book-fig-header">
+              <span>🔍 AUDIT SEO &amp; TABELLA FACT-CHECKING AI</span>
+              <span>Clicca per ingrandire</span>
+            </div>
+            <img src="img/lab5_step4_audit_ai.png" alt="Tabella Audit SEO con punteggio 100% e tabella Fact-Checking AI su Google Fogli" class="book-fig-img">
+            <div class="book-fig-caption">
+              <strong>Risultato Completo:</strong> Audit SEO al 100% (<em>"✅ Sito Pronto per Google"</em>) e registro delle 3 correzioni AI.
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 5 -->
+    <article id="step5" class="step-card">
+      <div class="step-header">
+        <div class="step-number">5</div>
+        <div class="step-title-wrap">
+          <div class="step-subtitle">Chiusura Modulo &amp; Consegna su Classroom</div>
+          <h2>Collaudo Finale delle 7 Pagine &amp; Consegna via Google Drive</h2>
+        </div>
+        <div class="step-time">⏱️ 12 min</div>
+      </div>
+
+      <div class="instructions-list">
+        <div class="inst-item">
+          <div class="inst-num">1</div>
+          <div>
+            <strong>Controllo finale su Google Sites:</strong> verifica nella scheda <em>Pagine</em> di avere tutte le <strong>7 pagine</strong> del progetto (<code>Home page</code>, <code>Chi Siamo</code>, <code>Prodotti / Servizi</code>, <code>Come Acquistare</code> + sottopagina <code>Condizioni &amp; Recesso</code>, <code>Contatti &amp; Sede</code>, <code>Community &amp; Social</code>, <code>Blog &amp; Guide Eco</code>) e che in alto compaia <code>Tutte le modifiche sono state salvate in Drive</code> (non serve pubblicare il sito online).
+          </div>
+        </div>
+
+        <div class="inst-item">
+          <div class="inst-num">2</div>
+          <div>
+            <strong>Controllo finale su Google Fogli:</strong> verifica che <code>Registro Preventivi EcoPack</code> abbia tutte e <strong>3 le schede</strong> funzionanti (<code>Risposte del modulo 1</code>, <code>Dashboard Marketing</code>, <code>Funnel &amp; Audit SEO</code>) senza errori <code>#ERROR!</code> o <code>#RIF!</code>.
+          </div>
+        </div>
+
+        <div class="checklist-card">
+          <div class="checklist-title">✓ Checklist Step 5</div>
+          <label class="check-item"><input type="checkbox" data-check="s5-1" onchange="updateProgress()"> Tutte e 7 le pagine di EcoPack S.p.A. salvate correttamente su Google Drive</label>
+          <label class="check-item"><input type="checkbox" data-check="s5-2" onchange="updateProgress()"> Tutte e 3 le schede di Registro Preventivi EcoPack verificate senza errori</label>
+        </div>
+      </div>
+    </article>
+
+    <!-- CONSEGNA -->
+    <section class="delivery-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <span class="badge badge--green">Consegna Finale del Modulo • 2 File su Google Classroom</span>
+          <h2 style="font-size:1.45rem; font-weight:800; color:var(--text-dark); margin-top:0.35rem;">Come Consegnare il Progetto Completo EcoPack S.p.A.</h2>
+        </div>
+      </div>
+
+      <div class="delivery-grid">
+        <div class="del-step">
+          <span class="del-step-num">FILE 1</span>
+          <div class="del-step-title">Sito Google Sites "EcoPack S.p.A."</div>
+          <p style="font-size:0.88rem; color:var(--text-body);">
+            Su Classroom clicca <strong>+ Aggiungi o crea → Google Drive</strong> e allega direttamente il tuo sito <strong>EcoPack S.p.A.</strong> completo di tutte e 7 le pagine (non serve pubblicarlo online).
+          </p>
+        </div>
+
+        <div class="del-step">
+          <span class="del-step-num">FILE 2</span>
+          <div class="del-step-title">Foglio Google "Registro Preventivi EcoPack"</div>
+          <p style="font-size:0.88rem; color:var(--text-body);">
+            Allega da <strong>Google Drive</strong> il foglio <code>Registro Preventivi EcoPack</code> completo delle 3 schede: Mini-CRM (8 ordini), <code>Dashboard Marketing</code> (2 grafici + ROI Ads) e <code>Funnel &amp; Audit SEO</code> (Funnel + Audit + Fact-Checking AI).
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="lab-lightbox" id="labLightbox" aria-modal="true" role="dialog">
+    <button class="lab-lightbox-close" id="labLightboxClose" aria-label="Chiudi anteprima">&times;</button>
+    <div class="lab-lightbox-content">
+      <img class="lab-lightbox-img" id="labLightboxImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Anteprima ingrandita">
+      <div class="lab-lightbox-caption" id="labLightboxCap"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lab5_ecopack_checks_v1';
+
+    function updateProgress() {
+      const cbs = document.querySelectorAll('.check-item input[type="checkbox"]');
+      let checked = 0;
+      const saved = {};
+      cbs.forEach(cb => {
+        if (cb.checked) checked++;
+        if (cb.dataset.check) saved[cb.dataset.check] = cb.checked;
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      const pct = Math.round((checked / cbs.length) * 100);
+      document.getElementById('progFill').style.width = pct + '%';
+      document.getElementById('progText').textContent = 'Progresso: ' + pct + '%';
+    }
+
+    (function restoreProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        document.querySelectorAll('.check-item input[type="checkbox"]').forEach(cb => {
+          if (cb.dataset.check && saved[cb.dataset.check]) cb.checked = true;
+        });
+        updateProgress();
+      } catch (_) {}
+    })();
+
+    function copySample(btn) {
+      const card = btn.closest('.text-sample-card');
+      const body = card ? card.querySelector('.sample-body') : null;
+      const txt = body ? (body.dataset.copy || body.textContent).trim() : '';
+      if (!txt || !navigator.clipboard) return;
+      navigator.clipboard.writeText(txt).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = '✅ Copiato!';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      }).catch(() => {});
+    }
+
+    (function initBackLinks() {
+      const classe = new URLSearchParams(window.location.search).get('classe');
+      const backLink = document.getElementById('back-link');
+      const theoryLink = document.getElementById('theory-link');
+      if (!classe) return;
+      if (classe === '3l') {
+        backLink.href = '/#3l-relazioni-internazionali';
+        backLink.textContent = '◀ Torna a 3°L RIM';
+        if (theoryLink) theoryLink.href = '/informatica/web/lezione-5-seo-analytics-ai.html?classe=3l';
+      } else if (classe === '2h') {
+        backLink.href = '/#2h-finanza-marketing';
+        backLink.textContent = '◀ Torna a 2H AFM';
+        if (theoryLink) theoryLink.href = '/informatica/web/lezione-5-seo-analytics-ai.html?classe=2h';
+      } else if (classe === '2g') {
+        backLink.href = '/#2g-finanza-marketing';
+        backLink.textContent = '◀ Torna a 2G AFM';
+        if (theoryLink) theoryLink.href = '/informatica/web/lezione-5-seo-analytics-ai.html?classe=2g';
+      }
+    })();
+
+    (function initLightbox() {
+      const lb = document.getElementById('labLightbox');
+      const lbImg = document.getElementById('labLightboxImg');
+      const lbCap = document.getElementById('labLightboxCap');
+      const closeBtn = document.getElementById('labLightboxClose');
+
+      document.querySelectorAll('.book-fig-img').forEach(img => {
+        img.addEventListener('click', () => {
+          if (!lb || !lbImg) return;
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          const figBox = img.closest('.book-fig-box');
+          const cap = figBox ? figBox.querySelector('.book-fig-caption') : null;
+          if (lbCap) lbCap.innerHTML = cap ? cap.innerHTML : img.alt;
+          lb.classList.add('open');
+        });
+      });
+
+      function closeLightbox() { if (lb) lb.classList.remove('open'); }
+      if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+      if (lb) lb.addEventListener('click', (e) => { if (e.target === lb || e.target === closeBtn) closeLightbox(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lb && lb.classList.contains('open')) closeLightbox();
+      });
+    })();
+  </script>
+</body>
+</html>
