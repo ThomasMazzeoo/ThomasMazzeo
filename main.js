@@ -346,6 +346,11 @@ const MATERIE = [
                 title: "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
                 desc: "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
                 url: "/informatica/web/lezione-4-social-web-advertising.html?classe=3l"
+              },
+              {
+                title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
+                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e pubblicazione.",
+                url: "/informatica/web/laboratorio-4-google-sites.html?classe=3l"
               }
             ]
           }
@@ -624,6 +629,11 @@ const MATERIE = [
                 title: "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
                 desc: "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
                 url: "/informatica/web/lezione-4-social-web-advertising.html?classe=2h"
+              },
+              {
+                title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
+                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e pubblicazione.",
+                url: "/informatica/web/laboratorio-4-google-sites.html?classe=2h"
               }
             ]
           }
@@ -902,6 +912,11 @@ const MATERIE = [
                 title: "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
                 desc: "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
                 url: "/informatica/web/lezione-4-social-web-advertising.html?classe=2g"
+              },
+              {
+                title: "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
+                desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e pubblicazione.",
+                url: "/informatica/web/laboratorio-4-google-sites.html?classe=2g"
               }
             ]
           }
