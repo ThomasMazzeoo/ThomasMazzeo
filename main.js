@@ -311,6 +311,7 @@ const MATERIE = [
           },
           {
             title: "Web Design & Digital Marketing (Google Sites)",
+            defaultOpen: true,
             topics: [
               {
                 title: "🌐 Lezione 1: Teoria & Strategia — Dalla Presenza Online a Google Sites",
@@ -604,6 +605,7 @@ const MATERIE = [
           },
           {
             title: "Web Design & Digital Marketing (Google Sites)",
+            defaultOpen: true,
             topics: [
               {
                 title: "🌐 Lezione 1: Teoria & Strategia — Dalla Presenza Online a Google Sites",
@@ -897,6 +899,7 @@ const MATERIE = [
           },
           {
             title: "Web Design & Digital Marketing (Google Sites)",
+            defaultOpen: true,
             topics: [
               {
                 title: "🌐 Lezione 1: Teoria & Strategia — Dalla Presenza Online a Google Sites",
@@ -6163,15 +6166,11 @@ function renderChaptersView() {
 
 
 
-  // Auto-open first chapter
-
-
-
-  const firstChapter = chaptersWrapper.querySelector('.chapter');
-
-
-
-  if (firstChapter) firstChapter.classList.add('chapter--open');
+  // Auto-open chapter marked defaultOpen (or first chapter)
+  const chapterEls = chaptersWrapper.querySelectorAll('.chapter');
+  const defaultIdx = activeSection.chapters.findIndex(ch => ch.defaultOpen);
+  const targetChapter = defaultIdx >= 0 ? chapterEls[defaultIdx] : chapterEls[0];
+  if (targetChapter) targetChapter.classList.add('chapter--open');
 
 
 
