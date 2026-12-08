@@ -7,7 +7,7 @@
   const STYLE_ID = 'lim-snow-styles';
   const CANVAS_ID = 'limSnowCanvas';
   const FROST_ID = 'limSnowFrost';
-  const LEDGE_SELECTOR = '.card, .panel, .callout-box, .banner, .funnel-item, .interactive-card';
+  const LEDGE_SELECTOR = '.card, .panel, .bezel-shell, .callout-box, .banner, .funnel-item, .interactive-card';
 
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -15,6 +15,8 @@
 
   let isActive = false;
   let isMelting = false;
+  let isLightTheme = false;
+  let spriteTheme = null;
   let rafId = 0;
   let meltTimer = 0;
   let lastTs = 0;
@@ -52,6 +54,17 @@
     return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
   }
 
+  function detectLightTheme() {
+    if (document.querySelector('.island-dock, .bezel-shell')) return true;
+    const bg = window.getComputedStyle ? window.getComputedStyle(document.body).backgroundColor : '';
+    const m = bg.match(/\d+/g);
+    if (m && m.length >= 3) {
+      const lum = (0.299 * Number(m[0]) + 0.587 * Number(m[1]) + 0.114 * Number(m[2])) / 255;
+      return lum > 0.55;
+    }
+    return false;
+  }
+
   function ensureDomAndStyles() {
     if (!document.getElementById(STYLE_ID)) {
       const style = document.createElement('style');
@@ -84,6 +97,12 @@
           border-color: #7dd3fc !important;
           color: #f0f9ff !important;
           box-shadow: 0 0 18px rgba(125, 211, 252, 0.48), inset 0 0 10px rgba(255, 255, 255, 0.18) !important;
+        }
+        body.snow-light-theme #btnSnowToggle.snow-active {
+          background: #0284c7 !important;
+          border-color: #0369a1 !important;
+          color: #ffffff !important;
+          box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.55) !important;
         }
         @media (prefers-reduced-motion: reduce) {
           #${FROST_ID},
@@ -148,7 +167,7 @@
       const rr = rad * half;
       const grad = g.createRadialGradient(cx, cy, 0, cx, cy, rr);
       grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-      grad.addColorStop(0.55, `rgba(224, 242, 254, ${alpha * 0.55})`);
+      grad.addColorStop(0.55, isLightTheme ? `rgba(125, 211, 252, ${alpha * 0.72})` : `rgba(224, 242, 254, ${alpha * 0.55})`);
       grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
       g.fillStyle = grad;
       g.beginPath();
@@ -165,8 +184,8 @@
 
     // Soft ice halo
     const halo = g.createRadialGradient(half, half, 0, half, half, half);
-    halo.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-    halo.addColorStop(0.45, 'rgba(186, 230, 253, 0.16)');
+    halo.addColorStop(0, isLightTheme ? 'rgba(56, 189, 248, 0.42)' : 'rgba(255, 255, 255, 0.45)');
+    halo.addColorStop(0.5, isLightTheme ? 'rgba(14, 116, 144, 0.16)' : 'rgba(186, 230, 253, 0.16)');
     halo.addColorStop(1, 'rgba(186, 230, 253, 0)');
     g.fillStyle = halo;
     g.beginPath();
@@ -175,7 +194,11 @@
 
     g.save();
     g.translate(half, half);
-    g.strokeStyle = 'rgba(248, 252, 255, 0.94)';
+    if (isLightTheme) {
+      g.shadowColor = 'rgba(15, 23, 42, 0.28)';
+      g.shadowBlur = 3;
+    }
+    g.strokeStyle = isLightTheme ? 'rgba(255, 255, 255, 0.98)' : 'rgba(248, 252, 255, 0.94)';
     g.lineCap = 'round';
     g.lineJoin = 'round';
 
@@ -225,11 +248,20 @@
   }
 
   function buildSpriteAtlas() {
-    if (sprites.length > 0) return;
+    if (sprites.length > 0 && spriteTheme === isLightTheme) return;
+    spriteTheme = isLightTheme;
     sprites = [
       // 0..1: Far blurred micro-flakes
-      createSoftSprite(16, 'rgba(240, 249, 255, 0.88)', 'rgba(186, 230, 253, 0.35)'),
-      createSoftSprite(22, 'rgba(255, 255, 255, 0.85)', 'rgba(224, 242, 254, 0.32)'),
+      createSoftSprite(
+        16,
+        isLightTheme ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 249, 255, 0.88)',
+        isLightTheme ? 'rgba(56, 189, 248, 0.45)' : 'rgba(186, 230, 253, 0.35)'
+      ),
+      createSoftSprite(
+        22,
+        isLightTheme ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.85)',
+        isLightTheme ? 'rgba(125, 211, 252, 0.48)' : 'rgba(224, 242, 254, 0.32)'
+      ),
       // 2..4: Mid powdery multi-lobed clumps
       createPowderClumpSprite(26, [[0, 0, 0.65, 0.92], [-0.2, 0.15, 0.45, 0.65], [0.22, -0.1, 0.42, 0.6]]),
       createPowderClumpSprite(30, [[0, 0, 0.62, 0.9], [0.18, 0.18, 0.48, 0.65], [-0.2, -0.15, 0.4, 0.58]]),
@@ -240,7 +272,11 @@
       createCrystalSprite(52, 2),
       createCrystalSprite(56, 3),
       // 9: Macro bokeh foreground
-      createSoftSprite(48, 'rgba(255, 255, 255, 0.42)', 'rgba(224, 242, 254, 0.22)')
+      createSoftSprite(
+        48,
+        isLightTheme ? 'rgba(186, 230, 253, 0.52)' : 'rgba(255, 255, 255, 0.42)',
+        isLightTheme ? 'rgba(14, 165, 233, 0.22)' : 'rgba(224, 242, 254, 0.22)'
+      )
     ];
   }
 
@@ -257,7 +293,7 @@
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    const dock = document.querySelector('footer.dock');
+    const dock = document.querySelector('footer.dock, footer.island-dock');
     const dockRect = dock ? dock.getBoundingClientRect() : null;
     floorY = dockRect && dockRect.top > 80 ? Math.min(vh, Math.round(dockRect.top)) : vh;
 
@@ -631,7 +667,7 @@
 
     ctx.save();
     if (shadowBlur > 0) {
-      ctx.shadowColor = 'rgba(186, 230, 253, 0.35)';
+      ctx.shadowColor = isLightTheme ? 'rgba(15, 23, 42, 0.16)' : 'rgba(186, 230, 253, 0.35)';
       ctx.shadowBlur = shadowBlur;
       ctx.shadowOffsetY = -2;
     }
@@ -686,12 +722,12 @@
 
     const grad = ctx.createLinearGradient(0, ledge.top - maxH, 0, ledge.top + 3);
     grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.65, '#e6f3ff');
-    grad.addColorStop(1, '#b8d4ee');
+    grad.addColorStop(0.65, isLightTheme ? '#dbeafe' : '#e6f3ff');
+    grad.addColorStop(1, isLightTheme ? '#93c5fd' : '#b8d4ee');
 
     ctx.save();
-    ctx.shadowColor = 'rgba(7, 12, 24, 0.35)';
-    ctx.shadowBlur = 5;
+    ctx.shadowColor = isLightTheme ? 'rgba(15, 23, 42, 0.24)' : 'rgba(7, 12, 24, 0.35)';
+    ctx.shadowBlur = isLightTheme ? 6 : 5;
     ctx.shadowOffsetY = 2;
 
     ctx.beginPath();
@@ -710,7 +746,7 @@
 
     // Subtle icy rim highlight
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.strokeStyle = isLightTheme ? 'rgba(56, 189, 248, 0.6)' : 'rgba(255, 255, 255, 0.9)';
     ctx.lineWidth = 1.25;
     ctx.stroke();
     ctx.restore();
@@ -727,21 +763,21 @@
 
     // 2. Back parallax snowbank ridge
     const backGrad = ctx.createLinearGradient(0, floorY - maxGroundH, 0, floorY);
-    backGrad.addColorStop(0, 'rgba(219, 238, 255, 0.72)');
-    backGrad.addColorStop(1, 'rgba(148, 184, 218, 0.78)');
+    backGrad.addColorStop(0, isLightTheme ? 'rgba(186, 230, 253, 0.85)' : 'rgba(219, 238, 255, 0.72)');
+    backGrad.addColorStop(1, isLightTheme ? 'rgba(125, 211, 252, 0.85)' : 'rgba(148, 184, 218, 0.78)');
     drawSnowbankLayer(backDriftBins, BIN_W, floorY, backGrad, null, 0);
 
     // 3. Main foreground snowbank
     const frontGrad = ctx.createLinearGradient(0, floorY - maxGroundH, 0, floorY);
     frontGrad.addColorStop(0, '#ffffff');
-    frontGrad.addColorStop(0.55, '#eaf4ff');
-    frontGrad.addColorStop(1, '#b9d3ec');
+    frontGrad.addColorStop(0.55, isLightTheme ? '#e0f2fe' : '#eaf4ff');
+    frontGrad.addColorStop(1, isLightTheme ? '#93c5fd' : '#b9d3ec');
     drawSnowbankLayer(
       groundBins,
       BIN_W,
       floorY,
       frontGrad,
-      'rgba(255, 255, 255, 0.92)',
+      isLightTheme ? 'rgba(56, 189, 248, 0.65)' : 'rgba(255, 255, 255, 0.92)',
       12
     );
 
@@ -915,6 +951,9 @@
     isActive = true;
     lastTs = 0;
     elapsed = 0;
+
+    isLightTheme = detectLightTheme();
+    document.body.classList.toggle('snow-light-theme', isLightTheme);
 
     buildSpriteAtlas();
     measureBounds();
