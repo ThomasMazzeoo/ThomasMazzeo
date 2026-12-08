@@ -369,6 +369,11 @@ const MATERIE = [
                 url: "/informatica/web/lezione-5-seo-analytics-ai.html?classe=3l"
               },
               {
+                title: "✨ Lezione 5.1: Teoria LIM — SEO, Web Analytics & AI (Taste Design)",
+                desc: "Versione interattiva ridisegnata con stile Mineral Ivory (Plus Jakarta Sans & Instrument Serif, card Double-Bezel, pipeline Crawling/Indicizzazione/Ranking, SERP interattiva, sfida SEO, simulatore Funnel, Vero/Falso e Quiz).",
+                url: "/informatica/web/lezione-5-1-seo-taste.html?classe=3l"
+              },
+              {
                 title: "🧪 Laboratorio 5: Blog SEO, Mobile-First, Audit UX & Funnel Analytics",
                 desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Blog & Guide Eco' (SEO H1/H2, 2 FAQ comprimibili, pulsante CTA), Audit Mobile-First in Anteprima Smartphone, 3ª scheda 'Funnel & Audit SEO' su Google Fogli (CONTA.SE, SE, Grafico a barre), sfida Fact-Checking AI e consegna finale via Drive.",
                 url: "/informatica/web/laboratorio-5-google-sites.html?classe=3l"
@@ -673,6 +678,11 @@ const MATERIE = [
                 url: "/informatica/web/lezione-5-seo-analytics-ai.html?classe=2h"
               },
               {
+                title: "✨ Lezione 5.1: Teoria LIM — SEO, Web Analytics & AI (Taste Design)",
+                desc: "Versione interattiva ridisegnata con stile Mineral Ivory (Plus Jakarta Sans & Instrument Serif, card Double-Bezel, pipeline Crawling/Indicizzazione/Ranking, SERP interattiva, sfida SEO, simulatore Funnel, Vero/Falso e Quiz).",
+                url: "/informatica/web/lezione-5-1-seo-taste.html?classe=2h"
+              },
+              {
                 title: "🧪 Laboratorio 5: Blog SEO, Mobile-First, Audit UX & Funnel Analytics",
                 desc: "2ª Ora Laboratorio al PC (70 min): Pagina 'Blog & Guide Eco' (SEO H1/H2, 2 FAQ comprimibili, pulsante CTA), Audit Mobile-First in Anteprima Smartphone, 3ª scheda 'Funnel & Audit SEO' su Google Fogli (CONTA.SE, SE, Grafico a barre), sfida Fact-Checking AI e consegna finale via Drive.",
                 url: "/informatica/web/laboratorio-5-google-sites.html?classe=2h"
@@ -975,6 +985,11 @@ const MATERIE = [
                 title: "🌐 Lezione 5: Teoria LIM — SEO, Motori di Ricerca, Web Analytics & AI nel Marketing",
                 desc: "1ª Ora Teoria LIM: Come funziona Google (Crawling, Indicizzazione, Ranking), SEO vs SEM e anatomia SERP, SEO On-Page & Mobile-First, Web Analytics con simulatore Funnel EcoPack e uso critico dell'AI nel Digital Marketing.",
                 url: "/informatica/web/lezione-5-seo-analytics-ai.html?classe=2g"
+              },
+              {
+                title: "✨ Lezione 5.1: Teoria LIM — SEO, Web Analytics & AI (Taste Design)",
+                desc: "Versione interattiva ridisegnata con stile Mineral Ivory (Plus Jakarta Sans & Instrument Serif, card Double-Bezel, pipeline Crawling/Indicizzazione/Ranking, SERP interattiva, sfida SEO, simulatore Funnel, Vero/Falso e Quiz).",
+                url: "/informatica/web/lezione-5-1-seo-taste.html?classe=2g"
               },
               {
                 title: "🧪 Laboratorio 5: Blog SEO, Mobile-First, Audit UX & Funnel Analytics",
