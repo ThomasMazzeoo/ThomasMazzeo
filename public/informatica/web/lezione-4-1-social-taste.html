@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lezione 4.1: Social Network, Web 1.0–3.0 &amp; Social Media Advertising (Taste Design) — AFM &amp; RIM</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #FAF8F3;
+    --bg-shell: rgba(20, 25, 23, 0.035);
+    --bg-core: #FFFFFF;
+    --bg-tint: #F5F2EA;
+    --hairline: rgba(20, 25, 23, 0.08);
+    --hairline-strong: rgba(20, 25, 23, 0.14);
+    --ink: #141917;
+    --ink-muted: #4D5753;
+    --ink-subtle: #7B8581;
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.09);
+    --ocean: #0369A1;
+    --ocean-soft: rgba(3, 105, 161, 0.08);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.09);
+    --rose: #BE123C;
+    --rose-soft: rgba(190, 18, 60, 0.08);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.09);
+    --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --shadow-ambient: 0 22px 48px -20px rgba(20, 25, 23, 0.10), 0 4px 14px -6px rgba(20, 25, 23, 0.05);
+    --shadow-island: 0 18px 42px -12px rgba(20, 25, 23, 0.16), 0 2px 10px -4px rgba(20, 25, 23, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background:
+      radial-gradient(1050px 580px at 14% -8%, rgba(15, 118, 110, 0.065), transparent 65%),
+      radial-gradient(950px 560px at 90% 105%, rgba(180, 83, 9, 0.055), transparent 65%),
+      var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: clamp(15px, 1.08vw, 19px);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #laser-dot {
+    position: fixed; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 16%, #e11d48 48%, rgba(225,29,72,0) 74%);
+    box-shadow: 0 0 24px 8px rgba(225, 29, 72, 0.55);
+    pointer-events: none; z-index: 900; transform: translate(-50%, -50%); display: none;
+  }
+  body.laser-on { cursor: crosshair; }
+  body.laser-on #laser-dot { display: block; }
+
+  #limCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 600; pointer-events: none; display: none; touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  .lim-toolbar {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px);
+    border: 1px solid var(--hairline-strong); box-shadow: var(--shadow-island);
+    border-radius: 9999px; padding: 8px 14px;
+    display: none; align-items: center; gap: 8px;
+    z-index: 700; flex-wrap: wrap; max-width: 94vw;
+  }
+  .lim-toolbar.show { display: flex; }
+  .lim-drag-handle { cursor: grab; color: var(--amber); padding: 4px 10px; font-size: 0.85rem; font-weight: 800; touch-action: none; }
+  .lim-drag-handle:active { cursor: grabbing; }
+  .lim-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 34px; padding: 0 12px; border-radius: 9999px;
+    background: var(--bg-shell); border: 1px solid var(--hairline);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .lim-btn:hover { background: rgba(20, 25, 23, 0.08); transform: translateY(-1px); }
+  .lim-btn:active { transform: scale(0.97); }
+  .lim-btn.active { background: var(--ink); color: #fff; }
+  .lim-color-dot {
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+    border: 2px solid rgba(20, 25, 23, 0.2); transition: transform 0.35s var(--spring);
+  }
+  .lim-color-dot:hover { transform: scale(1.16); }
+  .lim-color-dot.active { transform: scale(1.24); border-color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
+  .progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: rgba(20, 25, 23, 0.06); z-index: 400; }
+  .progress-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    transition: transform 0.6s var(--spring); transform-origin: left center;
+  }
+
+  .deck { flex: 1; position: relative; overflow: hidden; min-height: 0; padding-bottom: 84px; }
+  .slide {
+    position: absolute; inset: 0 0 84px 0;
+    padding: clamp(18px, 2.5vh, 32px) clamp(20px, 3.6vw, 60px);
+    display: flex; flex-direction: column; gap: clamp(12px, 1.7vh, 20px);
+    opacity: 0; pointer-events: none; transform: translateY(20px) scale(0.992);
+    transition: opacity 0.6s var(--spring), transform 0.65s var(--spring);
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); z-index: 2; }
+
+  .slide .stagger {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.65s var(--spring), transform 0.65s var(--spring);
+  }
+  .slide.active .stagger { opacity: 1; transform: translateY(0); }
+  .slide.active .stagger:nth-child(1) { transition-delay: 40ms; }
+  .slide.active .stagger:nth-child(2) { transition-delay: 110ms; }
+  .slide.active .stagger:nth-child(3) { transition-delay: 180ms; }
+  .slide.active .stagger:nth-child(4) { transition-delay: 240ms; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 12px; border-radius: 9999px;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em;
+    background: var(--bg-shell); color: var(--ink-muted); border: 1px solid var(--hairline);
+  }
+  .eyebrow--teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(15, 118, 110, 0.22); }
+  .eyebrow--ocean { background: var(--ocean-soft); color: var(--ocean); border-color: rgba(3, 105, 161, 0.22); }
+  .eyebrow--amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180, 83, 9, 0.22); }
+  .eyebrow--rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(190, 18, 60, 0.22); }
+  .eyebrow--emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(4, 120, 87, 0.22); }
+
+  h1.hero-title { font-size: clamp(2rem, 3.2vw, 3.35rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; color: var(--ink); }
+  .serif-italic { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--teal); }
+  h2.slide-title { font-size: clamp(1.42rem, 2.2vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); }
+
+  .slide-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); flex-shrink: 0;
+  }
+
+  .bezel-shell {
+    background: var(--bg-shell); border: 1px solid var(--hairline); border-radius: 26px; padding: 6px;
+    display: flex; flex-direction: column;
+    transition: transform 0.55s var(--spring), border-color 0.45s var(--spring);
+  }
+  .bezel-core {
+    background: var(--bg-core); border-radius: 20px;
+    padding: clamp(14px, 1.8vh, 22px) clamp(16px, 1.8vw, 24px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-ambient);
+    flex: 1; display: flex; flex-direction: column;
+  }
+  .bezel-interactive { cursor: pointer; }
+  .bezel-interactive:hover { transform: translateY(-3px); border-color: var(--hairline-strong); }
+  .bezel-interactive.selected { border-color: var(--teal); background: rgba(15, 118, 110, 0.06); }
+  .bezel-interactive.selected .bezel-core { box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 16px 36px -14px rgba(15, 118, 110, 0.22); }
+
+  .bento-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(14px, 2vw, 26px); flex: 1; min-height: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 1.8vw, 24px); flex: 1; min-height: 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.2vw, 16px); }
+
+  .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 8px 10px 8px 18px; border-radius: 9999px;
+    border: 1px solid var(--hairline-strong); background: var(--ink); color: #fff;
+    font-family: var(--font-sans); font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.45s var(--spring), background-color 0.45s var(--spring), box-shadow 0.45s var(--spring);
+  }
+  .pill-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(20, 25, 23, 0.35); }
+  .pill-btn:active { transform: scale(0.98); }
+  .pill-btn--teal { background: var(--teal); border-color: transparent; }
+  .pill-btn--ocean { background: var(--ocean); border-color: transparent; }
+  .pill-btn--ghost { background: var(--bg-core); color: var(--ink); padding: 8px 16px; border: 1px solid var(--hairline-strong); }
+  .pill-btn--ghost:hover { background: var(--bg-tint); }
+  .pill-btn--ghost.active-pill { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .pill-icon {
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.18);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
+    transition: transform 0.45s var(--spring);
+  }
+  .pill-btn:hover .pill-icon { transform: translate(2px, -1px) scale(1.06); }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 700; }
+  .bar-label { min-width: 96px; color: var(--ink); }
+  .bar-track { flex: 1; height: 14px; background: var(--bg-tint); border-radius: 9999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 9999px; transition: width 0.6s var(--spring); }
+  .bar-val { min-width: 66px; text-align: right; font-family: var(--font-mono); color: var(--teal); font-size: 0.82rem; }
+
+  .kpi-box {
+    background: var(--bg-tint); border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 12px 14px; text-align: center;
+  }
+  .kpi-val { font-size: clamp(1.45rem, 2.2vw, 2.1rem); font-weight: 800; font-family: var(--font-mono); }
+  .kpi-lbl { font-size: 0.78rem; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .sim-slider { width: 100%; accent-color: var(--teal); cursor: pointer; height: 8px; }
+
+  .vf-row {
+    background: var(--bg-tint); border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  .quiz-opt {
+    padding: 13px 18px; border-radius: 16px;
+    border: 1px solid var(--hairline-strong); background: var(--bg-core);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.96rem; font-weight: 600;
+    cursor: pointer; text-align: left;
+    transition: transform 0.45s var(--spring), border-color 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .quiz-opt:hover:not(:disabled) { transform: translateX(4px); border-color: var(--teal); background: var(--teal-soft); }
+  .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+
+  .step-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-tint); border: 1px solid var(--hairline);
+    border-radius: 14px; padding: 9px 12px; font-size: 0.88rem;
+  }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: var(--teal); color: #fff; font-family: var(--font-mono);
+    font-size: 0.76rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  .island-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: min(96vw, 1180px); height: 58px;
+    background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(22px);
+    border: 1px solid var(--hairline-strong); border-radius: 9999px;
+    box-shadow: var(--shadow-island); padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 300;
+  }
+  .dock-group { display: flex; align-items: center; gap: 6px; }
+  .dots { display: flex; gap: 5px; overflow-x: auto; padding: 2px; }
+  .dot {
+    min-width: 30px; height: 30px; border-radius: 9999px;
+    border: 1px solid var(--hairline); background: transparent;
+    color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .dot:hover { background: var(--bg-shell); color: var(--ink); }
+  .dot.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .dock-btn {
+    height: 34px; padding: 0 12px; border-radius: 9999px;
+    border: 1px solid var(--hairline); background: var(--bg-core);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .dock-btn:hover { background: var(--bg-shell); transform: translateY(-1px); }
+  .dock-btn:active { transform: scale(0.97); }
+  .dock-btn--primary { background: var(--teal); color: #fff; border-color: transparent; }
+  .dock-btn--primary:hover { background: #115e59; }
+  .dock-btn--amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180,83,9,0.25); }
+  .dock-btn.active-pill { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  @media (max-width: 768px) {
+    html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
+    .deck { overflow: visible; padding-bottom: 90px; }
+    .slide { position: relative; inset: auto; display: none; padding: 18px 16px; }
+    .slide.active { display: flex; }
+    .bento-hero, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    .island-dock { width: 95vw; height: auto; padding: 8px 12px; border-radius: 24px; flex-wrap: wrap; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.08s !important; animation-duration: 0.08s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="laser-dot"></div>
+<canvas id="limCanvas"></canvas>
+
+<div class="lim-toolbar" id="limToolbar">
+  <span class="lim-drag-handle" title="Trascina">⠿ LIM</span>
+  <button class="lim-btn active" id="btnToolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+  <button class="lim-btn" id="btnToolHighlighter" onclick="setLimTool('highlighter')">🖍️ Evidenziatore</button>
+  <button class="lim-btn" id="btnToolEraser" onclick="setLimTool('eraser')">🧹 Gomma</button>
+  <div style="display:flex; gap:6px; margin:0 4px;">
+    <div class="lim-color-dot active" style="background:#b45309;" onclick="setLimColor('#b45309', this)"></div>
+    <div class="lim-color-dot" style="background:#0f766e;" onclick="setLimColor('#0f766e', this)"></div>
+    <div class="lim-color-dot" style="background:#0369a1;" onclick="setLimColor('#0369a1', this)"></div>
+    <div class="lim-color-dot" style="background:#be123c;" onclick="setLimColor('#be123c', this)"></div>
+    <div class="lim-color-dot" style="background:#141917;" onclick="setLimColor('#141917', this)"></div>
+  </div>
+  <button class="lim-btn" onclick="undoLimDraw()">↩️ Undo</button>
+  <button class="lim-btn" onclick="clearLimCanvas()">🗑️ Pulisci</button>
+  <button class="lim-btn" id="btnLimPassThrough" onclick="toggleLimPassThrough()">👆 Interagisci</button>
+  <button class="lim-btn" style="background:var(--rose-soft); color:var(--rose);" onclick="toggleLimMode()">✖ Chiudi</button>
+</div>
+
+<div class="app">
+  <div class="progress-rail"><div class="progress-fill" id="progressBar"></div></div>
+
+  <div class="deck">
+
+    <!-- SLIDE 1: COPERTINA -->
+    <section class="slide active" data-idx="0">
+      <div class="stagger" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a id="back-to-index-top" href="/#informatica" class="dock-btn">← Indice Corso</a>
+          <span class="eyebrow eyebrow--teal">Lezione 4.1 • Taste Design Edition</span>
+          <span class="eyebrow eyebrow--amber">Unità 5, L2 • pag. 231–238</span>
+        </div>
+        <button class="dock-btn dock-btn--amber" onclick="toggleLimMode()">🖍️ Lavagna LIM</button>
+      </div>
+
+      <div class="bento-hero">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:14px;">
+            <div>
+              <span class="eyebrow eyebrow--ocean">Reti Sociali, Evoluzione Web &amp; Advertising</span>
+              <h1 class="hero-title" style="margin-top:10px;">
+                Social Network, <span class="serif-italic">Web 1.0 → 3.0</span><br>&amp; Social Media Advertising
+              </h1>
+              <p style="font-size:1rem; color:var(--ink-muted); margin-top:10px; line-height:1.55;">
+                Dal manuale <em>Nuovo Informatica &amp; Impresa (Hoepli)</em>: come le aziende passano dal sito statico alla rete sociale, gestiscono la reputazione dei <strong>Prosumer</strong> e misurano il <strong>ROI</strong> delle campagne.
+              </p>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--hairline);">
+              <span style="font-size:0.86rem; color:var(--ink-muted);"><em>"Chi decide oggi la reputazione di un'azienda: il suo slogan o i commenti in rete?"</em></span>
+              <button class="pill-btn pill-btn--teal" onclick="nextSlide()">
+                <span>Inizia la Lezione</span>
+                <span class="pill-icon">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px; justify-content:space-between;">
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--ocean); font-size:1rem;">🕸️ 1. Social Network, Media &amp; SNA</strong>
+                <span class="eyebrow">pag. 231–232</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);">Differenza tra <strong>Social Network</strong> e <strong>Social Media</strong>, i 3 requisiti dei <strong>SNS</strong> e la <strong>Social Network Analysis</strong>.</p>
+            </div>
+          </div>
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--teal); font-size:1rem;">🧬 2. Dal Web 1.0 al Web Semantico</strong>
+                <span class="eyebrow">pag. 233–235</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);">Broadcast statico, <strong>CMS</strong> (1.5), <strong>Wiki, Feed &amp; RSS</strong> (2.0) fino al <strong>Web 3.0 Semantico</strong>.</p>
+            </div>
+          </div>
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--amber); font-size:1rem;">📣 3. Alkemy, Prosumer &amp; Ads</strong>
+                <span class="eyebrow">pag. 235–238</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);">Studio <strong>Alkemy</strong>, <strong>marketing collaborativo</strong>, pubblicità mirata senza costi fissi e simulatore ROI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: SOCIAL NETWORK VS SOCIAL MEDIA & SNA -->
+    <section class="slide" data-idx="1">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--ocean">Unità 5 • L2 • pag. 231–232</span>
+          <h2 class="slide-title"><span class="serif-italic">Social Network</span> vs Social Media &amp; SNA</h2>
+        </div>
+        <span class="eyebrow eyebrow--amber">Nodi, Relazioni &amp; Classifica Globale</span>
+      </div>
+
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="bezel-shell stagger">
+            <div class="bezel-core" style="gap:6px;">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--ocean);">🕸️ Definizioni e Distinzione (prof. A. Ceron)</h3>
+              <ul style="font-size:0.86rem; color:var(--ink-muted); padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                <li><strong>Social Network:</strong> rete di <strong>nodi</strong> (persone, aziende) uniti da <strong>relazioni</strong>. Sul web si chiamano <strong>SNS</strong> (<em>Social Network Sites</em>).</li>
+                <li><strong>Social Media:</strong> sottoinsieme dedicato alla creazione e condivisione di contenuti degli utenti.</li>
+                <li><strong>3 Requisiti:</strong> (1) profili specifici, (2) legami simmetrici/asimmetrici, (3) comunicazione interattiva.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:6px;">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--teal);">📐 Social Network Analysis (SNA) — pag. 232</h3>
+              <p style="font-size:0.86rem; color:var(--ink-muted); line-height:1.5;">
+                Sviluppata ad Harvard negli anni '70 con <strong>teoria dei grafi</strong> e <strong>algebra delle matrici</strong>: studia la forma della rete (unità base: la <strong>coppia</strong>) e classifica le reti per <strong>temi e interessi</strong> (lavoro, economia, comunità virtuali).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="font-size:1.08rem; font-weight:800; color:var(--amber);">📊 Utenti Attivi Mensili (2024, pag. 232)</h3>
+              <span class="eyebrow eyebrow--amber">Milioni</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px; flex:1; justify-content:center;">
+              <div class="bar-row"><span class="bar-label">Facebook</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:var(--ocean);"></div></div><span class="bar-val">3.065 M</span></div>
+              <div class="bar-row"><span class="bar-label">YouTube</span><div class="bar-track"><div class="bar-fill" style="width:82%; background:var(--rose);"></div></div><span class="bar-val">2.504 M</span></div>
+              <div class="bar-row"><span class="bar-label">Instagram</span><div class="bar-track"><div class="bar-fill" style="width:65%; background:var(--amber);"></div></div><span class="bar-val">2.000 M</span></div>
+              <div class="bar-row"><span class="bar-label">WhatsApp</span><div class="bar-track"><div class="bar-fill" style="width:65%; background:var(--emerald);"></div></div><span class="bar-val">2.000 M</span></div>
+              <div class="bar-row"><span class="bar-label">TikTok</span><div class="bar-track"><div class="bar-fill" style="width:52%; background:var(--teal);"></div></div><span class="bar-val">1.582 M</span></div>
+              <div class="bar-row"><span class="bar-label">WeChat</span><div class="bar-track"><div class="bar-fill" style="width:44%; background:#059669;"></div></div><span class="bar-val">1.343 M</span></div>
+              <div class="bar-row"><span class="bar-label">Messenger</span><div class="bar-track"><div class="bar-fill" style="width:33%; background:#0284c7;"></div></div><span class="bar-val">1.010 M</span></div>
+              <div class="bar-row"><span class="bar-label">Telegram</span><div class="bar-track"><div class="bar-fill" style="width:29%; background:#0ea5e9;"></div></div><span class="bar-val">900 M</span></div>
+            </div>
+            <div style="font-size:0.82rem; color:var(--ink-muted); background:var(--bg-tint); padding:8px 12px; border-radius:12px;">
+              💡 <strong>Perché si usano (pag. 232):</strong> ~50% per restare in contatto con amici/familiari; 38,5% per il tempo libero.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: DAL WEB 1.0 AL WEB 3.0 SEMANTICO -->
+    <section class="slide" data-idx="2">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--teal">Unità 5 • L2 • pag. 233–235</span>
+          <h2 class="slide-title">Dal Web 1.0 al <span class="serif-italic">Web 3.0 Semantico</span></h2>
+        </div>
+        <span class="eyebrow">Tocca una generazione alla LIM</span>
+      </div>
+
+      <div class="grid-4 stagger">
+        <div class="bezel-shell bezel-interactive selected" id="webCard-0" onclick="selectWebGen(0)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <span class="eyebrow eyebrow--ocean" style="align-self:flex-start;">Web 1.0</span>
+            <div style="font-weight:800; color:var(--ocean); font-size:1.05rem; margin-top:6px;">Broadcast Statico</div>
+            <div style="font-size:0.8rem; color:var(--ink-subtle);">HTML statico • fino al 1995</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="webCard-1" onclick="selectWebGen(1)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <span class="eyebrow eyebrow--amber" style="align-self:flex-start;">Web 1.5</span>
+            <div style="font-weight:800; color:var(--amber); font-size:1.05rem; margin-top:6px;">CMS &amp; Database</div>
+            <div style="font-size:0.8rem; color:var(--ink-subtle);">Siti dinamici, forum, blog</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="webCard-2" onclick="selectWebGen(2)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <span class="eyebrow eyebrow--emerald" style="align-self:flex-start;">Web 2.0</span>
+            <div style="font-weight:800; color:var(--emerald); font-size:1.05rem; margin-top:6px;">Partecipazione</div>
+            <div style="font-size:0.8rem; color:var(--ink-subtle);">Social, Wiki, Feed &amp; RSS</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="webCard-3" onclick="selectWebGen(3)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <span class="eyebrow eyebrow--teal" style="align-self:flex-start;">Web 3.0</span>
+            <div style="font-weight:800; color:var(--teal); font-size:1.05rem; margin-top:6px;">Web Semantico</div>
+            <div style="font-size:0.8rem; color:var(--ink-subtle);">Dati capiti dalle macchine + IA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bezel-shell stagger" style="flex:1; min-height:0;">
+        <div class="bezel-core" style="display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:stretch;">
+          <div style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
+            <span class="eyebrow eyebrow--ocean" id="webBadge" style="align-self:flex-start;">Generazione 1 • pag. 233</span>
+            <h3 style="font-size:1.4rem; font-weight:800; color:var(--ocean);" id="webTitle">Web 1.0: Documenti HTML Statici (Modello Broadcast)</h3>
+            <p style="font-size:0.95rem; color:var(--ink-muted); line-height:1.55;" id="webDesc">
+              Ipertesti statici in HTML a senso unico, simili a TV, radio o stampa: l'utente legge soltanto. Nel 1995 termina il finanziamento pubblico della rete NSFNET e Internet si apre alle imprese private.
+            </p>
+          </div>
+          <div style="background:var(--bg-tint); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+            <div style="font-weight:800; color:var(--amber); font-size:0.98rem;">📖 Parole Chiave dal Manuale</div>
+            <div id="webKeywords" style="font-size:0.9rem; color:var(--ink); line-height:1.55;">
+              • <strong>HTML:</strong> linguaggio a marcatori per le pagine web.<br>
+              • <strong>NSFNET (1985–1995):</strong> dorsale accademica prima della privatizzazione.<br>
+              • <strong>Ruolo utente:</strong> puro spettatore / sola consultazione.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: STUDIO ALKEMY & PROSUMER -->
+    <section class="slide" data-idx="3">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--amber">Unità 5 • L2 • pag. 235</span>
+          <h2 class="slide-title">Le Aziende Italiane: <span class="serif-italic">Studio Alkemy</span> &amp; Prosumer</h2>
+        </div>
+        <span class="eyebrow eyebrow--ocean">Il Sole 24 Ore • 2018 → 2024</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="font-size:1.12rem; font-weight:800; color:var(--amber);">📈 Digital Transformation Index (Alkemy)</h3>
+              <p style="font-size:0.86rem; color:var(--ink-muted); margin-top:4px;">Solo il <strong>28%</strong> delle società italiane quotate è pienamente digitale; il <strong>72%</strong> non ha ancora una strategia integrata.</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:9px; flex:1; justify-content:center;">
+              <div style="background:var(--rose-soft); border-radius:14px; padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:800; color:var(--rose); font-size:0.9rem;">
+                  <span>1. No / Poor digital</span>
+                  <span style="font-family:var(--font-mono);">34% → 21% → 12%</span>
+                </div>
+                <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:2px;">Presenza digitale assente o minima, senza canali online attivi.</div>
+              </div>
+              <div style="background:var(--amber-soft); border-radius:14px; padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:800; color:var(--amber); font-size:0.9rem;">
+                  <span>2. Segregated digital</span>
+                  <span style="font-family:var(--font-mono);">55% → 53% → 60%</span>
+                </div>
+                <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:2px;">Canali digitali usati a compartimenti stagni, senza visione unica.</div>
+              </div>
+              <div style="background:var(--emerald-soft); border-radius:14px; padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:800; color:var(--emerald); font-size:0.9rem;">
+                  <span>3. Full / Integrated digital</span>
+                  <span style="font-family:var(--font-mono);">11% → 26% → 28%</span>
+                </div>
+                <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:2px;">Sito, social, dati CRM e modello di business integrati al 100%.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div>
+              <span class="eyebrow eyebrow--emerald">Rivoluzione del Cliente</span>
+              <h3 style="font-size:1.22rem; font-weight:800; color:var(--ink); margin-top:8px;">Da Spettatore a <span class="serif-italic">Prosumer</span></h3>
+              <p style="font-size:0.88rem; color:var(--ink-muted); margin-top:4px;">Con il Web 2.0 nasce la variabile decisiva per le aziende: la <strong>reputazione online</strong>.</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; flex:1; justify-content:center;">
+              <div style="background:var(--ocean-soft); border-radius:14px; padding:12px 14px;">
+                <div style="font-weight:800; color:var(--ocean); font-size:1rem;">🎬 SpettAutore / Prosumer</div>
+                <div style="font-size:0.86rem; color:var(--ink-muted); margin-top:3px;"><em>Producer + Consumer:</em> crea contenuti, foto, video e suggerisce miglioramenti ai prodotti.</div>
+              </div>
+              <div style="background:var(--teal-soft); border-radius:14px; padding:12px 14px;">
+                <div style="font-weight:800; color:var(--teal); font-size:1rem;">💬 CommentAutore</div>
+                <div style="font-size:0.86rem; color:var(--ink-muted); margin-top:3px;">Discute pubblicamente di brand e prodotti su recensioni e social influenzando altri acquirenti.</div>
+              </div>
+            </div>
+            <div style="font-size:0.84rem; color:var(--emerald); background:var(--emerald-soft); padding:9px 12px; border-radius:12px;">
+              🎯 <strong>Caso EcoPack S.p.A.:</strong> le recensioni B2B trasformano i clienti soddisfatti in ambasciatori del brand.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: MARKETING COLLABORATIVO & SOCIAL MEDIA ADVERTISING -->
+    <section class="slide" data-idx="4">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--emerald">Unità 5 • L2 • pag. 236</span>
+          <h2 class="slide-title">Marketing Collaborativo &amp; <span class="serif-italic">Social Media Advertising</span></h2>
+        </div>
+        <span class="eyebrow eyebrow--amber">Relazioni Orizzontali &amp; Budget</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="font-size:1.18rem; font-weight:800; color:var(--teal);">🤝 Marketing Collaborativo</h3>
+              <p style="font-size:0.9rem; color:var(--ink-muted); margin-top:6px;">
+                I social favoriscono <strong>relazioni orizzontali</strong> (consumatore ↔ consumatore) in cui la community valuta prodotti e servizi prima dell'acquisto.
+              </p>
+              <div style="margin-top:10px; background:var(--teal-soft); border-radius:14px; padding:12px 14px;">
+                <div style="font-weight:800; color:var(--teal); font-size:0.94rem;">📍 Caso dal libro: Foursquare</div>
+                <p style="font-size:0.85rem; color:var(--ink-muted); margin-top:4px;">
+                  App dedicata alle recensioni sui luoghi d'interesse: i recensori vengono talvolta premiati in base al numero di recensioni e alla loro utilità.
+                </p>
+              </div>
+            </div>
+            <div style="background:var(--bg-tint); border-radius:12px; padding:10px 12px; font-size:0.84rem; color:var(--ink);">
+              🌍 <strong>Platea Social (1º sem. 2025, pag. 236):</strong> Facebook &gt;3,1 mld • YouTube &gt;2,5 mld • Instagram 2 mld • WhatsApp &gt;2 mld.
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="font-size:1.18rem; font-weight:800; color:var(--ocean);">📣 Social Media Advertising</h3>
+              <ul style="font-size:0.88rem; color:var(--ink-muted); padding-left:18px; margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                <li><strong>Zero costi fissi:</strong> l'azienda fissa un <strong>budget prestabilito</strong> proporzionale alle visualizzazioni/click.</li>
+                <li><strong>Pubblico profilato:</strong> comunicazione personalizzata <strong>one-to-one</strong>.</li>
+                <li><strong>Monitoraggio immediato:</strong> risultati in tempo reale per ottimizzare le offerte.</li>
+                <li><strong>Traffico al sito:</strong> porta visitatori sul sito (dove compilano il modulo preventivi!) aumentando la <strong>fidelizzazione</strong>.</li>
+              </ul>
+            </div>
+            <div style="background:var(--amber-soft); border-radius:12px; padding:10px 12px; font-size:0.84rem; color:var(--amber);">
+              ⚠️ <strong>Condizione di successo (pag. 236):</strong> attirare visite funziona solo se l'azienda soddisfa davvero i clienti alzando la qualità del servizio!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: SIMULATORE BUDGET SOCIAL & ROI -->
+    <section class="slide" data-idx="5">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--ocean">Simulatore Economico LIM • AFM &amp; RIM</span>
+          <h2 class="slide-title">Dal Budget Social al <span class="serif-italic">ROI</span>: Simulazione EcoPack</h2>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="pill-btn pill-btn--ghost" onclick="setSimPreset(150, 6, 30, 1200)">Micro (150 €)</button>
+          <button class="pill-btn pill-btn--ghost active-pill" onclick="setSimPreset(300, 12, 30, 1200)">EcoPack Base (300 €)</button>
+          <button class="pill-btn pill-btn--ghost" onclick="setSimPreset(600, 20, 35, 1800)">Export RIM (600 €)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-around; gap:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem;">
+                <span>💰 Budget Campagna Social (€)</span>
+                <span style="color:var(--ocean); font-family:var(--font-mono);" id="valBudget">300 €</span>
+              </div>
+              <input type="range" min="50" max="1500" step="50" value="300" id="slBudget" class="sim-slider" oninput="updateAdSim()">
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem;">
+                <span>📩 Lead / Preventivi ricevuti</span>
+                <span style="color:var(--amber); font-family:var(--font-mono);" id="valLeads">12 lead</span>
+              </div>
+              <input type="range" min="2" max="50" step="1" value="12" id="slLeads" class="sim-slider" oninput="updateAdSim()">
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem;">
+                <span>🤝 Tasso di Chiusura Ordini (%)</span>
+                <span style="color:var(--emerald); font-family:var(--font-mono);" id="valClose">30%</span>
+              </div>
+              <input type="range" min="5" max="80" step="5" value="30" id="slClose" class="sim-slider" oninput="updateAdSim()">
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem;">
+                <span>📦 Valore Medio Ordine B2B (€)</span>
+                <span style="color:var(--teal); font-family:var(--font-mono);" id="valAov">1.200 €</span>
+              </div>
+              <input type="range" min="200" max="3000" step="100" value="1200" id="slAov" class="sim-slider" oninput="updateAdSim()">
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1; align-content:center;">
+              <div class="kpi-box"><div class="kpi-lbl">Costo per Lead (CPL)</div><div class="kpi-val" style="color:var(--ocean);" id="outCpl">25,00 €</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">Ordini Stimati</div><div class="kpi-val" style="color:var(--amber);" id="outOrders">3,6</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">Fatturato Atteso</div><div class="kpi-val" style="color:var(--emerald);" id="outRev">4.320 €</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">ROI Campagna</div><div class="kpi-val" style="color:var(--teal);" id="outRoi">+1.340%</div></div>
+            </div>
+            <div style="background:var(--teal-soft); border-radius:12px; padding:10px 14px; font-size:0.86rem; color:var(--ink);">
+              📊 <strong>Ponte Laboratorio 4:</strong> costruiremo queste stesse formule dentro <strong>Google Fogli</strong> collegate alle risposte del sito EcoPack!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: VERO O FALSO DAL LIBRO (PAG. 238) -->
+    <section class="slide" data-idx="6">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--amber">Verifica dal Libro • pag. 238</span>
+          <h2 class="slide-title">Vero o Falso alla LIM? <span class="serif-italic">(Pag. 238)</span></h2>
+        </div>
+        <button class="dock-btn" onclick="resetVF()">↺ Ripristina</button>
+      </div>
+
+      <div class="bezel-shell stagger" style="flex:1; min-height:0;">
+        <div class="bezel-core" id="vfContainer" style="justify-content:center; gap:9px;"></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: CHECKPOINT QUIZ (PAG. 238) -->
+    <section class="slide" data-idx="7">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--emerald">Verifica delle Conoscenze • pag. 238</span>
+          <h2 class="slide-title">Checkpoint in Classe: <span class="serif-italic">5 Domande dal Manuale</span></h2>
+        </div>
+        <span class="eyebrow eyebrow--amber" id="quizCounterBadge">Domanda 1 di 5</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:12px;">
+            <div>
+              <span class="eyebrow eyebrow--ocean" id="quizCat"></span>
+              <h3 style="font-size:1.38rem; font-weight:800; line-height:1.35; margin-top:12px; color:var(--ink);" id="quizQuestion"></h3>
+            </div>
+            <div id="quizFeedbackBox" style="font-size:0.94rem; line-height:1.5; padding:12px 14px; border-radius:14px; display:none;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <button class="pill-btn pill-btn--ghost" onclick="prevQuizQuestion()">◀ Precedente</button>
+              <button class="pill-btn pill-btn--teal" onclick="nextQuizQuestion()"><span>Successiva</span><span class="pill-icon">→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:center; gap:10px;" id="quizOptionsBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: PONTE VERSO IL LABORATORIO 4 -->
+    <section class="slide" data-idx="8">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--emerald">Ponte Operativo • Laboratorio 4</span>
+          <h2 class="slide-title">Prossima Ora al PC: <span class="serif-italic">Dashboard Marketing &amp; Social</span></h2>
+        </div>
+        <span class="eyebrow eyebrow--amber">70 minuti operativi</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="font-size:1.18rem; font-weight:800; color:var(--ocean);">Chiudiamo il Cerchio Digitale di EcoPack</h3>
+              <p style="font-size:0.9rem; color:var(--ink-muted); margin-top:4px;">Trasformiamo i preventivi di <code>Registro Preventivi EcoPack</code> in decisioni aziendali:</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; flex:1; justify-content:center;">
+              <div class="step-chip"><span class="step-num">1</span><span><strong>Pagina <code>Community &amp; Social</code>:</strong> 3 recensioni Prosumer, link social, video YouTube e campione gratuito.</span></div>
+              <div class="step-chip"><span class="step-num">2</span><span><strong>Mini-CRM (8 preventivi):</strong> colonna valore e menu a discesa <em>Stato Pratica</em>.</span></div>
+              <div class="step-chip"><span class="step-num">3</span><span><strong>Scheda <code>Dashboard Marketing</code>:</strong> formule <code>CONTA.SE</code>, <code>SOMMA.SE</code> e 2 grafici automatici.</span></div>
+              <div class="step-chip"><span class="step-num">4</span><span><strong>Simulatore Social Ads &amp; ROI:</strong> calcolo CPL, fatturato, <code>=SE(...)</code> e colori condizionali.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:14px;">
+            <div>
+              <span class="eyebrow eyebrow--teal">Sintesi Unità 5, L2</span>
+              <h3 style="font-size:1.35rem; font-weight:800; color:var(--ink); margin-top:10px;">Cosa Portiamo a Casa</h3>
+              <ul style="font-size:0.9rem; color:var(--ink-muted); padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:5px;">
+                <li>I social network sono reti di <strong>nodi e relazioni</strong> studiate dalla <strong>SNA</strong>.</li>
+                <li>Il Web si evolve da vetrina (1.0) a partecipazione (2.0) fino al <strong>Web Semantico (3.0)</strong>.</li>
+                <li>Il <strong>Social Media Advertising</strong> non ha costi fissi e porta traffico misurabile al sito.</li>
+              </ul>
+            </div>
+
+            <div style="background:var(--emerald-soft); border-radius:18px; padding:14px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;">
+              <div style="font-weight:800; color:var(--emerald); font-size:0.96rem;">📌 Scheda Operativa Laboratorio 4 (70 min)</div>
+              <a id="btn-vai-lab4" href="/informatica/web/laboratorio-4-google-sites.html" class="pill-btn pill-btn--teal">
+                <span>Apri Laboratorio 4</span>
+                <span class="pill-icon">↗</span>
+              </a>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <a id="btn-back-class" href="/#informatica" class="pill-btn pill-btn--ghost">← Torna alla Classe</a>
+              <button class="pill-btn pill-btn--ghost" onclick="goToSlide(0)">↺ Rivedi dalla Slide 1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="island-dock">
+    <div class="dock-group">
+      <a id="back-to-index-dock" href="/#informatica" class="dock-btn" title="Torna all'Indice">🏠 Indice</a>
+      <button class="dock-btn" onclick="prevSlide()" title="Slide precedente">◀</button>
+      <button class="dock-btn dock-btn--primary" onclick="nextSlide()" title="Slide successiva">Avanti ▶</button>
+    </div>
+
+    <div class="dots" id="dockDots"></div>
+
+    <div class="dock-group">
+      <button class="dock-btn dock-btn--amber" onclick="toggleLimMode()" title="Lavagna LIM (W/D)">✏️ LIM</button>
+      <button class="dock-btn" id="btnLaserToggle" onclick="toggleLaser()" title="Laser (L)">🔴 Laser</button>
+      <button class="dock-btn" onclick="toggleFullScreen()" title="Schermo Intero (F11)">⛶</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+let curSlide = 0;
+const totalSlides = 9;
+const slides = document.querySelectorAll('.slide');
+const progressBar = document.getElementById('progressBar');
+const dotsContainer = document.getElementById('dockDots');
+
+slides.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.textContent = i + 1;
+  d.title = `Vai a slide ${i + 1}`;
+  d.onclick = () => goToSlide(i);
+  dotsContainer.appendChild(d);
+});
+
+function updateDeck() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === curSlide));
+  document.querySelectorAll('#dockDots .dot').forEach((d, i) => d.classList.toggle('active', i === curSlide));
+  if (progressBar) progressBar.style.transform = `scaleX(${(curSlide + 1) / totalSlides})`;
+}
+function nextSlide() { if (curSlide < totalSlides - 1) { curSlide++; updateDeck(); } }
+function prevSlide() { if (curSlide > 0) { curSlide--; updateDeck(); } }
+function goToSlide(n) { if (n >= 0 && n < totalSlides) { curSlide = n; updateDeck(); } }
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+  else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+  else if (e.key === 'l' || e.key === 'L') toggleLaser();
+  else if (e.key === 'w' || e.key === 'W' || e.key === 'd' || e.key === 'D') toggleLimMode();
+  else if (!isNaN(parseInt(e.key)) && parseInt(e.key) >= 1 && parseInt(e.key) <= 9) goToSlide(parseInt(e.key) - 1);
+});
+
+let laserActive = false;
+const laserDot = document.getElementById('laser-dot');
+function toggleLaser() {
+  laserActive = !laserActive;
+  document.body.classList.toggle('laser-on', laserActive);
+  const btn = document.getElementById('btnLaserToggle');
+  if (btn) btn.classList.toggle('active-pill', laserActive);
+}
+window.addEventListener('mousemove', (e) => {
+  if (laserActive && laserDot) { laserDot.style.left = e.clientX + 'px'; laserDot.style.top = e.clientY + 'px'; }
+});
+function toggleFullScreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+// SLIDE 3: Web 1.0 -> 3.0
+const webGens = [
+  {
+    badge: 'Generazione 1 • pag. 233', color: 'var(--ocean)',
+    title: 'Web 1.0: Documenti HTML Statici (Modello Broadcast)',
+    desc: "Ipertesti statici in HTML a senso unico, simili a TV, radio o stampa: l'utente legge soltanto. Nel 1995 termina il finanziamento pubblico della rete NSFNET e Internet si apre alle imprese private.",
+    kw: "• <strong>HTML:</strong> linguaggio a marcatori per le pagine web.<br>• <strong>NSFNET (1985–1995):</strong> dorsale accademica prima della privatizzazione.<br>• <strong>Ruolo utente:</strong> puro spettatore / sola consultazione."
+  },
+  {
+    badge: 'Generazione 2 • pag. 233', color: 'var(--amber)',
+    title: 'Web 1.5: Database, CMS e Primi Siti Dinamici',
+    desc: "L'integrazione dei database e la nascita dei CMS (Content Management System) permettono di aggiornare i siti dinamicamente: arrivano forum, blog e motori/portali di ricerca per parole chiave.",
+    kw: "• <strong>CMS:</strong> software di gestione contenuti senza riscrivere ogni pagina a mano.<br>• <strong>Strumenti:</strong> forum di discussione, primi blog, portali di ricerca.<br>• <strong>Passaggio chiave:</strong> dal file statico alla pagina generata da database."
+  },
+  {
+    badge: 'Generazione 3 • pag. 233–234', color: 'var(--emerald)',
+    title: 'Web 2.0: Condivisione, Social, Wiki & Feed RSS',
+    desc: "Il Web diventa partecipativo: gli utenti creano contenuti su social network, blog, podcast e Wiki collaborativi (es. Wikipedia). Con i Feed (XML/RSS) gli aggiornamenti arrivano direttamente all'utente.",
+    kw: "• <strong>WIKI:</strong> ipertesto modificabile in modo collaborativo dagli utenti.<br>• <strong>FEED &amp; RSS:</strong> RDF Site Summary / Really Simple Syndication (basato su XML e RDF).<br>• <strong>Nota tecnica:</strong> stesso TCP/IP + HTTP, cambia il ruolo attivo dell'utente."
+  },
+  {
+    badge: 'Generazione 4 • pag. 234–235', color: 'var(--teal)',
+    title: 'Web 3.0: Web Semantico, Dati Strutturati & IA',
+    desc: "Il Web semantico associa significati ai dati in modo che siano comprensibili ed elaborabili direttamente dai programmi (macchine), non solo letti dalle persone.",
+    kw: "• <strong>Significato leggibile dalle macchine:</strong> schemi dati e metadati strutturati.<br>• <strong>Esempio pratico:</strong> assistenti AI e motori di ricerca che estraggono prezzi, orari e recensioni.<br>• <strong>Vantaggio B2B:</strong> automazione intelligente e risposte precise."
+  }
+];
+function selectWebGen(idx) {
+  [0, 1, 2, 3].forEach(i => document.getElementById(`webCard-${i}`).classList.toggle('selected', i === idx));
+  const g = webGens[idx];
+  document.getElementById('webBadge').textContent = g.badge;
+  const t = document.getElementById('webTitle');
+  t.textContent = g.title;
+  t.style.color = g.color;
+  document.getElementById('webDesc').textContent = g.desc;
+  document.getElementById('webKeywords').innerHTML = g.kw;
+}
+
+// SLIDE 6: Simulatore ROI
+function setSimPreset(budget, leads, closePct, aov) {
+  document.getElementById('slBudget').value = budget;
+  document.getElementById('slLeads').value = leads;
+  document.getElementById('slClose').value = closePct;
+  document.getElementById('slAov').value = aov;
+  updateAdSim();
+}
+function updateAdSim() {
+  const b = Number(document.getElementById('slBudget').value);
+  const l = Number(document.getElementById('slLeads').value);
+  const c = Number(document.getElementById('slClose').value);
+  const aov = Number(document.getElementById('slAov').value);
+  document.getElementById('valBudget').textContent = b.toLocaleString('it-IT') + ' €';
+  document.getElementById('valLeads').textContent = l + ' lead';
+  document.getElementById('valClose').textContent = c + '%';
+  document.getElementById('valAov').textContent = aov.toLocaleString('it-IT') + ' €';
+  const cpl = b / l;
+  const orders = l * (c / 100);
+  const rev = orders * aov;
+  const roi = ((rev - b) / b) * 100;
+  document.getElementById('outCpl').textContent = cpl.toFixed(2).replace('.', ',') + ' €';
+  document.getElementById('outOrders').textContent = orders.toFixed(1).replace('.', ',');
+  document.getElementById('outRev').textContent = Math.round(rev).toLocaleString('it-IT') + ' €';
+  document.getElementById('outRoi').textContent = (roi >= 0 ? '+' : '') + Math.round(roi).toLocaleString('it-IT') + '%';
+}
+updateAdSim();
+
+// SLIDE 7: Vero / Falso (pag. 238)
+const vfItems = [
+  { s: '1. La SNA (Social Network Analysis) è la disciplina che studia le reti sociali.', ans: true, exp: 'Vero! Analizza nodi, relazioni e struttura della rete (pag. 231–232).' },
+  { s: '2. Secondo la SNA, la società è formata da un intreccio complesso di attori.', ans: true, exp: 'Vero! Gli attori (individui, gruppi, istituzioni) sono i nodi collegati da relazioni.' },
+  { s: '3. Le reti sociali possono essere classificate in base al contesto tecnologico.', ans: false, exp: 'Falso! Nel libro (pag. 232 & 237) la SNA le classifica in base a temi e interessi (lavoro, famiglia, economia, ecc.).' },
+  { s: '4. Nel Web 2.0 iniziano a fare la loro comparsa i CMS.', ans: false, exp: 'Falso! I CMS (Content Management System) compaiono già nel Web 1.5 (pag. 233).' },
+  { s: '5. Con Web semantico si intende la comunicazione di significati agli utenti.', ans: false, exp: 'Falso! Il Web semantico rende i significati riconoscibili ed elaborabili dalle macchine/programmi (pag. 234).' }
+];
+function resetVF() {
+  const box = document.getElementById('vfContainer'); box.innerHTML = '';
+  vfItems.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'vf-row';
+    row.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-weight:700; font-size:0.95rem;">${item.s}</span>
+        <div style="display:flex; gap:6px;">
+          <button class="dock-btn" id="vfT-${i}" onclick="answerVF(${i}, true)">✓ Vero</button>
+          <button class="dock-btn" id="vfF-${i}" onclick="answerVF(${i}, false)">✕ Falso</button>
+        </div>
+      </div>
+      <div id="vfFb-${i}" style="display:none; font-size:0.84rem; padding:6px 10px; border-radius:10px; font-weight:600;"></div>
+    `;
+    box.appendChild(row);
+  });
+}
+function answerVF(i, chosen) {
+  const item = vfItems[i];
+  const ok = chosen === item.ans;
+  document.getElementById(`vfT-${i}`).disabled = true;
+  document.getElementById(`vfF-${i}`).disabled = true;
+  const fb = document.getElementById(`vfFb-${i}`);
+  fb.style.display = 'block';
+  fb.style.background = ok ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+  fb.style.color = ok ? 'var(--emerald)' : 'var(--rose)';
+  fb.textContent = (ok ? '✅ Esatto! ' : '❌ Attenzione: ') + item.exp;
+}
+resetVF();
+
+// SLIDE 8: Quiz Scelta Multipla (pag. 238)
+const quizQuestions = [
+  { cat: 'Definizioni (pag. 232 & 238)', q: "Che cosa significa l'acronimo SNS?", options: [{ t: 'Social Network System', c: false }, { t: 'Social Network Sites', c: true }, { t: 'Social Neworks Sites', c: false }, { t: 'Social Network Size', c: false }], exp: 'SNS sta per Social Network Sites, il termine più preciso per indicare le piattaforme social sul Web.' },
+  { cat: 'Analisi delle Reti (pag. 231 & 238)', q: "Che cosa significa l'acronimo SNA?", options: [{ t: 'Social Network Analysis', c: true }, { t: 'System Network Analysis', c: false }, { t: 'System Network Advertising', c: false }, { t: 'Social Network Advertising', c: false }], exp: 'SNA = Social Network Analysis, la disciplina che studia nodi e relazioni delle reti sociali.' },
+  { cat: 'Strumenti Web (pag. 238)', q: 'Quale tra i seguenti siti NON permette lo scambio diretto di informazioni tra utenti?', options: [{ t: 'Forum', c: false }, { t: 'Newsgroup', c: false }, { t: 'Motori di ricerca', c: true }, { t: 'Blog', c: false }], exp: 'Forum, newsgroup e blog sono pensati per il dialogo tra utenti; i motori di ricerca indicizzano e restituiscono risultati.' },
+  { cat: 'Studio Alkemy (pag. 235 & 238)', q: 'Quale tra le seguenti NON è una fase dello studio di Alkemy sulle aziende italiane?', options: [{ t: 'Segregated digital', c: false }, { t: 'Full digital', c: false }, { t: 'Advanced digital', c: true }, { t: 'No digital / poor digital', c: false }], exp: 'Le 3 fasi dello studio Alkemy sono: No/Poor digital, Segregated digital e Full (Integrated) digital.' },
+  { cat: 'Social Media Advertising (pag. 236 & 238)', q: 'Quale delle seguenti affermazioni sul Social Media Advertising è FALSA?', options: [{ t: 'Prevede costi fissi', c: true }, { t: 'Prevede un budget prestabilito', c: false }, { t: 'Il budget è proporzionale al numero di visualizzazioni', c: false }, { t: 'È un tipo di comunicazione one-to-one', c: false }], exp: 'Il Social Media Advertising NON prevede costi fissi: l’azienda fissa un budget proporzionale alle visualizzazioni verso un pubblico profilato.' }
+];
+let curQIdx = 0;
+function renderQuiz() {
+  const q = quizQuestions[curQIdx];
+  document.getElementById('quizCounterBadge').textContent = `Domanda ${curQIdx + 1} di ${quizQuestions.length}`;
+  document.getElementById('quizCat').textContent = q.cat;
+  document.getElementById('quizQuestion').textContent = q.q;
+  const fb = document.getElementById('quizFeedbackBox'); fb.style.display = 'none';
+  const box = document.getElementById('quizOptionsBox'); box.innerHTML = '';
+  q.options.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<strong>${['A', 'B', 'C', 'D'][oi]}.</strong> ${opt.t}`;
+    btn.onclick = () => {
+      box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      btn.classList.add(opt.c ? 'correct' : 'wrong');
+      fb.style.display = 'block';
+      fb.style.background = opt.c ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+      fb.style.color = opt.c ? 'var(--emerald)' : 'var(--rose)';
+      fb.innerHTML = `${opt.c ? '🎉 <strong>Corretto!</strong>' : '❌ <strong>Non esatto.</strong>'} ${q.exp}`;
+    };
+    box.appendChild(btn);
+  });
+}
+function nextQuizQuestion() { curQIdx = (curQIdx + 1) % quizQuestions.length; renderQuiz(); }
+function prevQuizQuestion() { curQIdx = (curQIdx - 1 + quizQuestions.length) % quizQuestions.length; renderQuiz(); }
+renderQuiz();
+
+// Lavagna LIM
+const limCanvas = document.getElementById('limCanvas');
+const limCtx = limCanvas.getContext('2d');
+const limToolbar = document.getElementById('limToolbar');
+let limActive = false, limPassThrough = false, limDrawing = false;
+let limTool = 'pen', limColor = '#b45309', limDrawHistory = [], curStroke = [];
+
+function resizeLimCanvas() { limCanvas.width = window.innerWidth; limCanvas.height = window.innerHeight; redrawLimCanvas(); }
+window.addEventListener('resize', resizeLimCanvas); resizeLimCanvas();
+function toggleLimMode() { limActive = !limActive; limCanvas.classList.toggle('active', limActive); limToolbar.classList.toggle('show', limActive); if (limActive) resizeLimCanvas(); }
+function setLimTool(tool) {
+  limTool = tool;
+  document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+  document.getElementById('btnToolHighlighter').classList.toggle('active', tool === 'highlighter');
+  document.getElementById('btnToolEraser').classList.toggle('active', tool === 'eraser');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function setLimColor(color, el) {
+  limColor = color;
+  document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (limTool === 'eraser') setLimTool('pen');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function toggleLimPassThrough() {
+  limPassThrough = !limPassThrough;
+  limCanvas.classList.toggle('pass-through', limPassThrough);
+  const b = document.getElementById('btnLimPassThrough');
+  b.classList.toggle('active', limPassThrough);
+  b.textContent = limPassThrough ? '✏️ Torna a Scrivere' : '👆 Interagisci';
+}
+function getLimCanvasPos(cx, cy) { const r = limCanvas.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
+function startLimDraw(x, y) {
+  if (limPassThrough) return; limDrawing = true;
+  curStroke = [{ x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) }];
+  drawLimSegment(x, y, x, y, curStroke[0]);
+}
+function moveLimDraw(x, y) {
+  if (!limDrawing || limPassThrough) return;
+  const last = curStroke[curStroke.length - 1];
+  const pt = { x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) };
+  curStroke.push(pt); drawLimSegment(last.x, last.y, x, y, pt);
+}
+function stopLimDraw() { if (limDrawing && curStroke.length > 0) limDrawHistory.push([...curStroke]); limDrawing = false; curStroke = []; }
+function drawLimSegment(x1, y1, x2, y2, s) {
+  limCtx.save(); limCtx.lineCap = 'round'; limCtx.lineJoin = 'round'; limCtx.lineWidth = s.width;
+  if (s.tool === 'eraser') limCtx.globalCompositeOperation = 'destination-out';
+  else { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = s.tool === 'highlighter' ? (s.color + '55') : s.color; }
+  limCtx.beginPath(); limCtx.moveTo(x1, y1); limCtx.lineTo(x2, y2); limCtx.stroke(); limCtx.restore();
+}
+function redrawLimCanvas() {
+  limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+  for (const stroke of limDrawHistory) for (let i = 1; i < stroke.length; i++) drawLimSegment(stroke[i-1].x, stroke[i-1].y, stroke[i].x, stroke[i].y, stroke[i]);
+}
+function undoLimDraw() { if (limDrawHistory.length > 0) { limDrawHistory.pop(); redrawLimCanvas(); } }
+function clearLimCanvas() { limDrawHistory = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); }
+limCanvas.addEventListener('mousedown', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); startLimDraw(p.x, p.y); });
+limCanvas.addEventListener('mousemove', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); moveLimDraw(p.x, p.y); });
+window.addEventListener('mouseup', stopLimDraw);
+limCanvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); startLimDraw(p.x, p.y); } }, { passive: false });
+limCanvas.addEventListener('touchmove', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); moveLimDraw(p.x, p.y); e.preventDefault(); } }, { passive: false });
+limCanvas.addEventListener('touchend', stopLimDraw);
+
+let isDraggingToolbar = false, tbStartX = 0, tbStartY = 0, tbInitLeft = 0, tbInitTop = 0;
+const dragHandle = document.querySelector('.lim-drag-handle');
+if (dragHandle) {
+  dragHandle.addEventListener('pointerdown', (e) => {
+    isDraggingToolbar = true; try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    const rect = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none'; limToolbar.style.left = rect.left + 'px'; limToolbar.style.top = rect.top + 'px'; limToolbar.style.bottom = 'auto';
+    tbStartX = e.clientX; tbStartY = e.clientY; tbInitLeft = rect.left; tbInitTop = rect.top; e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingToolbar) return;
+    limToolbar.style.left = Math.max(10, Math.min(window.innerWidth - limToolbar.offsetWidth - 10, tbInitLeft + (e.clientX - tbStartX))) + 'px';
+    limToolbar.style.top = Math.max(10, Math.min(window.innerHeight - limToolbar.offsetHeight - 10, tbInitTop + (e.clientY - tbStartY))) + 'px';
+  });
+  window.addEventListener('pointerup', (e) => { if (isDraggingToolbar) { isDraggingToolbar = false; try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {} } });
+}
+
+(function initClasseBackLinks() {
+  const classe = new URLSearchParams(window.location.search).get('classe');
+  const topBack = document.getElementById('back-to-index-top');
+  const dockBack = document.getElementById('back-to-index-dock');
+  const btnBackClass = document.getElementById('btn-back-class');
+  const btnVaiLab4 = document.getElementById('btn-vai-lab4');
+  if (!classe) return;
+  let target = '/#informatica', label = '← Torna alla Classe';
+  if (classe === '3l') { target = '/#3l-relazioni-internazionali'; label = '← Torna a 3°L RIM'; }
+  else if (classe === '2h') { target = '/#2h-finanza-marketing'; label = '← Torna a 2H AFM'; }
+  else if (classe === '2g') { target = '/#2g-finanza-marketing'; label = '← Torna a 2G AFM'; }
+  if (topBack) { topBack.href = target; topBack.textContent = label; }
+  if (dockBack) { dockBack.href = target; }
+  if (btnBackClass) { btnBackClass.href = target; btnBackClass.textContent = label; }
+  if (btnVaiLab4) { btnVaiLab4.href = `/informatica/web/laboratorio-4-google-sites.html?classe=${encodeURIComponent(classe)}`; }
+})();
+
+updateDeck();
+</script>
+</body>
+</html>
