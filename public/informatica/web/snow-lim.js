@@ -2,12 +2,13 @@
   'use strict';
 
   const BIN_W = 4;
-  const LEDGE_BIN = 6;
-  const MAX_LEDGE_H = 18;
+  const LEDGE_BIN = 5;
+  const MAX_LEDGE_H = 20;
   const STYLE_ID = 'lim-snow-styles';
   const CANVAS_ID = 'limSnowCanvas';
   const FROST_ID = 'limSnowFrost';
-  const LEDGE_SELECTOR = '.card, .panel, .bezel-shell, .callout-box, .banner, .funnel-item, .interactive-card';
+  const LEDGE_SELECTOR =
+    '.bezel-core, .card, .panel, .callout-box, .banner, .funnel-item, .interactive-card';
 
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -30,14 +31,17 @@
   let vh = 0;
   let floorY = 0;
   let topLimit = 0;
-  let maxGroundH = 100;
+  let maxGroundH = 92;
 
   let sprites = [];
   let flakes = [];
   let puffs = [];
+  let spindrift = [];
   let glints = [];
   let groundBins = new Float32Array(0);
   let backDriftBins = new Float32Array(0);
+  let groundEnvelope = new Float32Array(0);
+  let backEnvelope = new Float32Array(0);
   let ledges = [];
 
   let pointerX = -9999;
@@ -49,9 +53,15 @@
   let deckObserver = null;
   let slideScrollTargets = [];
   let refreshLedgesTimer = 0;
+  let settleLedgesTimer = 0;
 
   function isReducedMotion() {
     return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
   }
 
   function detectLightTheme() {
@@ -78,8 +88,12 @@
           opacity: 0;
           display: none;
           transition: opacity 0.9s ease;
-          box-shadow: inset 0 0 95px rgba(186, 230, 253, 0.22), inset 0 0 36px rgba(224, 242, 254, 0.14);
-          background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(186, 230, 253, 0.08) 100%);
+          box-shadow: inset 0 0 90px rgba(219, 234, 254, 0.2), inset 0 0 32px rgba(241, 245, 249, 0.14);
+          background: radial-gradient(circle at 50% 50%, transparent 64%, rgba(203, 213, 225, 0.1) 100%);
+        }
+        body.snow-light-theme #${FROST_ID} {
+          box-shadow: inset 0 0 70px rgba(148, 163, 184, 0.14), inset 0 0 24px rgba(255, 255, 255, 0.35);
+          background: radial-gradient(circle at 50% 50%, transparent 68%, rgba(226, 232, 240, 0.2) 100%);
         }
         #${CANVAS_ID} {
           position: fixed;
@@ -99,10 +113,10 @@
           box-shadow: 0 0 18px rgba(125, 211, 252, 0.48), inset 0 0 10px rgba(255, 255, 255, 0.18) !important;
         }
         body.snow-light-theme #btnSnowToggle.snow-active {
-          background: #0284c7 !important;
-          border-color: #0369a1 !important;
+          background: #1d4ed8 !important;
+          border-color: #1e40af !important;
           color: #ffffff !important;
-          box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.55) !important;
+          box-shadow: 0 8px 20px -6px rgba(29, 78, 216, 0.5) !important;
         }
         @media (prefers-reduced-motion: reduce) {
           #${FROST_ID},
@@ -143,13 +157,55 @@
     return { canvas: c, ctx: c.getContext('2d'), size };
   }
 
-  function createSoftSprite(size, innerColor, midColor) {
+  // Soft far/foreground flakes: pure snow-white with subtle natural winter-slate depth on light backgrounds
+  function createSoftSprite(size, isBokeh) {
     const { canvas: c, ctx: g } = makeOffscreen(size);
     const r = size / 2;
+
+    if (isLightTheme) {
+      if (isBokeh) {
+        const grad = g.createRadialGradient(r, r, 0, r, r, r);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+        grad.addColorStop(0.55, 'rgba(226, 232, 240, 0.34)');
+        grad.addColorStop(0.85, 'rgba(148, 163, 184, 0.14)');
+        grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(r, r, r, 0, Math.PI * 2);
+        g.fill();
+      } else {
+        // Subtle cool-slate ambient rim so small pure-white flakes read crisply on bright LIM projectors
+        const rim = g.createRadialGradient(r, r + 0.7, 0, r, r + 0.7, r * 0.94);
+        rim.addColorStop(0, 'rgba(51, 65, 85, 0.44)');
+        rim.addColorStop(0.62, 'rgba(71, 85, 105, 0.2)');
+        rim.addColorStop(1, 'rgba(71, 85, 105, 0)');
+        g.fillStyle = rim;
+        g.beginPath();
+        g.arc(r, r + 0.6, r * 0.92, 0, Math.PI * 2);
+        g.fill();
+
+        const core = g.createRadialGradient(r - 0.3, r - 0.3, 0, r, r, r * 0.72);
+        core.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        core.addColorStop(0.65, 'rgba(248, 250, 252, 0.92)');
+        core.addColorStop(1, 'rgba(241, 245, 249, 0)');
+        g.fillStyle = core;
+        g.beginPath();
+        g.arc(r, r, r * 0.72, 0, Math.PI * 2);
+        g.fill();
+      }
+      return c;
+    }
+
     const grad = g.createRadialGradient(r, r, 0, r, r, r);
-    grad.addColorStop(0, innerColor);
-    grad.addColorStop(0.42, midColor);
-    grad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+    if (isBokeh) {
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.44)');
+      grad.addColorStop(0.5, 'rgba(224, 242, 254, 0.2)');
+      grad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+      grad.addColorStop(0.45, 'rgba(226, 240, 255, 0.42)');
+      grad.addColorStop(1, 'rgba(226, 240, 255, 0)');
+    }
     g.fillStyle = grad;
     g.beginPath();
     g.arc(r, r, r, 0, Math.PI * 2);
@@ -157,18 +213,41 @@
     return c;
   }
 
+  // Organic multi-lobed powder snow clumps (natural snowflake aggregates)
   function createPowderClumpSprite(size, lobes) {
     const { canvas: c, ctx: g } = makeOffscreen(size);
     const half = size / 2;
+
+    if (isLightTheme) {
+      // Soft contact-ambient halo underneath so white clump reads with 3D form
+      for (let i = 0; i < lobes.length; i++) {
+        const [ox, oy, rad, alpha] = lobes[i];
+        const cx = half + ox * half;
+        const cy = half + oy * half + 1.1;
+        const rr = rad * half * 1.05;
+        const sh = g.createRadialGradient(cx, cy, 0, cx, cy, rr);
+        sh.addColorStop(0, `rgba(51, 65, 85, ${alpha * 0.28})`);
+        sh.addColorStop(0.65, `rgba(100, 116, 139, ${alpha * 0.14})`);
+        sh.addColorStop(1, 'rgba(100, 116, 139, 0)');
+        g.fillStyle = sh;
+        g.beginPath();
+        g.arc(cx, cy, rr, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
     for (let i = 0; i < lobes.length; i++) {
       const [ox, oy, rad, alpha] = lobes[i];
       const cx = half + ox * half;
       const cy = half + oy * half;
-      const rr = rad * half;
-      const grad = g.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      const rr = rad * half * (isLightTheme ? 0.88 : 1);
+      const grad = g.createRadialGradient(cx - rr * 0.15, cy - rr * 0.18, 0, cx, cy, rr);
       grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-      grad.addColorStop(0.55, isLightTheme ? `rgba(125, 211, 252, ${alpha * 0.72})` : `rgba(224, 242, 254, ${alpha * 0.55})`);
-      grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+      grad.addColorStop(
+        0.62,
+        isLightTheme ? `rgba(241, 245, 249, ${alpha * 0.92})` : `rgba(226, 240, 255, ${alpha * 0.58})`
+      );
+      grad.addColorStop(1, 'rgba(226, 232, 240, 0)');
       g.fillStyle = grad;
       g.beginPath();
       g.arc(cx, cy, rr, 0, Math.PI * 2);
@@ -177,61 +256,90 @@
     return c;
   }
 
+  // High-detail 6-fold hexagonal dendritic snow crystals (4 distinct natural morphologies)
   function createCrystalSprite(size, variant) {
     const { canvas: c, ctx: g } = makeOffscreen(size);
     const half = size / 2;
-    const armLen = half * 0.82;
+    const armLen = half * 0.78;
 
-    // Soft ice halo
-    const halo = g.createRadialGradient(half, half, 0, half, half, half);
-    halo.addColorStop(0, isLightTheme ? 'rgba(56, 189, 248, 0.42)' : 'rgba(255, 255, 255, 0.45)');
-    halo.addColorStop(0.5, isLightTheme ? 'rgba(14, 116, 144, 0.16)' : 'rgba(186, 230, 253, 0.16)');
-    halo.addColorStop(1, 'rgba(186, 230, 253, 0)');
-    g.fillStyle = halo;
-    g.beginPath();
-    g.arc(half, half, half, 0, Math.PI * 2);
-    g.fill();
-
-    g.save();
-    g.translate(half, half);
-    if (isLightTheme) {
-      g.shadowColor = 'rgba(15, 23, 42, 0.28)';
-      g.shadowBlur = 3;
-    }
-    g.strokeStyle = isLightTheme ? 'rgba(255, 255, 255, 0.98)' : 'rgba(248, 252, 255, 0.94)';
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-
-    for (let i = 0; i < 6; i++) {
-      g.save();
-      g.rotate((i * Math.PI) / 3);
-
-      // Main branch
-      g.lineWidth = Math.max(1.2, size * 0.036);
+    if (!isLightTheme) {
+      const halo = g.createRadialGradient(half, half, 0, half, half, half);
+      halo.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+      halo.addColorStop(0.5, 'rgba(191, 219, 254, 0.12)');
+      halo.addColorStop(1, 'rgba(191, 219, 254, 0)');
+      g.fillStyle = halo;
       g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(0, -armLen);
-      g.stroke();
+      g.arc(half, half, half, 0, Math.PI * 2);
+      g.fill();
+    }
 
-      // Secondary dendrites
-      const tiers = variant % 2 === 0 ? [0.36, 0.62, 0.82] : [0.32, 0.58, 0.78];
-      for (let t = 0; t < tiers.length; t++) {
-        const y = -armLen * tiers[t];
-        const bLen = armLen * (0.32 - t * 0.065) * (variant > 1 ? 1.08 : 0.95);
-        g.lineWidth = Math.max(0.9, size * 0.025);
+    function strokeGeometry(strokeColor, widthScale, offsetY) {
+      g.save();
+      g.translate(half, half + offsetY);
+      g.strokeStyle = strokeColor;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+
+      const tiers =
+        variant === 0
+          ? [0.34, 0.6, 0.82]
+          : variant === 1
+          ? [0.28, 0.52, 0.74, 0.88]
+          : variant === 2
+          ? [0.4, 0.7]
+          : [0.32, 0.58, 0.8];
+
+      for (let i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 3);
+
+        // Main crystalline axis
+        g.lineWidth = Math.max(1.1, size * 0.032) * widthScale;
         g.beginPath();
-        g.moveTo(0, y);
-        g.lineTo(-bLen * 0.72, y - bLen * 0.68);
-        g.moveTo(0, y);
-        g.lineTo(bLen * 0.72, y - bLen * 0.68);
+        g.moveTo(0, 0);
+        g.lineTo(0, -armLen);
         g.stroke();
+
+        // Dendrite branches
+        for (let t = 0; t < tiers.length; t++) {
+          const y = -armLen * tiers[t];
+          const bLen =
+            armLen *
+            (0.34 - t * 0.055) *
+            (variant === 2 ? 1.12 : variant === 1 ? 0.85 : 1.0);
+          g.lineWidth = Math.max(0.85, size * 0.022) * widthScale;
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(-bLen * 0.74, y - bLen * 0.66);
+          g.moveTo(0, y);
+          g.lineTo(bLen * 0.74, y - bLen * 0.66);
+          g.stroke();
+        }
+        g.restore();
       }
       g.restore();
     }
 
-    // Hexagonal center plate
-    const hexR = armLen * 0.18;
-    g.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    if (isLightTheme) {
+      // Soft natural slate shadow pass behind crystal so pure white branches pop realistically on light UI
+      g.save();
+      g.shadowColor = 'rgba(15, 23, 42, 0.44)';
+      g.shadowBlur = 3.5;
+      g.shadowOffsetY = 1.2;
+      strokeGeometry('rgba(100, 116, 139, 0.5)', 1.28, 0.7);
+      g.restore();
+
+      // Pure sunlit snow-white crystal foreground
+      strokeGeometry('rgba(255, 255, 255, 0.99)', 1.0, 0);
+    } else {
+      strokeGeometry('rgba(250, 253, 255, 0.95)', 1.0, 0);
+    }
+
+    // Hexagonal ice core plate
+    g.save();
+    g.translate(half, half);
+    const hexR = armLen * (variant === 2 ? 0.24 : 0.17);
+    g.fillStyle = isLightTheme ? 'rgba(255, 255, 255, 0.98)' : 'rgba(255, 255, 255, 0.94)';
     g.beginPath();
     for (let i = 0; i < 6; i++) {
       const ang = (i * Math.PI) / 3;
@@ -242,6 +350,11 @@
     }
     g.closePath();
     g.fill();
+    if (isLightTheme) {
+      g.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+      g.lineWidth = 0.8;
+      g.stroke();
+    }
     g.restore();
 
     return c;
@@ -251,32 +364,35 @@
     if (sprites.length > 0 && spriteTheme === isLightTheme) return;
     spriteTheme = isLightTheme;
     sprites = [
-      // 0..1: Far blurred micro-flakes
-      createSoftSprite(
-        16,
-        isLightTheme ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 249, 255, 0.88)',
-        isLightTheme ? 'rgba(56, 189, 248, 0.45)' : 'rgba(186, 230, 253, 0.35)'
-      ),
-      createSoftSprite(
-        22,
-        isLightTheme ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.85)',
-        isLightTheme ? 'rgba(125, 211, 252, 0.48)' : 'rgba(224, 242, 254, 0.32)'
-      ),
-      // 2..4: Mid powdery multi-lobed clumps
-      createPowderClumpSprite(26, [[0, 0, 0.65, 0.92], [-0.2, 0.15, 0.45, 0.65], [0.22, -0.1, 0.42, 0.6]]),
-      createPowderClumpSprite(30, [[0, 0, 0.62, 0.9], [0.18, 0.18, 0.48, 0.65], [-0.2, -0.15, 0.4, 0.58]]),
-      createPowderClumpSprite(32, [[0, 0, 0.68, 0.94], [-0.15, -0.2, 0.44, 0.62], [0.15, 0.16, 0.44, 0.62]]),
-      // 5..8: Near 6-fold hexagonal dendritic crystals
-      createCrystalSprite(42, 0),
-      createCrystalSprite(46, 1),
-      createCrystalSprite(52, 2),
-      createCrystalSprite(56, 3),
-      // 9: Macro bokeh foreground
-      createSoftSprite(
-        48,
-        isLightTheme ? 'rgba(186, 230, 253, 0.52)' : 'rgba(255, 255, 255, 0.42)',
-        isLightTheme ? 'rgba(14, 165, 233, 0.22)' : 'rgba(224, 242, 254, 0.22)'
-      )
+      // 0..1: Far atmospheric micro-flakes
+      createSoftSprite(16, false),
+      createSoftSprite(22, false),
+      // 2..4: Mid organic powdery snow clumps
+      createPowderClumpSprite(28, [
+        [0, 0, 0.62, 0.95],
+        [-0.22, 0.16, 0.44, 0.72],
+        [0.24, -0.1, 0.4, 0.68],
+        [-0.08, -0.22, 0.34, 0.6]
+      ]),
+      createPowderClumpSprite(32, [
+        [0, 0, 0.6, 0.94],
+        [0.2, 0.18, 0.46, 0.72],
+        [-0.2, -0.14, 0.42, 0.66],
+        [0.14, -0.22, 0.32, 0.56]
+      ]),
+      createPowderClumpSprite(34, [
+        [0, 0, 0.65, 0.96],
+        [-0.16, -0.2, 0.42, 0.68],
+        [0.18, 0.16, 0.44, 0.7],
+        [-0.24, 0.08, 0.35, 0.58]
+      ]),
+      // 5..8: Near high-res 6-fold hexagonal dendritic crystals
+      createCrystalSprite(48, 0),
+      createCrystalSprite(52, 1),
+      createCrystalSprite(56, 2),
+      createCrystalSprite(60, 3),
+      // 9: Subtle macro foreground bokeh
+      createSoftSprite(48, true)
     ];
   }
 
@@ -293,15 +409,51 @@
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    // Only rest the bottom snowbank on top of a dock if it spans the full viewport width.
+    // Floating pill docks (.island-dock) leave snow naturally on the true bottom edge (vh).
     const dock = document.querySelector('footer.dock, footer.island-dock');
     const dockRect = dock ? dock.getBoundingClientRect() : null;
-    floorY = dockRect && dockRect.top > 80 ? Math.min(vh, Math.round(dockRect.top)) : vh;
+    const isFullWidthDock =
+      Boolean(dockRect) &&
+      dockRect.width >= vw * 0.95 &&
+      dockRect.top > 80 &&
+      dockRect.height > 20;
+
+    floorY = isFullWidthDock ? Math.min(vh, Math.round(dockRect.top)) : vh;
 
     const header = document.querySelector('header.top-bar');
     const headerRect = header ? header.getBoundingClientRect() : null;
     topLimit = headerRect && headerRect.bottom < vh * 0.3 ? Math.round(headerRect.bottom) : 0;
 
-    maxGroundH = Math.min(115, Math.round(vh * 0.13));
+    maxGroundH = Math.min(92, Math.round(vh * 0.105));
+  }
+
+  function buildGroundEnvelopes(numBins) {
+    groundEnvelope = new Float32Array(numBins);
+    backEnvelope = new Float32Array(numBins);
+    const p1 = Math.random() * Math.PI * 2;
+    const p2 = Math.random() * Math.PI * 2;
+    const p3 = Math.random() * Math.PI * 2;
+
+    for (let i = 0; i < numBins; i++) {
+      const t = i / Math.max(1, numBins - 1);
+      // Natural wind-sculpted drifts: slightly fuller toward edges with rolling organic dunes
+      const edgeLift = 0.22 * Math.pow(Math.abs(t * 2 - 1), 1.8);
+      const dune =
+        0.58 +
+        edgeLift +
+        0.16 * Math.sin(t * Math.PI * 3.2 + p1) +
+        0.11 * Math.sin(t * Math.PI * 6.7 + p2) +
+        0.05 * Math.cos(t * Math.PI * 11.4 + p3);
+      groundEnvelope[i] = Math.max(0.34, Math.min(1.12, dune));
+
+      const backDune =
+        0.52 +
+        edgeLift * 0.8 +
+        0.18 * Math.sin(t * Math.PI * 2.5 + p2 + 1.4) +
+        0.1 * Math.cos(t * Math.PI * 5.8 + p3);
+      backEnvelope[i] = Math.max(0.3, Math.min(0.95, backDune));
+    }
   }
 
   function initHeightmaps() {
@@ -311,6 +463,10 @@
 
     groundBins = new Float32Array(numBins);
     backDriftBins = new Float32Array(numBins);
+
+    if (groundEnvelope.length !== numBins) {
+      buildGroundEnvelopes(numBins);
+    }
 
     if (prevGround.length > 1) {
       for (let i = 0; i < numBins; i++) {
@@ -325,15 +481,36 @@
 
   function initGlints() {
     glints = [];
-    const count = isReducedMotion() ? 0 : Math.min(28, Math.max(14, Math.round(vw / 75)));
+    const count = isReducedMotion() ? 0 : Math.min(30, Math.max(14, Math.round(vw / 70)));
     for (let i = 0; i < count; i++) {
       glints.push({
         x: Math.random() * vw,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.3 + Math.random() * 0.4, // 0.3..0.7 Hz well below 3 Hz
-        size: 1.4 + Math.random() * 1.8
+        speed: 0.25 + Math.random() * 0.4, // 0.25..0.65 Hz (well below WCAG 3 Hz limit)
+        size: 1.2 + Math.random() * 1.5
       });
     }
+  }
+
+  function buildLedgeProfile(nBins) {
+    const profile = new Float32Array(nBins);
+    const p1 = Math.random() * Math.PI * 2;
+    const p2 = Math.random() * Math.PI * 2;
+    const p3 = Math.random() * Math.PI * 2;
+
+    for (let i = 0; i < nBins; i++) {
+      const t = i / Math.max(1, nBins - 1);
+      // Graceful pillow taper at both corners so snow never forms square bricks
+      const taper = smoothstep(0, 0.14, t) * smoothstep(0, 0.14, 1 - t);
+      // Organic multi-harmonic mound ceiling (some clusters naturally fuller than others)
+      const wave =
+        0.64 +
+        0.22 * Math.sin(t * Math.PI * 2.8 + p1) +
+        0.13 * Math.sin(t * Math.PI * 6.3 + p2) +
+        0.07 * Math.cos(t * Math.PI * 10.5 + p3);
+      profile[i] = Math.max(0, MAX_LEDGE_H * taper * Math.max(0.35, Math.min(1.08, wave)));
+    }
+    return profile;
   }
 
   function refreshLedges(resetCaps) {
@@ -347,34 +524,53 @@
     const candidates = activeSlide.querySelectorAll(LEDGE_SELECTOR);
     const raw = [];
     for (let i = 0; i < candidates.length; i++) {
-      const rect = candidates[i].getBoundingClientRect();
+      const el = candidates[i];
+      // Skip outer wrapper if it contains a .bezel-core child
+      if (!el.classList.contains('bezel-core') && el.querySelector('.bezel-core')) continue;
+
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) < 0.15) {
+        continue;
+      }
+
+      const rect = el.getBoundingClientRect();
       if (
         rect.width >= 120 &&
-        rect.height >= 36 &&
+        rect.height >= 40 &&
         rect.top >= topLimit + 10 &&
-        rect.top <= floorY - 30 &&
-        rect.right > 20 &&
-        rect.left < vw - 20
+        rect.top <= floorY - 34 &&
+        rect.right > 24 &&
+        rect.left < vw - 24
       ) {
-        raw.push({
-          left: Math.max(0, Math.round(rect.left + 4)),
-          right: Math.min(vw, Math.round(rect.right - 4)),
-          top: Math.round(rect.top)
-        });
+        // Respect border-radius so snow never floats out past rounded card corners
+        const rTL = Math.min(rect.width * 0.2, parseFloat(style.borderTopLeftRadius) || 0);
+        const rTR = Math.min(rect.width * 0.2, parseFloat(style.borderTopRightRadius) || 0);
+        const insetL = Math.max(10, Math.round(rTL * 0.82));
+        const insetR = Math.max(10, Math.round(rTR * 0.82));
+        const left = Math.max(4, Math.round(rect.left + insetL));
+        const right = Math.min(vw - 4, Math.round(rect.right - insetR));
+
+        if (right - left >= 84) {
+          raw.push({
+            el,
+            left,
+            right,
+            top: Math.round(rect.top)
+          });
+        }
       }
     }
 
-    // Sort top-to-bottom and deduplicate overlapping top edges
+    // Sort top-to-bottom and deduplicate overlapping top borders
     raw.sort((a, b) => a.top - b.top || a.left - b.left);
     const kept = [];
     for (let i = 0; i < raw.length; i++) {
       const c = raw[i];
-      if (c.right - c.left < 100) continue;
       let duplicate = false;
       for (let j = 0; j < kept.length; j++) {
         const k = kept[j];
-        const vertClose = Math.abs(c.top - k.top) <= 14;
-        const horizOverlap = Math.min(c.right, k.right) - Math.max(c.left, k.left) > 30;
+        const vertClose = Math.abs(c.top - k.top) <= 16;
+        const horizOverlap = Math.min(c.right, k.right) - Math.max(c.left, k.left) > 28;
         if (vertClose && horizOverlap) {
           duplicate = true;
           break;
@@ -386,25 +582,44 @@
     const prevLedges = resetCaps ? [] : ledges;
     ledges = kept.map((item) => {
       const width = item.right - item.left;
-      const nBins = Math.max(4, Math.ceil(width / LEDGE_BIN) + 1);
+      const nBins = Math.max(6, Math.ceil(width / LEDGE_BIN) + 1);
       const bins = new Float32Array(nBins);
+      let profile = null;
 
-      // Preserve existing cap if card stayed roughly in place (e.g. slight scroll/resize)
       if (!resetCaps && prevLedges.length > 0) {
         const match = prevLedges.find(
-          (p) => Math.abs(p.left - item.left) < 12 && Math.abs(p.width - width) < 16
+          (p) =>
+            p.el === item.el ||
+            (Math.abs(p.left - item.left) < 16 && Math.abs(p.width - width) < 20)
         );
-        if (match && match.bins.length === nBins) {
-          bins.set(match.bins);
+        if (match) {
+          if (match.bins.length === nBins) {
+            bins.set(match.bins);
+            profile = match.profile;
+          } else {
+            for (let b = 0; b < nBins; b++) {
+              const src = Math.min(
+                match.bins.length - 1,
+                Math.round((b / nBins) * match.bins.length)
+              );
+              bins[b] = match.bins[src];
+            }
+          }
         }
       }
 
+      if (!profile) {
+        profile = buildLedgeProfile(nBins);
+      }
+
       return {
+        el: item.el,
         left: item.left,
         right: item.right,
         width,
         top: item.top,
-        bins
+        bins,
+        profile
       };
     });
   }
@@ -412,35 +627,35 @@
   function spawnFlake(seedUpperBand) {
     const r = Math.random();
     let layer = 1;
-    if (r < 0.34) layer = 0;
-    else if (r < 0.72) layer = 1;
+    if (r < 0.3) layer = 0;
+    else if (r < 0.68) layer = 1;
     else if (r < 0.94) layer = 2;
     else layer = 3;
 
     let size, vy, spriteIdx, alpha, mass;
     if (layer === 0) {
-      size = 5 + Math.random() * 5;
-      vy = 24 + Math.random() * 20;
+      size = 4.5 + Math.random() * 4.5;
+      vy = 22 + Math.random() * 18;
       spriteIdx = Math.random() < 0.5 ? 0 : 1;
-      alpha = 0.42 + Math.random() * 0.28;
+      alpha = isLightTheme ? 0.52 + Math.random() * 0.28 : 0.42 + Math.random() * 0.28;
       mass = 0;
     } else if (layer === 1) {
-      size = 9 + Math.random() * 8;
-      vy = 42 + Math.random() * 28;
+      size = 8.5 + Math.random() * 7.5;
+      vy = 40 + Math.random() * 26;
       spriteIdx = 2 + Math.floor(Math.random() * 3);
-      alpha = 0.65 + Math.random() * 0.25;
-      mass = 0.95 + Math.random() * 0.45;
+      alpha = isLightTheme ? 0.78 + Math.random() * 0.2 : 0.68 + Math.random() * 0.24;
+      mass = 1.15 + Math.random() * 0.55;
     } else if (layer === 2) {
-      size = 15 + Math.random() * 11;
-      vy = 60 + Math.random() * 36;
+      size = 14 + Math.random() * 10;
+      vy = 56 + Math.random() * 34;
       spriteIdx = 5 + Math.floor(Math.random() * 4);
-      alpha = 0.78 + Math.random() * 0.22;
-      mass = 1.45 + Math.random() * 0.75;
+      alpha = isLightTheme ? 0.86 + Math.random() * 0.14 : 0.8 + Math.random() * 0.2;
+      mass = 1.7 + Math.random() * 0.85;
     } else {
       size = 24 + Math.random() * 14;
-      vy = 80 + Math.random() * 35;
+      vy = 78 + Math.random() * 32;
       spriteIdx = 9;
-      alpha = 0.28 + Math.random() * 0.22;
+      alpha = isLightTheme ? 0.34 + Math.random() * 0.18 : 0.26 + Math.random() * 0.2;
       mass = 0;
     }
 
@@ -450,23 +665,24 @@
 
     const x = Math.random() * (vw + 120) - 60;
     const y = seedUpperBand
-      ? Math.random() * (vh * 0.35)
-      : -size - Math.random() * 120;
+      ? Math.random() * (vh * 0.65)
+      : -size - Math.random() * 110;
 
     return {
       layer,
       x,
       y,
+      prevY: y,
       size,
-      vx: (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * 12,
       vy,
       phase: Math.random() * Math.PI * 2,
-      flutterFreq: 0.9 + Math.random() * 1.4,
-      flutterAmp: (8 + Math.random() * 16) * (layer === 0 ? 0.5 : 1),
+      flutterFreq: 0.85 + Math.random() * 1.35,
+      flutterAmp: (7 + Math.random() * 15) * (layer === 0 ? 0.45 : 1),
       rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * (layer === 2 ? 1.4 : 0.7),
+      rotSpeed: (Math.random() - 0.5) * (layer === 2 ? 1.3 : 0.65),
       tiltPhase: Math.random() * Math.PI * 2,
-      tiltSpeed: 0.7 + Math.random() * 1.3,
+      tiltSpeed: 0.7 + Math.random() * 1.25,
       alpha,
       spriteIdx,
       mass
@@ -475,13 +691,14 @@
 
   function initFlakes() {
     const targetCount = isReducedMotion()
-      ? 70
-      : Math.max(150, Math.min(260, Math.round((vw / 1920) * 235)));
+      ? 72
+      : Math.max(160, Math.min(275, Math.round((vw / 1920) * 245)));
     flakes = [];
     for (let i = 0; i < targetCount; i++) {
-      flakes.push(spawnFlake(i < targetCount * 0.45));
+      flakes.push(spawnFlake(i < targetCount * 0.55));
     }
     puffs = [];
+    spindrift = [];
   }
 
   function groundHeightAt(x) {
@@ -490,73 +707,104 @@
     return groundBins[idx];
   }
 
+  // Localized angle-of-repose avalanche: ONLY relaxes around newly deposited snow.
+  // Never flattens existing mounds into straight horizontal bars!
+  function relaxLocalAvalanche(bins, center, halfWindow, maxSlope, capArray, scalarCap) {
+    const len = bins.length;
+    if (len < 3) return;
+    const lo = Math.max(0, center - halfWindow);
+    const hi = Math.min(len - 2, center + halfWindow);
+
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = lo; i <= hi; i++) {
+        const diff = bins[i] - bins[i + 1];
+        if (Math.abs(diff) > maxSlope) {
+          const shift = (diff - Math.sign(diff) * maxSlope) * 0.34;
+          bins[i] -= shift;
+          bins[i + 1] += shift;
+          if (capArray) {
+            if (bins[i] > capArray[i]) bins[i] = capArray[i];
+            if (bins[i + 1] > capArray[i + 1]) bins[i + 1] = capArray[i + 1];
+          } else if (scalarCap) {
+            if (bins[i] > scalarCap) bins[i] = scalarCap;
+            if (bins[i + 1] > scalarCap) bins[i + 1] = scalarCap;
+          }
+          if (bins[i] < 0) bins[i] = 0;
+          if (bins[i + 1] < 0) bins[i + 1] = 0;
+        }
+      }
+    }
+  }
+
   function depositGround(x, mass) {
     if (groundBins.length === 0 || mass <= 0) return;
     const center = Math.round(x / BIN_W);
-    const radiusBins = 5; // ~20px half-width
-    const sigma = 2.4;
+    const radiusBins = 5 + Math.floor(Math.random() * 3); // 20..28px organic mound half-width
+    const sigma = 2.2 + Math.random() * 1.1;
 
     for (let d = -radiusBins; d <= radiusBins; d++) {
       const idx = center + d;
       if (idx < 0 || idx >= groundBins.length) continue;
       const weight = Math.exp(-(d * d) / (2 * sigma * sigma));
-      const sat = Math.max(0, 1 - groundBins[idx] / maxGroundH);
-      groundBins[idx] = Math.min(maxGroundH, groundBins[idx] + mass * 0.48 * weight * sat);
+      const localMax = maxGroundH * (groundEnvelope[idx] || 0.85);
+      const sat = Math.max(0, 1 - groundBins[idx] / localMax);
+      groundBins[idx] = Math.min(localMax, groundBins[idx] + mass * 0.62 * weight * sat);
 
-      const backCap = maxGroundH * 0.78;
-      const backSat = Math.max(0, 1 - backDriftBins[idx] / backCap);
-      backDriftBins[idx] = Math.min(backCap, backDriftBins[idx] + mass * 0.24 * weight * backSat);
+      const backMax = maxGroundH * 0.82 * (backEnvelope[idx] || 0.7);
+      const backSat = Math.max(0, 1 - backDriftBins[idx] / backMax);
+      backDriftBins[idx] = Math.min(backMax, backDriftBins[idx] + mass * 0.32 * weight * backSat);
     }
+
+    relaxLocalAvalanche(groundBins, center, radiusBins + 6, 1.35, null, maxGroundH * 1.15);
+    relaxLocalAvalanche(backDriftBins, center, radiusBins + 6, 1.1, null, maxGroundH * 0.95);
   }
 
   function depositLedge(ledge, x, mass) {
     const localX = x - ledge.left;
     const center = Math.round(localX / LEDGE_BIN);
-    const radiusBins = 3;
-    const sigma = 1.5;
+    const radiusBins = 3 + Math.floor(Math.random() * 2);
+    const sigma = 1.45 + Math.random() * 0.7;
 
     for (let d = -radiusBins; d <= radiusBins; d++) {
       const idx = center + d;
       if (idx < 0 || idx >= ledge.bins.length) continue;
-      const norm = idx / (ledge.bins.length - 1);
-      // Taper gently at corners for pillowy snow cap
-      const edgeTaper = Math.min(1, Math.min(norm, 1 - norm) * 7.5);
-      const capMax = MAX_LEDGE_H * edgeTaper;
+      const capMax = ledge.profile[idx];
       if (capMax <= 0.4) continue;
 
       const weight = Math.exp(-(d * d) / (2 * sigma * sigma));
       const sat = Math.max(0, 1 - ledge.bins[idx] / capMax);
-      ledge.bins[idx] = Math.min(capMax, ledge.bins[idx] + mass * 0.34 * weight * sat);
+      ledge.bins[idx] = Math.min(capMax, ledge.bins[idx] + mass * 0.72 * weight * sat);
     }
-  }
 
-  function relaxHeightmap(bins, maxSlope, passCount) {
-    const len = bins.length;
-    if (len < 3) return;
-    for (let p = 0; p < passCount; p++) {
-      for (let i = 0; i < len - 1; i++) {
-        const diff = bins[i] - bins[i + 1];
-        if (Math.abs(diff) > maxSlope) {
-          const shift = (diff - Math.sign(diff) * maxSlope) * 0.28;
-          bins[i] -= shift;
-          bins[i + 1] += shift;
-        }
-      }
-      // Subtle smoothing
-      for (let i = 1; i < len - 1; i++) {
-        bins[i] = bins[i] * 0.94 + (bins[i - 1] + bins[i + 1]) * 0.03;
-      }
-    }
+    relaxLocalAvalanche(ledge.bins, center, radiusBins + 5, 1.05, ledge.profile, 0);
   }
 
   function spawnPuff(x, y) {
-    if (isReducedMotion() || puffs.length > 40) return;
+    if (isReducedMotion() || puffs.length > 36) return;
     puffs.push({
       x,
       y,
-      r: 2 + Math.random() * 2.5,
-      alpha: 0.55,
-      vy: -8 - Math.random() * 10
+      r: 1.8 + Math.random() * 2.2,
+      alpha: 0.48,
+      vx: (Math.random() - 0.5) * 8,
+      vy: -7 - Math.random() * 9
+    });
+  }
+
+  function maybeSpawnSpindrift(windBase) {
+    if (isReducedMotion() || spindrift.length > 26 || Math.abs(windBase) < 16) return;
+    if (Math.random() > 0.28) return;
+    const x = Math.random() * vw;
+    const gh = groundHeightAt(x);
+    if (gh < 10) return;
+    spindrift.push({
+      x,
+      y: floorY - gh - 1 - Math.random() * 3,
+      vx: windBase * (1.5 + Math.random() * 0.9),
+      vy: -3 - Math.random() * 6,
+      r: 1.1 + Math.random() * 1.6,
+      alpha: 0.35 + Math.random() * 0.25,
+      life: 0.9 + Math.random() * 1.1
     });
   }
 
@@ -564,33 +812,36 @@
     elapsed += dt;
     const rm = isReducedMotion();
     const windBase =
-      (18 * Math.sin(elapsed * 0.21) +
-        26 * Math.sin(elapsed * 0.57 + 1.3) +
-        12 * Math.cos(elapsed * 1.13)) *
+      (16 * Math.sin(elapsed * 0.21) +
+        24 * Math.sin(elapsed * 0.53 + 1.3) +
+        11 * Math.cos(elapsed * 1.07)) *
       (rm ? 0.2 : 1);
 
     const layerWindScale = [0.35, 0.75, 1.2, 1.5];
 
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
+      f.prevY = f.y;
+
       const wind = windBase * layerWindScale[f.layer];
       const flutter = Math.sin(elapsed * f.flutterFreq + f.phase) * f.flutterAmp * (rm ? 0.3 : 1);
 
-      // Subtle aerodynamic wake from moving cursor
+      // Gentle aerodynamic wake from cursor/touch movement
       if (!rm && pointerX > -500) {
         const dx = f.x - pointerX;
         const dy = f.y - pointerY;
         const distSq = dx * dx + dy * dy;
         if (distSq < 7225 && distSq > 4) {
-          const inv = 1 - Math.sqrt(distSq) / 85;
-          f.vx += (pointerVX * 0.08 + (dx / Math.sqrt(distSq)) * 35) * inv * dt;
+          const dist = Math.sqrt(distSq);
+          const inv = 1 - dist / 85;
+          f.vx += (pointerVX * 0.08 + (dx / dist) * 34) * inv * dt;
           f.vy += pointerVY * 0.04 * inv * dt;
         }
       }
 
       f.vx *= Math.pow(0.92, dt * 60);
       f.x += (wind + flutter + f.vx) * dt;
-      f.y += (f.vy + Math.cos(elapsed * 0.9 + f.phase) * (rm ? 1 : 4)) * dt;
+      f.y += (f.vy + Math.cos(elapsed * 0.9 + f.phase) * (rm ? 1 : 3.5)) * dt;
       f.rot += f.rotSpeed * dt * (rm ? 0.3 : 1);
       f.tiltPhase += f.tiltSpeed * dt * (rm ? 0.3 : 1);
 
@@ -598,64 +849,92 @@
       if (f.x < -65) f.x = vw + 60;
       else if (f.x > vw + 65) f.x = -60;
 
-      // Check card/panel ledge caps
+      // Exact single-crossing check against card/panel ledges so upper cards never starve lower cards
       let landed = false;
       if (f.mass > 0 && ledges.length > 0 && f.y > topLimit) {
         for (let l = 0; l < ledges.length; l++) {
           const ledge = ledges[l];
-          if (f.x >= ledge.left + 4 && f.x <= ledge.right - 4) {
+          if (f.x >= ledge.left + 2 && f.x <= ledge.right - 2) {
             const binIdx = Math.min(
               ledge.bins.length - 1,
               Math.max(0, Math.floor((f.x - ledge.left) / LEDGE_BIN))
             );
-            const capH = ledge.bins[binIdx];
-            if (f.y >= ledge.top - capH - 1 && f.y <= ledge.top + 8) {
-              if (Math.random() < 0.38) {
+            const surfaceY = ledge.top - ledge.bins[binIdx];
+            if (f.prevY <= surfaceY + 2 && f.y >= surfaceY - 1) {
+              const catchChance = f.layer === 2 ? 0.44 : 0.34;
+              if (Math.random() < catchChance) {
                 depositLedge(ledge, f.x, f.mass);
-                if (f.layer === 2 && Math.random() < 0.35) spawnPuff(f.x, ledge.top - capH);
+                if (f.layer === 2 && Math.random() < 0.32) spawnPuff(f.x, surfaceY);
                 flakes[i] = spawnFlake(false);
                 landed = true;
+                break;
               }
-              break;
             }
           }
         }
       }
       if (landed) continue;
 
-      // Check bottom floor snowbank
+      // Check bottom snowbank collision
       const gh = groundHeightAt(f.x);
       if (f.y >= floorY - gh) {
         if (f.mass > 0) {
           depositGround(f.x, f.mass);
-          if (f.layer === 2 && Math.random() < 0.4) spawnPuff(f.x, floorY - gh);
+          if (f.layer === 2 && Math.random() < 0.35) spawnPuff(f.x, floorY - gh);
         }
         flakes[i] = spawnFlake(false);
       }
     }
 
-    // Update micro settle puffs
+    // Update settle puffs
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];
+      p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.r += dt * 4;
-      p.alpha -= dt * 1.3;
+      p.r += dt * 3.6;
+      p.alpha -= dt * 1.25;
       if (p.alpha <= 0) puffs.splice(i, 1);
     }
 
-    // Relax snowdrifts for organic rolling slopes
-    relaxHeightmap(groundBins, 1.35, 1);
-    relaxHeightmap(backDriftBins, 1.15, 1);
-    for (let l = 0; l < ledges.length; l++) {
-      relaxHeightmap(ledges[l].bins, 0.9, 1);
+    // Update wind-blown spindrift wisps skimming the bottom snowdrifts
+    maybeSpawnSpindrift(windBase);
+    for (let i = spindrift.length - 1; i >= 0; i--) {
+      const s = spindrift[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 12 * dt;
+      s.life -= dt;
+      if (s.life <= 0 || s.x < -20 || s.x > vw + 20) {
+        spindrift.splice(i, 1);
+      }
     }
 
-    // Decay pointer velocity
     pointerVX *= 0.85;
     pointerVY *= 0.85;
   }
 
-  function drawSnowbankLayer(bins, stepW, baseY, fillStyle, strokeStyle, shadowBlur) {
+  // Trace an open C1-smooth midpoint spline across an array of {x, y} points (never closes the bottom)
+  function traceOpenSpline(pts, moveFirst) {
+    const n = pts.length;
+    if (n < 2) return;
+    if (moveFirst) {
+      ctx.moveTo(pts[0].x, pts[0].y);
+    } else {
+      ctx.lineTo(pts[0].x, pts[0].y);
+    }
+    if (n === 2) {
+      ctx.lineTo(pts[1].x, pts[1].y);
+      return;
+    }
+    for (let i = 1; i < n - 1; i++) {
+      const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+      const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+    }
+    ctx.lineTo(pts[n - 1].x, pts[n - 1].y);
+  }
+
+  function drawSnowbankLayer(bins, stepW, baseY, isFront) {
     const len = bins.length;
     if (len < 2) return;
 
@@ -663,135 +942,203 @@
     for (let i = 0; i < len; i++) {
       if (bins[i] > maxH) maxH = bins[i];
     }
-    if (maxH < 0.35) return;
+    if (maxH < 0.45) return;
 
-    ctx.save();
-    if (shadowBlur > 0) {
-      ctx.shadowColor = isLightTheme ? 'rgba(15, 23, 42, 0.16)' : 'rgba(186, 230, 253, 0.35)';
-      ctx.shadowBlur = shadowBlur;
-      ctx.shadowOffsetY = -2;
+    const crestPts = [];
+    for (let i = 0; i < len; i++) {
+      crestPts.push({
+        x: Math.min(vw, i * stepW),
+        y: baseY - bins[i]
+      });
+    }
+    if (crestPts[crestPts.length - 1].x < vw) {
+      crestPts.push({ x: vw, y: baseY - bins[len - 1] });
     }
 
-    ctx.beginPath();
-    ctx.moveTo(0, baseY);
-    ctx.lineTo(0, baseY - bins[0]);
-
-    for (let i = 0; i < len - 1; i++) {
-      const x0 = i * stepW;
-      const y0 = baseY - bins[i];
-      const x1 = (i + 1) * stepW;
-      const y1 = baseY - bins[i + 1];
-      const cx = (x0 + x1) * 0.5;
-      const cy = (y0 + y1) * 0.5;
-      ctx.quadraticCurveTo(x0, y0, cx, cy);
-    }
-    const lastX = (len - 1) * stepW;
-    ctx.lineTo(Math.max(lastX, vw), baseY - bins[len - 1]);
-    ctx.lineTo(Math.max(lastX, vw), baseY + 2);
-    ctx.lineTo(0, baseY + 2);
-    ctx.closePath();
-
-    ctx.fillStyle = fillStyle;
-    ctx.fill();
-
-    if (strokeStyle) {
-      ctx.shadowBlur = 0;
-      ctx.beginPath();
-      ctx.moveTo(0, baseY - bins[0]);
-      for (let i = 0; i < len - 1; i++) {
-        const x0 = i * stepW;
-        const y0 = baseY - bins[i];
-        const x1 = (i + 1) * stepW;
-        const y1 = baseY - bins[i + 1];
-        ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
+    const grad = ctx.createLinearGradient(0, baseY - maxH - 2, 0, baseY + 2);
+    if (isFront) {
+      if (isLightTheme) {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.36, '#f8fafc');
+        grad.addColorStop(0.74, '#dde7f2');
+        grad.addColorStop(1, '#c0d1e3');
+      } else {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.45, '#eaf3fc');
+        grad.addColorStop(1, '#a9c3dd');
       }
-      ctx.strokeStyle = strokeStyle;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    } else {
+      if (isLightTheme) {
+        grad.addColorStop(0, 'rgba(241, 245, 249, 0.92)');
+        grad.addColorStop(1, 'rgba(203, 213, 225, 0.9)');
+      } else {
+        grad.addColorStop(0, 'rgba(219, 234, 254, 0.64)');
+        grad.addColorStop(1, 'rgba(148, 178, 210, 0.72)');
+      }
     }
-    ctx.restore();
-  }
-
-  function drawLedgeCap(ledge) {
-    const bins = ledge.bins;
-    let maxH = 0;
-    for (let i = 0; i < bins.length; i++) {
-      if (bins[i] > maxH) maxH = bins[i];
-    }
-    if (maxH < 0.35) return;
-
-    const grad = ctx.createLinearGradient(0, ledge.top - maxH, 0, ledge.top + 3);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.65, isLightTheme ? '#dbeafe' : '#e6f3ff');
-    grad.addColorStop(1, isLightTheme ? '#93c5fd' : '#b8d4ee');
 
     ctx.save();
-    ctx.shadowColor = isLightTheme ? 'rgba(15, 23, 42, 0.24)' : 'rgba(7, 12, 24, 0.35)';
-    ctx.shadowBlur = isLightTheme ? 6 : 5;
-    ctx.shadowOffsetY = 2;
+    if (isFront) {
+      // Soft photographic ambient shadow above crest on light theme, subtle icy bloom on dark
+      ctx.shadowColor = isLightTheme ? 'rgba(15, 23, 42, 0.14)' : 'rgba(191, 219, 254, 0.28)';
+      ctx.shadowBlur = isLightTheme ? 10 : 12;
+      ctx.shadowOffsetY = isLightTheme ? -1.5 : -2;
+    }
 
     ctx.beginPath();
-    ctx.moveTo(ledge.left, ledge.top + 1);
-    for (let i = 0; i < bins.length - 1; i++) {
-      const x0 = ledge.left + i * LEDGE_BIN;
-      const y0 = ledge.top - bins[i];
-      const x1 = ledge.left + (i + 1) * LEDGE_BIN;
-      const y1 = ledge.top - bins[i + 1];
-      ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
-    }
-    ctx.lineTo(ledge.right, ledge.top + 1);
+    ctx.moveTo(0, baseY + 3);
+    traceOpenSpline(crestPts, false);
+    ctx.lineTo(vw, baseY + 3);
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
-
-    // Subtle icy rim highlight
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = isLightTheme ? 'rgba(56, 189, 248, 0.6)' : 'rgba(255, 255, 255, 0.9)';
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
     ctx.restore();
+
+    if (isFront) {
+      // Subtle oblique winter-light shading band just beneath the crest
+      const shadePts = [];
+      for (let i = 0; i < crestPts.length; i++) {
+        const h = baseY - crestPts[i].y;
+        shadePts.push({
+          x: crestPts[i].x,
+          y: crestPts[i].y + Math.min(7, h * 0.26)
+        });
+      }
+      ctx.save();
+      ctx.beginPath();
+      traceOpenSpline(shadePts, true);
+      ctx.strokeStyle = isLightTheme ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 184, 218, 0.22)';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Crisp pure-white sunlit upper crest ONLY (open spline — never stroked along bottom!)
+      ctx.beginPath();
+      traceOpenSpline(crestPts, true);
+      ctx.strokeStyle = isLightTheme ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Draw organic, pillowy snow patches along each card's top edge (never a rigid flat strip!)
+  function drawLedgeCap(ledge) {
+    const bins = ledge.bins;
+    const len = bins.length;
+    if (len < 3) return;
+
+    // Render each contiguous accumulated snow island separately so snow forms natural pillows
+    let i = 0;
+    while (i < len) {
+      while (i < len && bins[i] < 0.35) i++;
+      if (i >= len) break;
+
+      const start = Math.max(0, i - 1);
+      while (i < len && bins[i] >= 0.35) i++;
+      const end = Math.min(len - 1, i);
+      if (end - start < 2) continue;
+
+      let localMax = 0;
+      for (let k = start; k <= end; k++) {
+        if (bins[k] > localMax) localMax = bins[k];
+      }
+      if (localMax < 0.85) continue;
+
+      const topPts = [];
+      const botPts = [];
+      const span = end - start;
+
+      for (let k = start; k <= end; k++) {
+        const x = Math.min(ledge.right, ledge.left + k * LEDGE_BIN);
+        const h = k === start || k === end ? 0 : bins[k];
+        const edgeEase = Math.sin(((k - start) / span) * Math.PI);
+        // Gentle plush overhang drooping softly onto the card top border
+        const droop = Math.min(3.8, h * 0.24) * edgeEase;
+
+        topPts.push({ x, y: ledge.top - h });
+        botPts.push({ x, y: ledge.top + 0.5 + droop });
+      }
+
+      const grad = ctx.createLinearGradient(0, ledge.top - localMax - 1, 0, ledge.top + 4.5);
+      if (isLightTheme) {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.52, '#f4f8fc');
+        grad.addColorStop(0.84, '#d8e3f0');
+        grad.addColorStop(1, '#bccde0');
+      } else {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.58, '#edf5fd');
+        grad.addColorStop(1, '#b6cfe8');
+      }
+
+      // 1. Soft contact shadow + plush snow pillow fill
+      ctx.save();
+      ctx.shadowColor = isLightTheme ? 'rgba(15, 23, 42, 0.24)' : 'rgba(2, 6, 23, 0.42)';
+      ctx.shadowBlur = isLightTheme ? 6 : 5;
+      ctx.shadowOffsetY = 2.4;
+
+      ctx.beginPath();
+      traceOpenSpline(topPts, true);
+      const revBot = botPts.slice().reverse();
+      traceOpenSpline(revBot, false);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Subtle natural upper-edge ambient separation on light backgrounds (zero cyan!)
+      if (isLightTheme) {
+        ctx.save();
+        ctx.beginPath();
+        traceOpenSpline(topPts, true);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Crisp sunlit white top highlight strictly along the upper crest (NEVER closed along bottom!)
+      ctx.save();
+      ctx.beginPath();
+      traceOpenSpline(topPts, true);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function renderFrame() {
     if (!ctx) return;
     ctx.clearRect(0, 0, vw, vh);
 
-    // 1. Card/Panel snow caps behind near-foreground flakes
+    // 1. Card/Panel pillowy snow caps
     for (let l = 0; l < ledges.length; l++) {
       drawLedgeCap(ledges[l]);
     }
 
     // 2. Back parallax snowbank ridge
-    const backGrad = ctx.createLinearGradient(0, floorY - maxGroundH, 0, floorY);
-    backGrad.addColorStop(0, isLightTheme ? 'rgba(186, 230, 253, 0.85)' : 'rgba(219, 238, 255, 0.72)');
-    backGrad.addColorStop(1, isLightTheme ? 'rgba(125, 211, 252, 0.85)' : 'rgba(148, 184, 218, 0.78)');
-    drawSnowbankLayer(backDriftBins, BIN_W, floorY, backGrad, null, 0);
+    drawSnowbankLayer(backDriftBins, BIN_W, floorY, false);
 
     // 3. Main foreground snowbank
-    const frontGrad = ctx.createLinearGradient(0, floorY - maxGroundH, 0, floorY);
-    frontGrad.addColorStop(0, '#ffffff');
-    frontGrad.addColorStop(0.55, isLightTheme ? '#e0f2fe' : '#eaf4ff');
-    frontGrad.addColorStop(1, isLightTheme ? '#93c5fd' : '#b9d3ec');
-    drawSnowbankLayer(
-      groundBins,
-      BIN_W,
-      floorY,
-      frontGrad,
-      isLightTheme ? 'rgba(56, 189, 248, 0.65)' : 'rgba(255, 255, 255, 0.92)',
-      12
-    );
+    drawSnowbankLayer(groundBins, BIN_W, floorY, true);
 
-    // 4. Slow ice-crystal glints on settled snow (< 0.7 Hz)
+    // 4. Slow ice-crystal glints on settled snow (< 0.65 Hz)
     if (!isReducedMotion() && glints.length > 0) {
       for (let i = 0; i < glints.length; i++) {
         const g = glints[i];
         const gh = groundHeightAt(g.x);
-        if (gh < 6) continue;
+        if (gh < 7) continue;
         const pulse = Math.max(0, Math.sin(elapsed * g.speed * Math.PI * 2 + g.phase));
-        if (pulse < 0.35) continue;
-        const gy = floorY - gh * (0.28 + ((i * 37) % 50) / 100);
+        if (pulse < 0.42) continue;
+        const gy = floorY - gh * (0.3 + ((i * 37) % 48) / 100);
+        const intensity = (pulse - 0.42) * 1.4;
         ctx.save();
-        ctx.globalAlpha = (pulse - 0.35) * 1.1;
+        ctx.globalAlpha = Math.min(0.95, intensity);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(g.x, gy, g.size, 0, Math.PI * 2);
@@ -800,7 +1147,19 @@
       }
     }
 
-    // 5. Micro settle puffs
+    // 5. Wind-blown spindrift powder wisps
+    for (let i = 0; i < spindrift.length; i++) {
+      const s = spindrift[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.alpha * Math.min(1, s.life));
+      ctx.fillStyle = isLightTheme ? 'rgba(255, 255, 255, 0.92)' : 'rgba(241, 245, 249, 0.85)';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 6. Micro settle puffs
     for (let i = 0; i < puffs.length; i++) {
       const p = puffs[i];
       ctx.save();
@@ -812,7 +1171,7 @@
       ctx.restore();
     }
 
-    // 6. Falling snowflakes
+    // 7. Falling snowflakes across 4 depth layers
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       const sprite = sprites[f.spriteIdx];
@@ -823,7 +1182,7 @@
       ctx.translate(f.x, f.y);
       if (f.layer === 2) {
         ctx.rotate(f.rot);
-        ctx.scale(1, 0.58 + 0.42 * Math.cos(f.tiltPhase));
+        ctx.scale(1, 0.56 + 0.44 * Math.cos(f.tiltPhase));
       } else if (f.layer === 1) {
         ctx.rotate(f.rot);
       }
@@ -860,10 +1219,19 @@
 
   function scheduleLedgeRefresh(resetCaps) {
     clearTimeout(refreshLedgesTimer);
+    clearTimeout(settleLedgesTimer);
     refreshLedgesTimer = setTimeout(() => {
       measureBounds();
       refreshLedges(resetCaps);
-    }, 60);
+    }, 80);
+    // Re-sync exact card top coordinates after spring entrance transitions finish (without wiping caps)
+    if (resetCaps) {
+      settleLedgesTimer = setTimeout(() => {
+        if (!isActive) return;
+        measureBounds();
+        refreshLedges(false);
+      }, 760);
+    }
   }
 
   function onResize() {
@@ -906,6 +1274,7 @@
     window.removeEventListener('resize', onResize);
     window.removeEventListener('pointermove', onPointerMove);
     clearTimeout(refreshLedgesTimer);
+    clearTimeout(settleLedgesTimer);
 
     if (deckObserver) {
       deckObserver.disconnect();
@@ -926,10 +1295,13 @@
     lastTs = 0;
     flakes = [];
     puffs = [];
+    spindrift = [];
     glints = [];
     ledges = [];
     groundBins = new Float32Array(0);
     backDriftBins = new Float32Array(0);
+    groundEnvelope = new Float32Array(0);
+    backEnvelope = new Float32Array(0);
     if (ctx) ctx.clearRect(0, 0, vw, vh);
     if (canvas) canvas.style.display = 'none';
     if (frostEl) frostEl.style.display = 'none';
@@ -964,7 +1336,6 @@
 
     frostEl.style.display = 'block';
     canvas.style.display = 'block';
-    // Force layout flush before fading opacity in
     void canvas.offsetWidth;
     frostEl.style.opacity = '1';
     canvas.style.opacity = '1';
