@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lezione 3.1: Avviare un E-Commerce — Normativa, Pagamenti &amp; Sicurezza (Taste Design) — AFM &amp; RIM</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #F5F4EF;
+    --bg-shell: rgba(17, 19, 24, 0.035);
+    --bg-core: #FFFFFF;
+    --bg-tint: #FBFBF9;
+    --hairline: rgba(17, 19, 24, 0.08);
+    --hairline-strong: rgba(17, 19, 24, 0.14);
+    --ink: #111318;
+    --ink-muted: #525866;
+    --ink-subtle: #868C98;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: rgba(29, 78, 216, 0.08);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.09);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.09);
+    --rose: #BE123C;
+    --rose-soft: rgba(190, 18, 60, 0.08);
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.08);
+    --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --shadow-ambient: 0 22px 48px -20px rgba(17, 19, 24, 0.10), 0 4px 14px -6px rgba(17, 19, 24, 0.05);
+    --shadow-island: 0 18px 42px -12px rgba(17, 19, 24, 0.16), 0 2px 10px -4px rgba(17, 19, 24, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(29, 78, 216, 0.06), transparent 65%),
+      radial-gradient(900px 550px at 10% 105%, rgba(4, 120, 87, 0.055), transparent 65%),
+      var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: clamp(15px, 1.08vw, 19px);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Laser Pointer LIM */
+  #laser-dot {
+    position: fixed;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 16%, #e11d48 48%, rgba(225,29,72,0) 74%);
+    box-shadow: 0 0 24px 8px rgba(225, 29, 72, 0.55);
+    pointer-events: none; z-index: 900;
+    transform: translate(-50%, -50%); display: none;
+  }
+  body.laser-on { cursor: crosshair; }
+  body.laser-on #laser-dot { display: block; }
+
+  /* LIM Drawing Canvas */
+  #limCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 600; pointer-events: none; display: none; touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  .lim-toolbar {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-island);
+    border-radius: 9999px; padding: 8px 14px;
+    display: none; align-items: center; gap: 8px;
+    z-index: 700; flex-wrap: wrap; max-width: 94vw;
+  }
+  .lim-toolbar.show { display: flex; }
+  .lim-drag-handle { cursor: grab; color: var(--amber); padding: 4px 10px; font-size: 0.85rem; font-weight: 800; touch-action: none; }
+  .lim-drag-handle:active { cursor: grabbing; }
+  .lim-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 34px; padding: 0 12px; border-radius: 9999px;
+    background: var(--bg-shell); border: 1px solid var(--hairline);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .lim-btn:hover { background: rgba(17, 19, 24, 0.08); transform: translateY(-1px); }
+  .lim-btn:active { transform: scale(0.97); }
+  .lim-btn.active { background: var(--ink); color: #fff; }
+  .lim-color-dot {
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+    border: 2px solid rgba(17, 19, 24, 0.2);
+    transition: transform 0.35s var(--spring);
+  }
+  .lim-color-dot:hover { transform: scale(1.16); }
+  .lim-color-dot.active { transform: scale(1.24); border-color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+
+  /* App Shell */
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
+
+  .progress-rail {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    background: rgba(17, 19, 24, 0.06); z-index: 400;
+  }
+  .progress-fill {
+    height: 100%; width: 11.1%;
+    background: linear-gradient(90deg, var(--cobalt), var(--emerald));
+    transition: transform 0.6s var(--spring);
+    transform-origin: left center;
+  }
+
+  .deck {
+    flex: 1; position: relative; overflow: hidden; min-height: 0;
+    padding-bottom: 84px;
+  }
+
+  .slide {
+    position: absolute; inset: 0 0 84px 0;
+    padding: clamp(18px, 2.6vh, 34px) clamp(20px, 3.6vw, 60px);
+    display: flex; flex-direction: column; gap: clamp(12px, 1.8vh, 22px);
+    opacity: 0; pointer-events: none;
+    transform: translateY(20px) scale(0.992);
+    transition: opacity 0.6s var(--spring), transform 0.65s var(--spring);
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: auto;
+    transform: translateY(0) scale(1);
+    z-index: 2;
+  }
+
+  /* Staggered Card Entrance on Active Slide */
+  .slide .stagger {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.65s var(--spring), transform 0.65s var(--spring);
+  }
+  .slide.active .stagger { opacity: 1; transform: translateY(0); }
+  .slide.active .stagger:nth-child(1) { transition-delay: 40ms; }
+  .slide.active .stagger:nth-child(2) { transition-delay: 110ms; }
+  .slide.active .stagger:nth-child(3) { transition-delay: 180ms; }
+  .slide.active .stagger:nth-child(4) { transition-delay: 240ms; }
+
+  /* Eyebrow & Typography */
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 12px; border-radius: 9999px;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em;
+    background: var(--bg-shell); color: var(--ink-muted); border: 1px solid var(--hairline);
+  }
+  .eyebrow--cobalt { background: var(--cobalt-soft); color: var(--cobalt); border-color: rgba(29, 78, 216, 0.18); }
+  .eyebrow--emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(4, 120, 87, 0.2); }
+  .eyebrow--amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180, 83, 9, 0.2); }
+  .eyebrow--rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(190, 18, 60, 0.2); }
+  .eyebrow--teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(15, 118, 110, 0.2); }
+
+  h1.hero-title {
+    font-size: clamp(2rem, 3.3vw, 3.45rem);
+    font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; color: var(--ink);
+  }
+  .serif-italic {
+    font-family: var(--font-serif); font-style: italic; font-weight: 400;
+    font-size: 1.12em; color: var(--cobalt);
+  }
+  h2.slide-title {
+    font-size: clamp(1.45rem, 2.25vw, 2.35rem);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink);
+  }
+
+  .slide-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 1px solid var(--hairline);
+    flex-shrink: 0;
+  }
+
+  /* Double-Bezel Nested Architecture */
+  .bezel-shell {
+    background: var(--bg-shell);
+    border: 1px solid var(--hairline);
+    border-radius: 26px;
+    padding: 6px;
+    display: flex; flex-direction: column;
+    transition: transform 0.55s var(--spring), border-color 0.45s var(--spring);
+  }
+  .bezel-core {
+    background: var(--bg-core);
+    border-radius: 20px;
+    padding: clamp(14px, 1.8vh, 22px) clamp(16px, 1.8vw, 24px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-ambient);
+    flex: 1; display: flex; flex-direction: column;
+  }
+  .bezel-interactive { cursor: pointer; }
+  .bezel-interactive:hover { transform: translateY(-3px); border-color: var(--hairline-strong); }
+  .bezel-interactive.selected { border-color: var(--cobalt); background: rgba(29, 78, 216, 0.06); }
+  .bezel-interactive.selected .bezel-core { box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 16px 36px -14px rgba(29, 78, 216, 0.22); }
+
+  /* Grids */
+  .bento-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(14px, 2vw, 26px); flex: 1; min-height: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 1.8vw, 24px); flex: 1; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.5vw, 20px); flex: 1; min-height: 0; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1.1vw, 14px); }
+
+  /* Button-in-Button Pill CTA */
+  .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 8px 10px 8px 18px; border-radius: 9999px;
+    border: 1px solid var(--hairline-strong); background: var(--ink); color: #fff;
+    font-family: var(--font-sans); font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.45s var(--spring), background-color 0.45s var(--spring), box-shadow 0.45s var(--spring);
+  }
+  .pill-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(17, 19, 24, 0.35); }
+  .pill-btn:active { transform: scale(0.98); }
+  .pill-btn--cobalt { background: var(--cobalt); border-color: transparent; }
+  .pill-btn--emerald { background: var(--emerald); border-color: transparent; }
+  .pill-btn--ghost {
+    background: var(--bg-core); color: var(--ink); padding: 8px 16px;
+    border: 1px solid var(--hairline-strong);
+  }
+  .pill-btn--ghost:hover { background: var(--bg-tint); box-shadow: 0 10px 22px -12px rgba(17,19,24,0.2); }
+  .pill-btn--ghost.active-pill { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .pill-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    transition: transform 0.45s var(--spring);
+  }
+  .pill-btn:hover .pill-icon { transform: translate(2px, -1px) scale(1.06); }
+
+  /* Roadmap / Step Chips */
+  .roadmap-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 14px;
+    background: var(--bg-tint); border: 1px solid var(--hairline);
+    cursor: pointer; font-size: 0.88rem;
+    transition: transform 0.45s var(--spring), border-color 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .roadmap-chip:hover { transform: translateY(-2px); border-color: var(--hairline-strong); background: #fff; }
+  .roadmap-chip.selected { border-color: var(--cobalt); background: var(--cobalt-soft); }
+  .step-idx {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: var(--ink); color: #fff; font-family: var(--font-mono);
+    font-size: 0.76rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .roadmap-chip.selected .step-idx { background: var(--cobalt); }
+
+  /* Quiz & Order Options */
+  .quiz-opt {
+    padding: 14px 18px; border-radius: 16px;
+    border: 1px solid var(--hairline-strong); background: var(--bg-core);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.96rem; font-weight: 600;
+    cursor: pointer; text-align: left;
+    transition: transform 0.45s var(--spring), border-color 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .quiz-opt:hover:not(:disabled) { transform: translateX(4px); border-color: var(--cobalt); background: var(--cobalt-soft); }
+  .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+
+  .order-card {
+    background: var(--bg-tint); border: 1px solid var(--hairline-strong);
+    border-radius: 14px; padding: 10px 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-weight: 700; font-size: 0.92rem;
+    transition: transform 0.4s var(--spring), border-color 0.3s var(--spring);
+  }
+  .order-card:hover { border-color: var(--cobalt); background: var(--cobalt-soft); transform: translateX(3px); }
+  .order-card.picked { opacity: 0.38; pointer-events: none; border-style: dashed; }
+
+  .order-slot {
+    background: var(--bg-tint); border: 1.5px dashed var(--hairline-strong);
+    border-radius: 14px; padding: 9px 14px; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .order-slot.filled { border-style: solid; border-color: var(--cobalt); background: var(--cobalt-soft); font-weight: 700; }
+  .order-slot.ok { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+  .order-slot.err { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+
+  /* Floating Fluid Island Dock */
+  .island-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: min(96vw, 1180px); height: 58px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(22px);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 9999px;
+    box-shadow: var(--shadow-island);
+    padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    z-index: 300;
+  }
+  .dock-group { display: flex; align-items: center; gap: 6px; }
+  .dots { display: flex; gap: 5px; overflow-x: auto; padding: 2px; }
+  .dot {
+    min-width: 30px; height: 30px; border-radius: 9999px;
+    border: 1px solid var(--hairline); background: transparent;
+    color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .dot:hover { background: var(--bg-shell); color: var(--ink); }
+  .dot.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .dock-btn {
+    height: 34px; padding: 0 12px; border-radius: 9999px;
+    border: 1px solid var(--hairline); background: var(--bg-core);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .dock-btn:hover { background: var(--bg-shell); transform: translateY(-1px); }
+  .dock-btn:active { transform: scale(0.97); }
+  .dock-btn--primary { background: var(--cobalt); color: #fff; border-color: transparent; }
+  .dock-btn--primary:hover { background: #1e40af; }
+  .dock-btn--amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180,83,9,0.25); }
+  .dock-btn.active-pill { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  @media (max-width: 768px) {
+    html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
+    .deck { overflow: visible; padding-bottom: 90px; }
+    .slide { position: relative; inset: auto; display: none; padding: 18px 16px; }
+    .slide.active { display: flex; }
+    .bento-hero, .grid-2, .grid-3, .grid-5 { grid-template-columns: 1fr; }
+    .island-dock { width: 95vw; height: auto; padding: 8px 12px; border-radius: 24px; flex-wrap: wrap; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.08s !important;
+      animation-duration: 0.08s !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="laser-dot"></div>
+<canvas id="limCanvas"></canvas>
+
+<div class="lim-toolbar" id="limToolbar">
+  <span class="lim-drag-handle" title="Trascina">⠿ LIM</span>
+  <button class="lim-btn active" id="btnToolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+  <button class="lim-btn" id="btnToolHighlighter" onclick="setLimTool('highlighter')">🖍️ Evidenziatore</button>
+  <button class="lim-btn" id="btnToolEraser" onclick="setLimTool('eraser')">🧹 Gomma</button>
+  <div style="display:flex; gap:6px; margin:0 4px;">
+    <div class="lim-color-dot active" style="background:#b45309;" onclick="setLimColor('#b45309', this)"></div>
+    <div class="lim-color-dot" style="background:#1d4ed8;" onclick="setLimColor('#1d4ed8', this)"></div>
+    <div class="lim-color-dot" style="background:#047857;" onclick="setLimColor('#047857', this)"></div>
+    <div class="lim-color-dot" style="background:#be123c;" onclick="setLimColor('#be123c', this)"></div>
+    <div class="lim-color-dot" style="background:#111318;" onclick="setLimColor('#111318', this)"></div>
+  </div>
+  <button class="lim-btn" onclick="undoLimDraw()">↩️ Undo</button>
+  <button class="lim-btn" onclick="clearLimCanvas()">🗑️ Pulisci</button>
+  <button class="lim-btn" id="btnLimPassThrough" onclick="toggleLimPassThrough()">👆 Interagisci</button>
+  <button class="lim-btn" style="background:var(--rose-soft); color:var(--rose);" onclick="toggleLimMode()">✖ Chiudi</button>
+</div>
+
+<div class="app">
+  <div class="progress-rail"><div class="progress-fill" id="progressBar"></div></div>
+
+  <div class="deck">
+
+    <!-- SLIDE 1: COPERTINA EDITORIALE -->
+    <section class="slide active" data-idx="0">
+      <div class="stagger" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a id="back-to-index-top" href="/#informatica" class="dock-btn">← Indice Corso</a>
+          <span class="eyebrow eyebrow--cobalt">Lezione 3.1 • Taste Design Edition</span>
+          <span class="eyebrow eyebrow--amber">Unità 5, L1 • pag. 222–230</span>
+        </div>
+        <button class="dock-btn dock-btn--amber" onclick="toggleLimMode()">🖍️ Lavagna LIM</button>
+      </div>
+
+      <div class="bento-hero">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:14px;">
+            <div>
+              <span class="eyebrow eyebrow--emerald">Economia, Diritto &amp; Sicurezza Digitale</span>
+              <h1 class="hero-title" style="margin-top:10px;">
+                Avviare un <span class="serif-italic">E-Commerce</span>:<br>Normativa, Pagamenti &amp; Difesa
+              </h1>
+              <p style="font-size:1rem; color:var(--ink-muted); margin-top:10px; line-height:1.55;">
+                Dal manuale <em>Nuovo Informatica &amp; Impresa (Hoepli)</em>: completiamo i segmenti <strong>C2C e C2B</strong> e scopriamo come un’azienda reale passa dalla vetrina al commercio elettronico a norma di legge.
+              </p>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="background:var(--bg-tint); border:1px solid var(--hairline); border-radius:14px; padding:10px 12px;">
+                <div style="font-weight:800; color:var(--cobalt); font-size:0.88rem;">🤝 C2C (Consumer-to-Consumer)</div>
+                <p style="font-size:0.82rem; color:var(--ink-muted); margin-top:3px;">Scambi tra privati su piattaforme terze (<em>eBay, Vinted, Subito</em>) con commissione.</p>
+              </div>
+              <div style="background:var(--bg-tint); border:1px solid var(--hairline); border-radius:14px; padding:10px 12px;">
+                <div style="font-weight:800; color:var(--amber); font-size:0.88rem;">🔄 C2B (Consumer-to-Business)</div>
+                <p style="font-size:0.82rem; color:var(--ink-muted); margin-top:3px;">Il privato propone prezzo o servizi alle aziende (aste inverse, freelance, creator).</p>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:6px; border-top:1px solid var(--hairline);">
+              <span style="font-size:0.86rem; color:var(--ink-muted);"><em>"Aprire un negozio online costa davvero zero e non ha regole?"</em></span>
+              <button class="pill-btn pill-btn--cobalt" onclick="nextSlide()">
+                <span>Inizia la Lezione</span>
+                <span class="pill-icon">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px; justify-content:space-between;">
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--cobalt); font-size:1rem;">⚖️ 1. Economia &amp; Burocrazia</strong>
+                <span class="eyebrow">pag. 223–224</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);">Pro/contro B2C, 8 passi per l’avvio e <strong>Comunicazione Unica</strong> (P.IVA, SCIA, INPS).</p>
+            </div>
+          </div>
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--emerald); font-size:1rem;">📜 2. Contratti &amp; Regole UE</strong>
+                <span class="eyebrow">pag. 225</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);"><strong>Contratto telematico</strong>, clausole vessatorie nulle, <strong>Accessibilità 2025</strong> e <strong>DSA/DMA</strong>.</p>
+            </div>
+          </div>
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--rose); font-size:1rem;">💳 3. Pagamenti &amp; Sicurezza</strong>
+                <span class="eyebrow">pag. 226–230</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);">Confronto 5 metodi, recesso, <strong>SET, PSP/Wallet</strong>, difesa dal <strong>phishing</strong> e <strong>2FA (TOTP)</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: VANTAGGI E SVANTAGGI B2C (INTERACTIVE SWITCHER) -->
+    <section class="slide" data-idx="1">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--cobalt">Unità 5 • L1 • pag. 223</span>
+          <h2 class="slide-title">Vantaggi e Svantaggi dell’<span class="serif-italic">E-Commerce B2C</span></h2>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="pill-btn pill-btn--ghost active-pill" id="b2cTab-both" onclick="setB2cView('both')">Confronto</button>
+          <button class="pill-btn pill-btn--ghost" id="b2cTab-buyer" onclick="setB2cView('buyer')">🛒 Solo Acquirente</button>
+          <button class="pill-btn pill-btn--ghost" id="b2cTab-seller" onclick="setB2cView('seller')">🏢 Solo Venditore</button>
+        </div>
+      </div>
+
+      <div class="grid-2" id="b2cGrid">
+        <div class="bezel-shell stagger" id="b2cBuyerCard">
+          <div class="bezel-core" style="justify-content:space-between; gap:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:1.22rem; font-weight:800; color:var(--cobalt);">🛒 Lato Acquirente (Consumatore)</h3>
+                <span class="eyebrow eyebrow--cobalt">Domanda</span>
+              </div>
+              <div style="margin-top:12px; background:var(--emerald-soft); border-radius:14px; padding:12px 14px;">
+                <div style="font-weight:800; color:var(--emerald); font-size:0.92rem;">✓ I 4 Vantaggi Principali</div>
+                <ul style="font-size:0.88rem; color:var(--ink); padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+                  <li><strong>Comodità:</strong> acquisti 24/7 da casa, zero file o traffico.</li>
+                  <li><strong>Convenienza:</strong> confronto prezzi immediato e offerte online.</li>
+                  <li><strong>Informazione:</strong> schede tecniche e tempi di consegna senza pressioni.</li>
+                  <li><strong>Sicurezza:</strong> pagamenti protetti, spedizioni assicurate e recensioni.</li>
+                </ul>
+              </div>
+            </div>
+            <div style="background:var(--rose-soft); border-radius:14px; padding:12px 14px;">
+              <div style="font-weight:800; color:var(--rose); font-size:0.92rem;">⚠️ Svantaggi per chi Compra</div>
+              <ul style="font-size:0.86rem; color:var(--ink); padding-left:18px; margin-top:5px; display:flex; flex-direction:column; gap:3px;">
+                <li>Impossibilità di toccare o provare fisicamente il prodotto prima.</li>
+                <li>Tempi di attesa e <strong>spese di spedizione</strong> sul totale.</li>
+                <li>Rischio di errore taglia/modello o siti truffa poco affidabili.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger" id="b2cSellerCard">
+          <div class="bezel-core" style="justify-content:space-between; gap:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:1.22rem; font-weight:800; color:var(--amber);">🏢 Lato Venditore (Impresa)</h3>
+                <span class="eyebrow eyebrow--amber">Offerta AFM/RIM</span>
+              </div>
+              <div style="margin-top:12px; background:var(--emerald-soft); border-radius:14px; padding:12px 14px;">
+                <div style="font-weight:800; color:var(--emerald); font-size:0.92rem;">✓ I 5 Vantaggi Strategici</div>
+                <ul style="font-size:0.88rem; color:var(--ink); padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+                  <li><strong>Economicità:</strong> investimento iniziale contenuto e graduale.</li>
+                  <li><strong>Meno costi fissi:</strong> niente affitto negozio su strada o utenze elevate.</li>
+                  <li><strong>Flessibilità:</strong> gestione automatizzata ordini in qualsiasi momento.</li>
+                  <li><strong>Visibilità:</strong> pubblico globale con budget mirati.</li>
+                  <li><strong>Orari 24/7/365:</strong> vetrina sempre aperta tutto l’anno.</li>
+                </ul>
+              </div>
+            </div>
+            <div style="background:var(--rose-soft); border-radius:14px; padding:12px 14px;">
+              <div style="font-weight:800; color:var(--rose); font-size:0.92rem;">⚠️ Lo Svantaggio Critico per l’Impresa</div>
+              <p style="font-size:0.88rem; color:var(--ink); margin-top:5px;">
+                <strong>Concorrenza spietata sui prezzi:</strong> il cliente confronta decine di negozi in un clic, spingendo i prezzi verso il basso e <strong>comprimendo i margini di profitto</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: 8 PASSI INTERATTIVI & COMUNICAZIONE UNICA -->
+    <section class="slide" data-idx="2">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--emerald">Unità 5 • L1 • pag. 224</span>
+          <h2 class="slide-title">Come Avviare un E-Commerce &amp; <span class="serif-italic">Iter Burocratico</span></h2>
+        </div>
+        <span class="eyebrow">Tocca un passo (1–8) per i dettagli</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--cobalt);">Roadmap Interattiva in 8 Passi</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" id="roadmapGrid"></div>
+            <div id="roadmapDetail" style="background:var(--cobalt-soft); border-radius:14px; padding:11px 14px; font-size:0.88rem; color:var(--ink);">
+              <strong>Passo 1 — Settore specifico:</strong> scegliere una nicchia chiara (es. EcoPack per imballaggi sostenibili B2B) riduce la concorrenza generica.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px; justify-content:space-between;">
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:1.1rem; font-weight:800; color:var(--emerald);">🏛️ Comunicazione Unica (registroimprese.it)</h3>
+                <span class="eyebrow eyebrow--emerald">1 solo invio</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-muted);">Per aprire legalmente in Italia, un unico invio telematico esegue insieme:</p>
+              <ul style="font-size:0.86rem; color:var(--ink); padding-left:18px; display:flex; flex-direction:column; gap:3px;">
+                <li><strong>SCIA</strong> (<em>Segnalazione Certificata di Inizio Attività</em>) al Comune;</li>
+                <li>Apertura posizione previdenziale <strong>INPS</strong>;</li>
+                <li>Attivazione <strong>Partita IVA</strong> e iscrizione al <strong>Registro delle Imprese</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell stagger">
+            <div class="bezel-core" style="gap:5px;">
+              <h3 style="font-size:1.05rem; font-weight:800; color:var(--amber);">📢 D.Lgs 70/2003, Trasparenza &amp; Copyright</h3>
+              <ul style="font-size:0.84rem; color:var(--ink-muted); padding-left:18px; display:flex; flex-direction:column; gap:3px;">
+                <li><strong>D.Lgs 70/2003:</strong> dichiarare sempre chi pubblicizza e le condizioni delle offerte.</li>
+                <li><strong>Trasparenza:</strong> identità del titolare, contatti e PEC ben visibili nel footer.</li>
+                <li><strong>Copyright:</strong> per foto o schede di terzi servono <strong>accordi scritti</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CONTRATTO TELEMATICO, ACCESSIBILITÀ & DSA/DMA -->
+    <section class="slide" data-idx="3">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--teal">Unità 5 • L1 • pag. 225</span>
+          <h2 class="slide-title">Contratto Telematico, <span class="serif-italic">Accessibilità UE</span> &amp; DSA/DMA</h2>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="pill-btn pill-btn--ghost active-pill" id="lawTab-0" onclick="setLawTab(0)">1. Contratto</button>
+          <button class="pill-btn pill-btn--ghost" id="lawTab-1" onclick="setLawTab(1)">2. Provider &amp; UE 2025</button>
+          <button class="pill-btn pill-btn--ghost" id="lawTab-2" onclick="setLawTab(2)">3. DSA vs DMA</button>
+        </div>
+      </div>
+
+      <div class="bezel-shell stagger" style="flex:1; min-height:0;">
+        <div class="bezel-core" id="lawStage" style="justify-content:center; gap:16px;"></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 5 SISTEMI DI PAGAMENTO A CONFRONTO -->
+    <section class="slide" data-idx="4">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--amber">Unità 5 • L1 • pag. 226–227</span>
+          <h2 class="slide-title">I 5 Sistemi di <span class="serif-italic">Pagamento Online</span> a Confronto</h2>
+        </div>
+        <span class="eyebrow">Seleziona un metodo alla LIM</span>
+      </div>
+
+      <div class="grid-5 stagger">
+        <div class="bezel-shell bezel-interactive selected" id="payCard-0" onclick="selectPayMethod(0)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <div style="font-size:1.55rem;">💳</div>
+            <div style="font-weight:800; color:var(--cobalt); font-size:0.95rem; margin-top:4px;">Carta di Credito</div>
+            <div style="font-size:0.78rem; color:var(--ink-subtle);">Immediata &amp; diffusa</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="payCard-1" onclick="selectPayMethod(1)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <div style="font-size:1.55rem;">📦</div>
+            <div style="font-weight:800; color:var(--amber); font-size:0.95rem; margin-top:4px;">Contrassegno</div>
+            <div style="font-size:0.78rem; color:var(--ink-subtle);">Alla consegna</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="payCard-2" onclick="selectPayMethod(2)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <div style="font-size:1.55rem;">🏦</div>
+            <div style="font-weight:800; color:var(--emerald); font-size:0.95rem; margin-top:4px;">Bonifico / IBAN</div>
+            <div style="font-size:0.78rem; color:var(--ink-subtle);">Anticipato</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="payCard-3" onclick="selectPayMethod(3)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <div style="font-size:1.55rem;">🅿️</div>
+            <div style="font-weight:800; color:var(--teal); font-size:0.95rem; margin-top:4px;">PayPal &amp; Wallet</div>
+            <div style="font-size:0.78rem; color:var(--ink-subtle);">Stripe / Apple / GPay</div>
+          </div>
+        </div>
+        <div class="bezel-shell bezel-interactive" id="payCard-4" onclick="selectPayMethod(4)">
+          <div class="bezel-core" style="padding:12px 14px;">
+            <div style="font-size:1.55rem;">🛡️</div>
+            <div style="font-weight:800; color:var(--rose); font-size:0.95rem; margin-top:4px;">Prepagate</div>
+            <div style="font-size:0.78rem; color:var(--ink-subtle);">PIN &amp; plafond</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bezel-shell stagger" style="flex:1; min-height:0;">
+        <div class="bezel-core" style="display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:16px; align-items:stretch;">
+          <div style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
+            <span class="eyebrow eyebrow--cobalt" id="payBadge" style="align-self:flex-start;">Metodo 1 di 5 • pag. 226–227</span>
+            <h3 style="font-size:1.45rem; font-weight:800; color:var(--cobalt);" id="payTitle">Carta di Credito</h3>
+            <p style="font-size:0.95rem; color:var(--ink-muted); line-height:1.55;" id="payDesc">
+              È il mezzo principale e più pratico nell'e-commerce: il trasferimento di denaro avviene in tempo reale dopo le verifiche automatiche dell'istituto emittente.
+            </p>
+          </div>
+          <div style="background:var(--emerald-soft); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:center; gap:6px;">
+            <div style="font-weight:800; color:var(--emerald); font-size:1rem;">✓ Vantaggi</div>
+            <p style="font-size:0.92rem; color:var(--ink); line-height:1.5;" id="payPros">
+              Facile da utilizzare, accettata ovunque, accredito immediato per far partire subito la spedizione.
+            </p>
+          </div>
+          <div style="background:var(--rose-soft); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:center; gap:6px;">
+            <div style="font-weight:800; color:var(--rose); font-size:1rem;">⚠️ Svantaggi / Costi</div>
+            <p style="font-size:0.92rem; color:var(--ink); line-height:1.5;" id="payCons">
+              Prevede una commissione percentuale trattenuta al commerciante su ogni transazione incassata.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: TUTELE & SICUREZZA DELLE TRANSAZIONI -->
+    <section class="slide" data-idx="5">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--rose">Unità 5 • L1 • pag. 227–228</span>
+          <h2 class="slide-title">Tutele Legali &amp; <span class="serif-italic">Sicurezza delle Transazioni</span></h2>
+        </div>
+        <span class="eyebrow eyebrow--emerald">Protezione Compratore &amp; Venditore</span>
+      </div>
+
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="bezel-shell stagger">
+            <div class="bezel-core" style="gap:6px;">
+              <h3 style="font-size:1.12rem; font-weight:800; color:var(--emerald);">⚖️ Tutele Legali nelle Compravendite</h3>
+              <ul style="font-size:0.88rem; color:var(--ink-muted); padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                <li><strong>Contestazione addebiti (60 giorni):</strong> protezione contro l’uso fraudolento della carta.</li>
+                <li><strong>Diritto di recesso:</strong> restituzione del bene senza penali né motivazione.</li>
+                <li><strong>Tutela del venditore:</strong> assicurazione contro carte rubate se rispetta gli standard tecnici.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:center; gap:6px;">
+              <h3 style="font-size:1.12rem; font-weight:800; color:var(--cobalt);">🔐 Crittografia &amp; Protocolli Checkout</h3>
+              <ul style="font-size:0.88rem; color:var(--ink-muted); padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                <li><strong>SSL / TLS &amp; HTTPS:</strong> canale cifrato tra browser e server (lucchetto nella barra).</li>
+                <li><strong>SET (Secure Electronic Transaction):</strong> standard Visa/MasterCard con certificati digitali.</li>
+                <li><strong>PSP &amp; Wallet:</strong> paghi con password dispositiva senza digitare i numeri carta sul sito del negozio.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="bezel-shell stagger">
+            <div class="bezel-core" style="gap:6px;">
+              <h3 style="font-size:1.12rem; font-weight:800; color:var(--rose);">🎣 Difesa dal Phishing (pag. 228)</h3>
+              <p style="font-size:0.88rem; color:var(--ink-muted);">
+                Gli attaccanti colpiscono l’anello umano con email ingannevoli verso <strong>siti-copia identici alla banca</strong>. Regola d’oro: nessuna banca chiede PIN o password via link email!
+              </p>
+            </div>
+          </div>
+
+          <div class="bezel-shell stagger" style="flex:1;">
+            <div class="bezel-core" style="justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <h3 style="font-size:1.12rem; font-weight:800; color:var(--amber);">📲 Autenticazione a Due Fattori (2FA)</h3>
+                  <span class="eyebrow eyebrow--amber">4 Modalità</span>
+                </div>
+                <p style="font-size:0.84rem; color:var(--ink-muted); margin-top:4px;">Clicca una modalità per capire come blocca phishing e brute-force:</p>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button class="roadmap-chip selected" id="mfa-0" onclick="selectMfa(0)"><span class="step-idx">1</span><span>Codice SMS</span></button>
+                <button class="roadmap-chip" id="mfa-1" onclick="selectMfa(1)"><span class="step-idx">2</span><span>Codice Email</span></button>
+                <button class="roadmap-chip" id="mfa-2" onclick="selectMfa(2)"><span class="step-idx">3</span><span>Biometria</span></button>
+                <button class="roadmap-chip" id="mfa-3" onclick="selectMfa(3)"><span class="step-idx">4</span><span>App TOTP (30s)</span></button>
+              </div>
+              <div id="mfaDetail" style="background:var(--amber-soft); border-radius:12px; padding:9px 12px; font-size:0.84rem; color:var(--ink);">
+                <strong>Codice SMS:</strong> password usa-e-getta inviata sul telefono personale per confermare l’acquisto o l’accesso.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: SIMULATORE AZIENDALE LIM -->
+    <section class="slide" data-idx="6">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--amber">Attività Pratica alla LIM • pag. 225–228</span>
+          <h2 class="slide-title">Simulatore Aziendale: <span class="serif-italic">Casi Reali E-Commerce</span></h2>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="pill-btn pill-btn--ghost active-pill" id="caseBtn-0" onclick="selectCase(0)">Caso 1: Pagamento</button>
+          <button class="pill-btn pill-btn--ghost" id="caseBtn-1" onclick="selectCase(1)">Caso 2: Contratto</button>
+          <button class="pill-btn pill-btn--ghost" id="caseBtn-2" onclick="selectCase(2)">Caso 3: Regole UE</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:12px;">
+            <div>
+              <span class="eyebrow eyebrow--amber" id="caseTag">Scenario Reale 1 di 3 • Pagamenti</span>
+              <h3 style="font-size:1.38rem; font-weight:800; color:var(--ink); margin-top:10px;" id="caseTitle"></h3>
+              <p style="font-size:0.98rem; color:var(--ink-muted); line-height:1.55; margin-top:8px;" id="casePrompt"></p>
+            </div>
+            <div id="caseFeedback" style="display:none; padding:12px 14px; border-radius:14px; font-size:0.92rem; line-height:1.45;"></div>
+            <div style="font-size:0.84rem; color:var(--ink-muted); background:var(--bg-tint); padding:10px 12px; border-radius:12px;">
+              🙋‍♂️ <strong>Metodo LIM:</strong> Uno studente legge lo scenario ad alta voce e seleziona la scelta insieme alla classe.
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:center; gap:12px;" id="caseOptions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: CHECKPOINT QUIZ & ORDINA LE 6 FASI -->
+    <section class="slide" data-idx="7">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--emerald">Verifica delle Conoscenze • pag. 229–230</span>
+          <h2 class="slide-title">Checkpoint: <span class="serif-italic">Quiz &amp; 6 Fasi della Transazione</span></h2>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="pill-btn pill-btn--ghost active-pill" id="tabQuizBtn" onclick="switchCheckpointTab('quiz')">📝 Quiz Lampo (4 domande)</button>
+          <button class="pill-btn pill-btn--ghost" id="tabOrderBtn" onclick="switchCheckpointTab('order')">🔢 Ordina le 6 Fasi (pag. 230)</button>
+        </div>
+      </div>
+
+      <div id="cpQuizView" class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="eyebrow eyebrow--cobalt" id="quizCat"></span>
+                <span class="eyebrow eyebrow--amber" id="quizCounterBadge">Domanda 1 di 4</span>
+              </div>
+              <h3 style="font-size:1.35rem; font-weight:800; line-height:1.35; margin-top:12px; color:var(--ink);" id="quizQuestion"></h3>
+            </div>
+            <div id="quizFeedbackBox" style="font-size:0.94rem; line-height:1.5; padding:12px 14px; border-radius:14px; display:none;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <button class="pill-btn pill-btn--ghost" onclick="prevQuizQuestion()">◀ Precedente</button>
+              <button class="pill-btn pill-btn--cobalt" onclick="nextQuizQuestion()"><span>Successiva</span><span class="pill-icon">→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:center; gap:10px;" id="quizOptionsBox"></div>
+        </div>
+      </div>
+
+      <div id="cpOrderView" class="grid-2" style="display:none;">
+        <div class="bezel-shell">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="font-size:1.08rem; font-weight:800; color:var(--cobalt);">1. Tocca le fasi nell’ordine esatto:</h3>
+              <button class="dock-btn" onclick="resetOrderGame()">↺ Ricomincia</button>
+            </div>
+            <div id="orderPool" style="display:flex; flex-direction:column; gap:8px; flex:1; justify-content:center;"></div>
+          </div>
+        </div>
+
+        <div class="bezel-shell">
+          <div class="bezel-core" style="justify-content:space-between; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="font-size:1.08rem; font-weight:800; color:var(--emerald);">2. Sequenza Transazione E-Commerce</h3>
+              <span class="eyebrow eyebrow--emerald" id="orderStatusBadge">0 / 6</span>
+            </div>
+            <div id="orderSlots" style="display:flex; flex-direction:column; gap:7px; flex:1; justify-content:center;"></div>
+            <div id="orderResultMsg" style="display:none; padding:10px 12px; border-radius:12px; font-size:0.88rem; font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: PONTE VERSO IL LABORATORIO 3 -->
+    <section class="slide" data-idx="8">
+      <div class="slide-head stagger">
+        <div>
+          <span class="eyebrow eyebrow--amber">Ponte Operativo • Laboratorio 3</span>
+          <h2 class="slide-title">Dalla Teoria al Sito: <span class="serif-italic">EcoPack S.p.A. a Norma</span></h2>
+        </div>
+        <span class="eyebrow eyebrow--emerald">60 minuti operativi al PC</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="font-size:1.18rem; font-weight:800; color:var(--cobalt);">Checklist di Conformità per il Sito</h3>
+              <p style="font-size:0.9rem; color:var(--ink-muted); margin-top:4px;">Applicando l’Unità 5 (pag. 224–227) su Google Sites aggiungiamo 4 pilastri concreti:</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; flex:1; justify-content:center;">
+              <div class="roadmap-chip" style="cursor:default;"><span class="step-idx">1</span><span><strong>Trasparenza (D.Lgs 70/2003):</strong> Footer globale con sede, P.IVA, REA e PEC.</span></div>
+              <div class="roadmap-chip" style="cursor:default;"><span class="step-idx">2</span><span><strong>Come Acquistare &amp; Recesso:</strong> 6 fasi, pagamenti e gruppi comprimibili.</span></div>
+              <div class="roadmap-chip" style="cursor:default;"><span class="step-idx">3</span><span><strong>Accessibilità UE 2025:</strong> Alt Text descrittivo su tutte le immagini.</span></div>
+              <div class="roadmap-chip" style="cursor:default;"><span class="step-idx">4</span><span><strong>Mini-CRM Ordini:</strong> Google Moduli collegato a Google Fogli con test reali.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger">
+          <div class="bezel-core" style="justify-content:space-between; gap:14px;">
+            <div>
+              <span class="eyebrow eyebrow--emerald">Prossima Attività</span>
+              <h3 style="font-size:1.38rem; font-weight:800; color:var(--ink); margin-top:10px;">Pronti per il Laboratorio 3!</h3>
+              <p style="font-size:0.94rem; color:var(--ink-muted); line-height:1.55; margin-top:6px;">
+                Passiamo al computer per completare EcoPack S.p.A. con la guida passo-passo e gli screenshot reali.
+              </p>
+            </div>
+
+            <div style="background:var(--emerald-soft); border-radius:18px; padding:16px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div style="font-weight:800; color:var(--emerald); font-size:1rem;">📌 Scheda Operativa Laboratorio 3 (60 min)</div>
+              <a id="btn-vai-lab3" href="/informatica/web/laboratorio-3-google-sites.html" class="pill-btn pill-btn--emerald">
+                <span>Apri Laboratorio 3</span>
+                <span class="pill-icon">↗</span>
+              </a>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <a id="btn-back-class" href="/#informatica" class="pill-btn pill-btn--ghost">← Torna alla Classe</a>
+              <button class="pill-btn pill-btn--ghost" onclick="goToSlide(0)">↺ Rivedi dalla Slide 1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FLOATING FLUID ISLAND DOCK -->
+  <footer class="island-dock">
+    <div class="dock-group">
+      <a id="back-to-index-dock" href="/#informatica" class="dock-btn" title="Torna all'Indice">🏠 Indice</a>
+      <button class="dock-btn" onclick="prevSlide()" title="Slide precedente">◀</button>
+      <button class="dock-btn dock-btn--primary" onclick="nextSlide()" title="Slide successiva">Avanti ▶</button>
+    </div>
+
+    <div class="dots" id="dockDots"></div>
+
+    <div class="dock-group">
+      <button class="dock-btn dock-btn--amber" onclick="toggleLimMode()" title="Lavagna LIM (W/D)">✏️ LIM</button>
+      <button class="dock-btn" id="btnLaserToggle" onclick="toggleLaser()" title="Laser (L)">🔴 Laser</button>
+      <button class="dock-btn" onclick="toggleFullScreen()" title="Schermo Intero (F11)">⛶</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+let curSlide = 0;
+const totalSlides = 9;
+const slides = document.querySelectorAll('.slide');
+const progressBar = document.getElementById('progressBar');
+const dotsContainer = document.getElementById('dockDots');
+
+slides.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.textContent = i + 1;
+  d.title = `Vai a slide ${i + 1}`;
+  d.onclick = () => goToSlide(i);
+  dotsContainer.appendChild(d);
+});
+
+function updateDeck() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === curSlide));
+  document.querySelectorAll('#dockDots .dot').forEach((d, i) => d.classList.toggle('active', i === curSlide));
+  if (progressBar) progressBar.style.transform = `scaleX(${(curSlide + 1) / totalSlides})`;
+}
+function nextSlide() { if (curSlide < totalSlides - 1) { curSlide++; updateDeck(); } }
+function prevSlide() { if (curSlide > 0) { curSlide--; updateDeck(); } }
+function goToSlide(n) { if (n >= 0 && n < totalSlides) { curSlide = n; updateDeck(); } }
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+  else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+  else if (e.key === 'l' || e.key === 'L') toggleLaser();
+  else if (e.key === 'w' || e.key === 'W' || e.key === 'd' || e.key === 'D') toggleLimMode();
+  else if (!isNaN(parseInt(e.key)) && parseInt(e.key) >= 1 && parseInt(e.key) <= 9) goToSlide(parseInt(e.key) - 1);
+});
+
+let laserActive = false;
+const laserDot = document.getElementById('laser-dot');
+function toggleLaser() {
+  laserActive = !laserActive;
+  document.body.classList.toggle('laser-on', laserActive);
+  const btn = document.getElementById('btnLaserToggle');
+  if (btn) btn.classList.toggle('active-pill', laserActive);
+}
+window.addEventListener('mousemove', (e) => {
+  if (laserActive && laserDot) { laserDot.style.left = e.clientX + 'px'; laserDot.style.top = e.clientY + 'px'; }
+});
+function toggleFullScreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+// SLIDE 2: B2C View Switcher
+function setB2cView(mode) {
+  ['both', 'buyer', 'seller'].forEach(m => document.getElementById(`b2cTab-${m}`).classList.toggle('active-pill', m === mode));
+  const grid = document.getElementById('b2cGrid');
+  const buyer = document.getElementById('b2cBuyerCard');
+  const seller = document.getElementById('b2cSellerCard');
+  if (mode === 'both') {
+    grid.style.gridTemplateColumns = '';
+    buyer.style.display = 'flex';
+    seller.style.display = 'flex';
+  } else if (mode === 'buyer') {
+    grid.style.gridTemplateColumns = '1fr';
+    buyer.style.display = 'flex';
+    seller.style.display = 'none';
+  } else {
+    grid.style.gridTemplateColumns = '1fr';
+    buyer.style.display = 'none';
+    seller.style.display = 'flex';
+  }
+}
+
+// SLIDE 3: 8 Passi Roadmap Interattiva
+const roadmapSteps = [
+  { t: 'Settore specifico', d: 'Scegliere una nicchia chiara (es. EcoPack per imballaggi sostenibili B2B) riduce la concorrenza generica.' },
+  { t: 'Mercato e target', d: 'Studiare chi compra (privati B2C o aziende B2B), budget medio e abitudini di ricerca.' },
+  { t: 'Prodotti da vendere', d: 'Definire catalogo, prezzi, margini e disponibilità (attenzione a settori regolamentati come alimentare/farmaci).' },
+  { t: 'Burocrazia e dati', d: 'Partita IVA, Registro Imprese, SCIA, privacy GDPR e conformità alle norme italiane/UE.' },
+  { t: 'Brand e dominio', d: 'Scegliere nome riconoscibile, logo coordinato e dominio web facile da ricordare.' },
+  { t: 'Piattaforma e sito', d: 'Sviluppo o SaaS (Google Sites, Shopify, WooCommerce) con navigazione chiara e mobile-ready.' },
+  { t: 'Logistica e corrieri', d: 'Confrontare preventivi di spedizione, imballaggio, tempi 24/48h e gestione dei resi.' },
+  { t: 'Digital marketing', d: 'Portare traffico qualificato con SEO, Social Media Advertising e schede prodotto efficaci.' }
+];
+const roadmapGrid = document.getElementById('roadmapGrid');
+roadmapSteps.forEach((s, i) => {
+  const el = document.createElement('div');
+  el.className = 'roadmap-chip' + (i === 0 ? ' selected' : '');
+  el.id = `rm-${i}`;
+  el.innerHTML = `<span class="step-idx">${i + 1}</span><span>${s.t}</span>`;
+  el.onclick = () => {
+    roadmapSteps.forEach((_, j) => document.getElementById(`rm-${j}`).classList.toggle('selected', j === i));
+    document.getElementById('roadmapDetail').innerHTML = `<strong>Passo ${i + 1} — ${s.t}:</strong> ${s.d}`;
+  };
+  roadmapGrid.appendChild(el);
+});
+
+// SLIDE 4: Contratto, UE 2025, DSA vs DMA Tabs
+const lawContents = [
+  `<div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:18px; align-items:stretch;">
+    <div style="background:var(--emerald-soft); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+      <span class="eyebrow eyebrow--emerald" style="align-self:flex-start;">Contratto Telematico (senza operatore)</span>
+      <h3 style="font-size:1.25rem; font-weight:800; color:var(--emerald);">Elementi SEMPRE Obbligatori</h3>
+      <p style="font-size:0.92rem; color:var(--ink); line-height:1.55;">
+        Prima del click d'ordine il cliente deve poter verificare: <strong>nome e indirizzo azienda</strong>, caratteristiche del bene, <strong>prezzo netto di tasse e spedizioni</strong>, modalità di pagamento/consegna, validità offerte e richiamo al <strong>Codice del Consumo</strong>.
+      </p>
+    </div>
+    <div style="background:var(--rose-soft); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+      <span class="eyebrow eyebrow--rose" style="align-self:flex-start;">Tutela Consumatore</span>
+      <h3 style="font-size:1.25rem; font-weight:800; color:var(--rose);">Clausole Vessatorie NULLE</h3>
+      <p style="font-size:0.92rem; color:var(--ink); line-height:1.55;">
+        Sono vietate e automaticamente nulle le clausole che limitano la responsabilità del venditore, impongono <strong>rinnovi taciti automatici</strong> o bloccano il <strong>diritto di recesso</strong>.
+      </p>
+    </div>
+  </div>`,
+  `<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch;">
+    <div style="background:var(--amber-soft); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+      <span class="eyebrow eyebrow--amber" style="align-self:flex-start;">Intermediari</span>
+      <h3 style="font-size:1.25rem; font-weight:800; color:var(--amber);">🛡️ Garanzia dei Provider</h3>
+      <p style="font-size:0.94rem; color:var(--ink); line-height:1.55;">
+        I provider rispondono dei contenuti ospitati: se rilevano prodotti illegali o attività illecite devono <strong>rimuoverli tempestivamente</strong> e avvisare le autorità competenti.
+      </p>
+    </div>
+    <div style="background:var(--cobalt-soft); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+      <span class="eyebrow eyebrow--cobalt" style="align-self:flex-start;">Direttiva UE • Giugno 2025</span>
+      <h3 style="font-size:1.25rem; font-weight:800; color:var(--cobalt);">♿ Accessibilità Digitale Obbligatoria</h3>
+      <p style="font-size:0.94rem; color:var(--ink); line-height:1.55;">
+        Tutti gli e-commerce devono abbattere le barriere digitali per disabilità visive, uditive, motorie o cognitive (contrasto leggibile, navigazione tastiera e <strong>Alt Text</strong> sulle immagini).
+      </p>
+    </div>
+  </div>`,
+  `<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch;">
+    <div style="background:var(--teal-soft); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+      <span class="eyebrow eyebrow--teal" style="align-self:flex-start;">Sicurezza &amp; Trasparenza</span>
+      <h3 style="font-size:1.25rem; font-weight:800; color:var(--teal);">DSA — Digital Services Act</h3>
+      <ul style="font-size:0.92rem; color:var(--ink); padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+        <li>Responsabilità delle piattaforme sui contenuti</li>
+        <li><strong>Tracciabilità dei venditori</strong> reali</li>
+        <li>Segnalazione e rimozione rapida di prodotti illegali</li>
+      </ul>
+    </div>
+    <div style="background:var(--cobalt-soft); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+      <span class="eyebrow eyebrow--cobalt" style="align-self:flex-start;">Concorrenza Equa PMI</span>
+      <h3 style="font-size:1.25rem; font-weight:800; color:var(--cobalt);">DMA — Digital Markets Act</h3>
+      <ul style="font-size:0.92rem; color:var(--ink); padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+        <li>Limita il potere dei grandi <strong>gatekeeper</strong> (Amazon, Google, Meta)</li>
+        <li>Più accesso ai propri dati di vendita per le PMI</li>
+        <li>Stop a pratiche anticoncorrenziali</li>
+      </ul>
+    </div>
+  </div>`
+];
+function setLawTab(idx) {
+  [0, 1, 2].forEach(i => document.getElementById(`lawTab-${i}`).classList.toggle('active-pill', i === idx));
+  document.getElementById('lawStage').innerHTML = lawContents[idx];
+}
+setLawTab(0);
+
+// SLIDE 5: 5 Metodi di Pagamento
+const payMethods = [
+  { badge: 'Metodo 1 di 5 • pag. 226–227', title: 'Carta di Credito', color: 'var(--cobalt)', desc: "È il mezzo principale e più pratico nell'e-commerce: il trasferimento di denaro avviene in tempo reale dopo le verifiche automatiche dell'istituto emittente.", pros: "Facile da utilizzare, accettata ovunque, accredito immediato per far partire subito la spedizione.", cons: "Prevede una commissione percentuale trattenuta al commerciante su ogni transazione incassata." },
+  { badge: 'Metodo 2 di 5 • pag. 226–227', title: 'Contrassegno (Pagamento alla Consegna)', color: 'var(--amber)', desc: "Il cliente paga in contanti (o al corriere) solo al momento della consegna fisica del pacco. Il venditore anticipa i costi di spedizione e incasso.", pros: "Rischio minimo per l'acquirente, transazione veloce, nessun canone periodico per il commerciante.", cons: "Costi aggiuntivi elevati per chi acquista e rischio di pacco rifiutato per chi vende." },
+  { badge: 'Metodo 3 di 5 • pag. 226–227', title: 'Bonifico Bancario (con codice IBAN)', color: 'var(--emerald)', desc: "Trasferimento dal conto del cliente a quello del venditore tramite sportello o Internet banking usando il codice IBAN.", pros: "Molto sicuro e semplice; costi bassi o talvolta nulli tramite Internet banking.", cons: "Deve essere pagato in anticipo e i tempi di accredito rallentano leggermente l'evasione dell'ordine." },
+  { badge: 'Metodo 4 di 5 • pag. 226–227', title: 'PayPal e Portafogli Digitali (Stripe, Apple/Google Pay)', color: 'var(--teal)', desc: "Conto virtuale collegato a un indirizzo email: permette di pagare senza reinserire i dati bancari sul sito del negozio.", pros: "Facile, veloce, molto sicuro e diffuso; nessun costo per il cliente e nessun canone fisso per il venditore.", cons: "Tariffe percentuali variabili per il commerciante in base al volume d'affari mensile." },
+  { badge: 'Metodo 5 di 5 • pag. 226–227', title: 'Carte Prepagate (con PIN e Plafond)', color: 'var(--rose)', desc: "Carte ricaricabili scollegate dal conto corrente principale, protette da PIN/password e utilizzabili fino all'esaurimento del credito.", pros: "Costi competitivi; in caso di furto o clonazione la perdita è limitata al solo saldo residuo.", cons: "Plafond (tetto di spesa) spesso limitato per acquisti di importo elevato." }
+];
+function selectPayMethod(idx) {
+  [0,1,2,3,4].forEach(i => document.getElementById(`payCard-${i}`).classList.toggle('selected', i === idx));
+  const m = payMethods[idx];
+  document.getElementById('payBadge').textContent = m.badge;
+  const titleEl = document.getElementById('payTitle');
+  titleEl.textContent = m.title;
+  titleEl.style.color = m.color;
+  document.getElementById('payDesc').textContent = m.desc;
+  document.getElementById('payPros').textContent = m.pros;
+  document.getElementById('payCons').textContent = m.cons;
+}
+
+// SLIDE 6: MFA Inspector
+const mfaNotes = [
+  '<strong>1. Codice SMS:</strong> password usa-e-getta inviata sul telefono personale per confermare l’acquisto o l’accesso.',
+  '<strong>2. Codice Email:</strong> codice di conferma temporaneo inviato sulla casella personale verificata.',
+  '<strong>3. Biometria:</strong> sblocco tramite impronta digitale, riconoscimento facciale o iride direttamente sul dispositivo.',
+  '<strong>4. App Authenticator (TOTP):</strong> genera un codice temporaneo ogni 30 secondi offline, molto più sicuro degli SMS!'
+];
+function selectMfa(idx) {
+  [0,1,2,3].forEach(i => document.getElementById(`mfa-${i}`).classList.toggle('selected', i === idx));
+  document.getElementById('mfaDetail').innerHTML = mfaNotes[idx];
+}
+
+// SLIDE 7: Simulatore Casi Reali
+const casesData = [
+  {
+    tag: 'Scenario Reale 1 di 3 • Pagamenti (pag. 226–227)',
+    title: 'Il cliente diffidente senza carta di credito',
+    prompt: "Un nuovo cliente italiano vuole ordinare merce per 120 €, ma non possiede carte di credito né PayPal e teme truffe online. Qual è il metodo più adatto per dargli la massima tranquillità, sapendo però che comporta costi più alti?",
+    opts: [
+      { t: 'Contrassegno alla consegna', ok: true, exp: 'Esatto! Il contrassegno azzera il rischio per chi compra perché paga solo quando riceve il pacco.' },
+      { t: 'Carta di credito rateale', ok: false, exp: 'Il cliente non possiede carte di credito.' },
+      { t: 'Invio di denaro senza causale né ricevuta', ok: false, exp: 'Non è un metodo tracciabile né sicuro.' }
+    ]
+  },
+  {
+    tag: 'Scenario Reale 2 di 3 • Contratto Telematico (pag. 225)',
+    title: 'La clausola nascosta nel checkout',
+    prompt: "Nelle condizioni di un e-commerce compare la frase: «L'abbonamento si rinnova automaticamente ogni anno e il cliente rinuncia al diritto di recesso». Come valuta la legge questa clausola?",
+    opts: [
+      { t: 'È valida se l’utente ha cliccato "Acquista"', ok: false, exp: 'Il consenso online non rende valide clausole illegali.' },
+      { t: 'È una clausola vessatoria nulla per il Codice del Consumo', ok: true, exp: 'Corretto! Il Codice del Consumo vieta e rende nulle le clausole che impongono rinnovi taciti o bloccano il recesso.' },
+      { t: 'È vietata solo per gli acquisti sopra i 1.000 €', ok: false, exp: 'La tutela del consumatore vale indipendentemente dall’importo.' }
+    ]
+  },
+  {
+    tag: 'Scenario Reale 3 di 3 • Regole UE 2025 (pag. 225)',
+    title: 'PMI italiana contro un grande marketplace "gatekeeper"',
+    prompt: "Un grande colosso digitale impedisce alle PMI venditrici di accedere ai dati delle proprie vendite e favorisce i propri prodotti in classifica. Quale regolamento europeo interviene?",
+    opts: [
+      { t: 'DMA — Digital Markets Act', ok: true, exp: 'Esatto! Il DMA limita il potere dei grandi gatekeeper garantendo concorrenza equa e accesso ai dati per le PMI.' },
+      { t: 'D.Lgs 70/2003 sulle sole comunicazioni email', ok: false, exp: 'Il D.Lgs 70/2003 riguarda la trasparenza commerciale, non i gatekeeper UE.' },
+      { t: 'Protocollo SET di Visa e MasterCard', ok: false, exp: 'SET è un protocollo tecnico per carte, non una norma UE sulla concorrenza.' }
+    ]
+  }
+];
+function selectCase(idx) {
+  [0,1,2].forEach(i => document.getElementById(`caseBtn-${i}`).classList.toggle('active-pill', i === idx));
+  const c = casesData[idx];
+  document.getElementById('caseTag').textContent = c.tag;
+  document.getElementById('caseTitle').textContent = c.title;
+  document.getElementById('casePrompt').textContent = c.prompt;
+  const fb = document.getElementById('caseFeedback'); fb.style.display = 'none';
+  const box = document.getElementById('caseOptions'); box.innerHTML = '';
+  c.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<strong>${['A', 'B', 'C'][i]}.</strong> ${o.t}`;
+    btn.onclick = () => {
+      box.querySelectorAll('.quiz-opt').forEach(x => x.disabled = true);
+      btn.classList.add(o.ok ? 'correct' : 'wrong');
+      fb.style.display = 'block';
+      fb.style.background = o.ok ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+      fb.style.color = o.ok ? 'var(--emerald)' : 'var(--rose)';
+      fb.innerHTML = `${o.ok ? '✅' : '❌'} ${o.exp}`;
+    };
+    box.appendChild(btn);
+  });
+}
+selectCase(0);
+
+// SLIDE 8: Checkpoint Quiz + Ordina 6 Fasi
+function switchCheckpointTab(tab) {
+  const isQuiz = tab === 'quiz';
+  document.getElementById('cpQuizView').style.display = isQuiz ? 'grid' : 'none';
+  document.getElementById('cpOrderView').style.display = isQuiz ? 'none' : 'grid';
+  document.getElementById('tabQuizBtn').classList.toggle('active-pill', isQuiz);
+  document.getElementById('tabOrderBtn').classList.toggle('active-pill', !isQuiz);
+}
+const quizQuestions = [
+  { cat: 'Segmenti E-Commerce (pag. 222 & 230)', q: 'Quale tra questi NON è un modello valido di commercio elettronico?', options: [{ t: 'B2B (Business-to-Business)', c: false }, { t: 'C2C (Consumer-to-Consumer)', c: false }, { t: 'B3B (Business-3-Business)', c: true }, { t: 'C2B (Consumer-to-Business)', c: false }], exp: 'I quattro segmenti riconosciuti sono B2B, B2C, C2C e C2B. "B3B" non esiste.' },
+  { cat: 'Normativa Europea (pag. 225 & 230)', q: 'Cosa impone in particolare il Digital Services Act (DSA) alle piattaforme?', options: [{ t: 'Tracciabilità dei venditori e rimozione rapida dei contenuti illeciti', c: true }, { t: 'Obbligo di accettare solo contrassegno', c: false }, { t: 'Sostituzione della Partita IVA con un profilo social', c: false }, { t: 'Divieto di usare HTTPS', c: false }], exp: 'Il DSA rafforza sicurezza e trasparenza: tracciabilità dei venditori e rimozione rapida dei prodotti illegali.' },
+  { cat: 'Burocrazia Italiana (pag. 224)', q: 'Quale strumento gestisce insieme SCIA, INPS, Partita IVA e Registro Imprese?', options: [{ t: 'La Comunicazione Unica su registroimprese.it', c: true }, { t: 'Un modulo Google collegato a Gmail', c: false }, { t: 'Il protocollo SET di Visa e MasterCard', c: false }, { t: 'Il codice TOTP ogni 30 secondi', c: false }], exp: 'La Comunicazione Unica concentra tutto in un solo invio telematico.' },
+  { cat: 'Sicurezza Transazioni (pag. 228 & 230)', q: 'Perché il solo HTTPS non basta a fermare un attacco di phishing?', options: [{ t: 'Perché l’utente può essere ingannato e inserire i dati su un falso sito clone', c: true }, { t: 'Perché HTTPS cifra solo le immagini', c: false }, { t: 'Perché HTTPS funziona solo con le prepagate', c: false }, { t: 'Perché HTTPS disattiva la 2FA', c: false }], exp: 'HTTPS protegge il canale, ma il phishing inganna la persona: servono attenzione e 2FA (TOTP/biometria).' }
+];
+let curQIdx = 0;
+function renderQuiz() {
+  const q = quizQuestions[curQIdx];
+  document.getElementById('quizCounterBadge').textContent = `Domanda ${curQIdx + 1} di ${quizQuestions.length}`;
+  document.getElementById('quizCat').textContent = q.cat;
+  document.getElementById('quizQuestion').textContent = q.q;
+  const fb = document.getElementById('quizFeedbackBox'); fb.style.display = 'none';
+  const box = document.getElementById('quizOptionsBox'); box.innerHTML = '';
+  q.options.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<strong>${['A', 'B', 'C', 'D'][oi]}.</strong> ${opt.t}`;
+    btn.onclick = () => {
+      box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      btn.classList.add(opt.c ? 'correct' : 'wrong');
+      fb.style.display = 'block';
+      fb.style.background = opt.c ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+      fb.style.color = opt.c ? 'var(--emerald)' : 'var(--rose)';
+      fb.innerHTML = `${opt.c ? '🎉 <strong>Corretto!</strong>' : '❌ <strong>Non esatto.</strong>'} ${q.exp}`;
+    };
+    box.appendChild(btn);
+  });
+}
+function nextQuizQuestion() { curQIdx = (curQIdx + 1) % quizQuestions.length; renderQuiz(); }
+function prevQuizQuestion() { curQIdx = (curQIdx - 1 + quizQuestions.length) % quizQuestions.length; renderQuiz(); }
+renderQuiz();
+
+const correctOrder = [
+  'Vendita (vetrina e scelta prodotto)',
+  'Immissione ordini (carrello e conferma)',
+  'Pagamento (autorizzazione transazione)',
+  'Adempimento (preparazione e spedizione)',
+  'Servizio clienti (assistenza e recesso)',
+  'Segnalazioni (feedback e reportistica)'
+];
+let shuffledOrder = [], pickedSequence = [];
+function resetOrderGame() {
+  shuffledOrder = [...correctOrder].sort(() => Math.random() - 0.5);
+  pickedSequence = [];
+  renderOrderGame();
+}
+function renderOrderGame() {
+  const pool = document.getElementById('orderPool');
+  const slots = document.getElementById('orderSlots');
+  const badge = document.getElementById('orderStatusBadge');
+  const msg = document.getElementById('orderResultMsg');
+  badge.textContent = `${pickedSequence.length} / ${correctOrder.length}`;
+  msg.style.display = 'none';
+  pool.innerHTML = '';
+  shuffledOrder.forEach((item) => {
+    const card = document.createElement('div');
+    const isPicked = pickedSequence.includes(item);
+    card.className = 'order-card' + (isPicked ? ' picked' : '');
+    card.innerHTML = `<span>${item}</span><span style="color:var(--cobalt);">＋</span>`;
+    card.onclick = () => { if (!pickedSequence.includes(item)) { pickedSequence.push(item); renderOrderGame(); } };
+    pool.appendChild(card);
+  });
+  slots.innerHTML = '';
+  const complete = pickedSequence.length === correctOrder.length;
+  let allOk = true;
+  for (let i = 0; i < correctOrder.length; i++) {
+    const slot = document.createElement('div');
+    const val = pickedSequence[i];
+    let cls = 'order-slot';
+    if (val) {
+      cls += ' filled';
+      if (complete) { const isOk = val === correctOrder[i]; if (!isOk) allOk = false; cls += isOk ? ' ok' : ' err'; }
+    }
+    slot.className = cls;
+    slot.innerHTML = `<span><strong>${i + 1}.</strong> ${val || '<em style="color:var(--ink-subtle);">Seleziona la fase ' + (i + 1) + '...</em>'}</span>`;
+    slots.appendChild(slot);
+  }
+  if (complete) {
+    msg.style.display = 'block';
+    msg.style.background = allOk ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+    msg.style.color = allOk ? 'var(--emerald)' : 'var(--rose)';
+    msg.textContent = allOk
+      ? '🎉 Sequenza perfetta! Vendita → Immissione ordini → Pagamento → Adempimento → Servizio clienti → Segnalazioni.'
+      : '⚠️ Alcune fasi non sono nell’ordine corretto. Premi "Ricomincia" per riprovare!';
+  }
+}
+resetOrderGame();
+
+// Lavagna LIM
+const limCanvas = document.getElementById('limCanvas');
+const limCtx = limCanvas.getContext('2d');
+const limToolbar = document.getElementById('limToolbar');
+let limActive = false, limPassThrough = false, limDrawing = false;
+let limTool = 'pen', limColor = '#b45309', limDrawHistory = [], curStroke = [];
+
+function resizeLimCanvas() { limCanvas.width = window.innerWidth; limCanvas.height = window.innerHeight; redrawLimCanvas(); }
+window.addEventListener('resize', resizeLimCanvas); resizeLimCanvas();
+function toggleLimMode() { limActive = !limActive; limCanvas.classList.toggle('active', limActive); limToolbar.classList.toggle('show', limActive); if (limActive) resizeLimCanvas(); }
+function setLimTool(tool) {
+  limTool = tool;
+  document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+  document.getElementById('btnToolHighlighter').classList.toggle('active', tool === 'highlighter');
+  document.getElementById('btnToolEraser').classList.toggle('active', tool === 'eraser');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function setLimColor(color, el) {
+  limColor = color;
+  document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (limTool === 'eraser') setLimTool('pen');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function toggleLimPassThrough() {
+  limPassThrough = !limPassThrough;
+  limCanvas.classList.toggle('pass-through', limPassThrough);
+  const b = document.getElementById('btnLimPassThrough');
+  b.classList.toggle('active', limPassThrough);
+  b.textContent = limPassThrough ? '✏️ Torna a Scrivere' : '👆 Interagisci';
+}
+function getLimCanvasPos(cx, cy) { const r = limCanvas.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
+function startLimDraw(x, y) {
+  if (limPassThrough) return; limDrawing = true;
+  curStroke = [{ x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) }];
+  drawLimSegment(x, y, x, y, curStroke[0]);
+}
+function moveLimDraw(x, y) {
+  if (!limDrawing || limPassThrough) return;
+  const last = curStroke[curStroke.length - 1];
+  const pt = { x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) };
+  curStroke.push(pt); drawLimSegment(last.x, last.y, x, y, pt);
+}
+function stopLimDraw() { if (limDrawing && curStroke.length > 0) limDrawHistory.push([...curStroke]); limDrawing = false; curStroke = []; }
+function drawLimSegment(x1, y1, x2, y2, s) {
+  limCtx.save(); limCtx.lineCap = 'round'; limCtx.lineJoin = 'round'; limCtx.lineWidth = s.width;
+  if (s.tool === 'eraser') limCtx.globalCompositeOperation = 'destination-out';
+  else { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = s.tool === 'highlighter' ? (s.color + '55') : s.color; }
+  limCtx.beginPath(); limCtx.moveTo(x1, y1); limCtx.lineTo(x2, y2); limCtx.stroke(); limCtx.restore();
+}
+function redrawLimCanvas() {
+  limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+  for (const stroke of limDrawHistory) for (let i = 1; i < stroke.length; i++) drawLimSegment(stroke[i-1].x, stroke[i-1].y, stroke[i].x, stroke[i].y, stroke[i]);
+}
+function undoLimDraw() { if (limDrawHistory.length > 0) { limDrawHistory.pop(); redrawLimCanvas(); } }
+function clearLimCanvas() { limDrawHistory = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); }
+limCanvas.addEventListener('mousedown', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); startLimDraw(p.x, p.y); });
+limCanvas.addEventListener('mousemove', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); moveLimDraw(p.x, p.y); });
+window.addEventListener('mouseup', stopLimDraw);
+limCanvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); startLimDraw(p.x, p.y); } }, { passive: false });
+limCanvas.addEventListener('touchmove', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); moveLimDraw(p.x, p.y); e.preventDefault(); } }, { passive: false });
+limCanvas.addEventListener('touchend', stopLimDraw);
+
+let isDraggingToolbar = false, tbStartX = 0, tbStartY = 0, tbInitLeft = 0, tbInitTop = 0;
+const dragHandle = document.querySelector('.lim-drag-handle');
+if (dragHandle) {
+  dragHandle.addEventListener('pointerdown', (e) => {
+    isDraggingToolbar = true; try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    const rect = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none'; limToolbar.style.left = rect.left + 'px'; limToolbar.style.top = rect.top + 'px'; limToolbar.style.bottom = 'auto';
+    tbStartX = e.clientX; tbStartY = e.clientY; tbInitLeft = rect.left; tbInitTop = rect.top; e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingToolbar) return;
+    limToolbar.style.left = Math.max(10, Math.min(window.innerWidth - limToolbar.offsetWidth - 10, tbInitLeft + (e.clientX - tbStartX))) + 'px';
+    limToolbar.style.top = Math.max(10, Math.min(window.innerHeight - limToolbar.offsetHeight - 10, tbInitTop + (e.clientY - tbStartY))) + 'px';
+  });
+  window.addEventListener('pointerup', (e) => { if (isDraggingToolbar) { isDraggingToolbar = false; try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {} } });
+}
+
+(function initClasseBackLinks() {
+  const classe = new URLSearchParams(window.location.search).get('classe');
+  const topBack = document.getElementById('back-to-index-top');
+  const dockBack = document.getElementById('back-to-index-dock');
+  const btnBackClass = document.getElementById('btn-back-class');
+  const btnVaiLab3 = document.getElementById('btn-vai-lab3');
+  if (!classe) return;
+  let target = '/#informatica', label = '← Torna alla Classe';
+  if (classe === '3l') { target = '/#3l-relazioni-internazionali'; label = '← Torna a 3°L RIM'; }
+  else if (classe === '2h') { target = '/#2h-finanza-marketing'; label = '← Torna a 2H AFM'; }
+  else if (classe === '2g') { target = '/#2g-finanza-marketing'; label = '← Torna a 2G AFM'; }
+  if (topBack) { topBack.href = target; topBack.textContent = label; }
+  if (dockBack) { dockBack.href = target; }
+  if (btnBackClass) { btnBackClass.href = target; btnBackClass.textContent = label; }
+  if (btnVaiLab3) { btnVaiLab3.href = `/informatica/web/laboratorio-3-google-sites.html?classe=${encodeURIComponent(classe)}`; }
+})();
+
+updateDeck();
+</script>
+</body>
+</html>
