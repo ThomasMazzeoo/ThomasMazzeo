@@ -8,7 +8,7 @@
   const CANVAS_ID = 'limSnowCanvas';
   const FROST_ID = 'limSnowFrost';
   const LEDGE_SELECTOR =
-    '.bezel-core, .card, .panel, .callout-box, .banner, .funnel-item, .interactive-card';
+    '.bezel-core, .card, .panel, .callout-box, .banner, .funnel-item, .interactive-card, .hero-card, .hero-banner, .dossier-card, .step-card, .delivery-card';
 
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -43,6 +43,7 @@
   let groundEnvelope = new Float32Array(0);
   let backEnvelope = new Float32Array(0);
   let ledges = [];
+  let ledgeMemory = new WeakMap();
 
   let pointerX = -9999;
   let pointerY = -9999;
@@ -421,7 +422,7 @@
 
     floorY = isFullWidthDock ? Math.min(vh, Math.round(dockRect.top)) : vh;
 
-    const header = document.querySelector('header.top-bar');
+    const header = document.querySelector('header.top-bar, header.top-header');
     const headerRect = header ? header.getBoundingClientRect() : null;
     topLimit = headerRect && headerRect.bottom < vh * 0.3 ? Math.round(headerRect.bottom) : 0;
 
@@ -515,13 +516,17 @@
 
   function refreshLedges(resetCaps) {
     if (!isActive) return;
+    if (resetCaps) {
+      ledgeMemory = new WeakMap();
+    }
     const activeSlide = document.querySelector('.slide.active');
-    if (!activeSlide) {
+    const scopeRoot = activeSlide || (!document.querySelector('.deck') ? (document.querySelector('main') || document.body) : null);
+    if (!scopeRoot) {
       ledges = [];
       return;
     }
 
-    const candidates = activeSlide.querySelectorAll(LEDGE_SELECTOR);
+    const candidates = scopeRoot.querySelectorAll(LEDGE_SELECTOR);
     const raw = [];
     for (let i = 0; i < candidates.length; i++) {
       const el = candidates[i];
@@ -586,12 +591,14 @@
       const bins = new Float32Array(nBins);
       let profile = null;
 
-      if (!resetCaps && prevLedges.length > 0) {
-        const match = prevLedges.find(
-          (p) =>
-            p.el === item.el ||
-            (Math.abs(p.left - item.left) < 16 && Math.abs(p.width - width) < 20)
-        );
+      if (!resetCaps) {
+        const match =
+          ledgeMemory.get(item.el) ||
+          prevLedges.find(
+            (p) =>
+              p.el === item.el ||
+              (Math.abs(p.left - item.left) < 16 && Math.abs(p.width - width) < 20)
+          );
         if (match) {
           if (match.bins.length === nBins) {
             bins.set(match.bins);
@@ -612,7 +619,7 @@
         profile = buildLedgeProfile(nBins);
       }
 
-      return {
+      const ledgeObj = {
         el: item.el,
         left: item.left,
         right: item.right,
@@ -621,6 +628,8 @@
         bins,
         profile
       };
+      ledgeMemory.set(item.el, ledgeObj);
+      return ledgeObj;
     });
   }
 
@@ -1248,6 +1257,7 @@
 
   function attachObservers() {
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('scroll', onSlideScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const deck = document.querySelector('.deck');
@@ -1272,6 +1282,7 @@
 
   function detachObservers() {
     window.removeEventListener('resize', onResize);
+    window.removeEventListener('scroll', onSlideScroll);
     window.removeEventListener('pointermove', onPointerMove);
     clearTimeout(refreshLedgesTimer);
     clearTimeout(settleLedgesTimer);
