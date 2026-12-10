@@ -3171,6 +3171,31 @@ const MATERIE = [
       },
 
       {
+        id: "studio-personale",
+        title: "Studio Personale",
+        icon: "🎓",
+        desc: "Materiali di formazione e preparazione all'esame orale di Intelligenza Artificiale (07158 - LLM01).",
+        chapters: [
+          {
+            title: "07158 - Intelligenza Artificiale (LLM01)",
+            defaultOpen: true,
+            topics: [
+              {
+                title: "📊 Corso Completo \"Da Zero a 30L\" (38 Slide Interattive)",
+                desc: "Presentazione interattiva in 38 slide dalle basi di Machine Learning, Deep Learning e Transformer fino al progetto [LLM01], con note tutor, indice capitoli e stampa PDF.",
+                url: "/altro/studio-personale/slides_corso/index.html"
+              },
+              {
+                title: "🧪 Study Lab Interattivo (6 Simulatori Visivi + 24 Q&A)",
+                desc: "Laboratorio interattivo per l'orale con 6 simulatori visivi animati, 6 moduli teorici (Pivi & Gurioli), simulatore orale con 24 domande d'esame e cheat-sheet.",
+                url: "/altro/studio-personale/study/index.html"
+              }
+            ]
+          }
+        ]
+      },
+
+      {
 
 
 
