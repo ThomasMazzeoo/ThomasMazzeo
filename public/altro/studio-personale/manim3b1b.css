@@ -1,0 +1,454 @@
+/* ==========================================================================
+   [LLM01] 3Blue1Brown / Manim Step-by-Step Calculation Theater
+   Shared by slides_corso/ and study/
+   ========================================================================== */
+
+:root {
+  --m3-bg: #080b12;
+  --m3-bg-2: #101624;
+  --m3-surface: #0f1522;
+  --m3-blue: #58c4dd;
+  --m3-gold: #f0ac5f;
+  --m3-yellow: #f7d060;
+  --m3-green: #83c167;
+  --m3-red: #fc6255;
+  --m3-purple: #9a72ac;
+  --m3-teal: #5cd0b3;
+  --m3-white: #eceff4;
+  --m3-muted: #93a1b8;
+  --m3-hairline: rgba(88, 196, 221, 0.22);
+  --m3-font-math: "STIX Two Text", "Cambria Math", "Newsreader", Georgia, serif;
+  --m3-font-mono: "JetBrains Mono", "Chivo Mono", ui-monospace, monospace;
+  --m3-font-ui: "Plus Jakarta Sans", "Chivo", system-ui, sans-serif;
+  --m3-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Launch Button (fits both slides_corso .widget-head and study .btn-row)
+   -------------------------------------------------------------------------- */
+.m3b1b-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.46rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(88, 196, 221, 0.45);
+  background: linear-gradient(135deg, #0d131f 0%, #151e30 100%);
+  color: var(--m3-white);
+  font-family: var(--m3-font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -4px rgba(8, 11, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 240ms var(--m3-spring), border-color 240ms var(--m3-spring), box-shadow 240ms var(--m3-spring);
+}
+
+.widget-head .m3b1b-launch-btn {
+  margin-left: auto;
+}
+
+.m3b1b-launch-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--m3-blue);
+  box-shadow: 0 8px 20px -6px rgba(88, 196, 221, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.m3b1b-launch-btn:active {
+  transform: scale(0.98);
+}
+
+.m3b1b-launch-btn:focus-visible {
+  outline: 2px solid var(--m3-blue);
+  outline-offset: 2px;
+}
+
+.m3b1b-iris {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Native Modal <dialog> (modern-web-guidance compliant)
+   -------------------------------------------------------------------------- */
+dialog.m3b1b-dialog {
+  padding: 0;
+  border: 1px solid var(--m3-hairline);
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 18%, #101726 0%, #070a10 75%);
+  color: var(--m3-white);
+  width: min(1040px, calc(100vw - 1.5rem));
+  max-width: min(1040px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  overflow: hidden;
+  box-shadow: 0 32px 90px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(88, 196, 221, 0.14);
+  font-family: var(--m3-font-ui);
+}
+
+dialog.m3b1b-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.m3b1b-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.m3b1b-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(4, 7, 13, 0.84);
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.m3b1b-dialog {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition:
+      opacity 220ms var(--m3-spring),
+      transform 240ms var(--m3-spring),
+      display 240ms,
+      overlay 240ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.m3b1b-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.m3b1b-dialog[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+}
+
+/* Top Bar */
+.m3-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+  padding: 0.78rem 1.15rem;
+  border-bottom: 1px solid rgba(236, 239, 244, 0.08);
+  background: rgba(8, 11, 18, 0.85);
+  flex-shrink: 0;
+}
+
+.m3-badge {
+  font-family: var(--m3-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.24rem 0.58rem;
+  border-radius: 9999px;
+  color: #061018;
+  background: linear-gradient(135deg, var(--m3-blue) 0%, var(--m3-teal) 100%);
+}
+
+.m3-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--m3-white);
+  letter-spacing: -0.01em;
+}
+
+.m3-params-pill {
+  font-family: var(--m3-font-mono);
+  font-size: 0.74rem;
+  color: var(--m3-gold);
+  background: rgba(240, 172, 95, 0.1);
+  border: 1px solid rgba(240, 172, 95, 0.26);
+  padding: 0.22rem 0.6rem;
+  border-radius: 9999px;
+  margin-left: auto;
+}
+
+.m3-close-btn {
+  padding: 0.38rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(236, 239, 244, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--m3-white);
+  font-family: var(--m3-font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.m3-close-btn:hover {
+  background: rgba(252, 98, 85, 0.16);
+  border-color: rgba(252, 98, 85, 0.55);
+}
+
+/* Canvas Stage */
+.m3-stage {
+  position: relative;
+  width: 100%;
+  background: radial-gradient(circle at 50% 45%, #101725 0%, #060910 85%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.55rem 0.9rem 0.35rem;
+  flex-shrink: 0;
+}
+
+.m3-canvas-wrap {
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: 16 / 8.53;
+  max-height: 46dvh;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(88, 196, 221, 0.16);
+  background: var(--m3-bg);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.m3-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Equation & Narration Panel */
+.m3-math-panel {
+  padding: 0.75rem 1.2rem 0.85rem;
+  border-top: 1px solid rgba(236, 239, 244, 0.08);
+  background: rgba(11, 16, 27, 0.92);
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.m3-step-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.45rem;
+}
+
+.m3-step-kicker {
+  font-family: var(--m3-font-mono);
+  font-size: 0.76rem;
+  color: var(--m3-blue);
+  letter-spacing: 0.03em;
+}
+
+.m3-step-progress-track {
+  flex: 1;
+  max-width: 240px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(236, 239, 244, 0.1);
+  overflow: hidden;
+}
+
+.m3-step-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--m3-blue), var(--m3-gold));
+  border-radius: 9999px;
+}
+
+.m3-formula {
+  font-family: var(--m3-font-math);
+  font-size: clamp(1rem, 1.55vw, 1.22rem);
+  line-height: 1.55;
+  color: var(--m3-white);
+  background: rgba(6, 9, 15, 0.8);
+  border: 1px solid rgba(88, 196, 221, 0.16);
+  border-radius: 12px;
+  padding: 0.65rem 0.95rem;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-formula code,
+.m3-num-mono {
+  font-family: var(--m3-font-mono);
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.m3-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.18rem;
+  font-size: 0.88em;
+  line-height: 1.1;
+}
+
+.m3-frac .m3-num {
+  padding: 0 0.25rem 0.12rem;
+  border-bottom: 1.5px solid rgba(236, 239, 244, 0.68);
+}
+
+.m3-frac .m3-den {
+  padding: 0.12rem 0.25rem 0;
+}
+
+.m3-vec {
+  display: inline-block;
+  position: relative;
+}
+
+.c-blue { color: var(--m3-blue); }
+.c-gold { color: var(--m3-gold); }
+.c-yellow { color: var(--m3-yellow); }
+.c-green { color: var(--m3-green); }
+.c-red { color: var(--m3-red); }
+.c-purple { color: var(--m3-purple); }
+.c-teal { color: var(--m3-teal); }
+.c-white { color: var(--m3-white); }
+.c-muted { color: var(--m3-muted); }
+
+.m3-caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #cfd8e8;
+}
+
+/* Bottom Transport Bar */
+.m3-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 1.15rem;
+  border-top: 1px solid rgba(236, 239, 244, 0.09);
+  background: rgba(8, 11, 18, 0.96);
+  flex-shrink: 0;
+}
+
+.m3-step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.m3-pill {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(236, 239, 244, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--m3-muted);
+  font-family: var(--m3-font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.m3-pill:hover {
+  border-color: rgba(88, 196, 221, 0.5);
+  color: var(--m3-white);
+}
+
+.m3-pill.is-active {
+  background: var(--m3-blue);
+  border-color: var(--m3-blue);
+  color: #061018;
+}
+
+.m3-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.m3-btn {
+  padding: 0.42rem 0.82rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(236, 239, 244, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--m3-white);
+  font-family: var(--m3-font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms var(--m3-spring);
+}
+
+.m3-btn:hover:not(:disabled) {
+  background: rgba(88, 196, 221, 0.15);
+  border-color: rgba(88, 196, 221, 0.5);
+}
+
+.m3-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.m3-btn.primary {
+  background: var(--m3-blue);
+  border-color: var(--m3-blue);
+  color: #061018;
+}
+
+.m3-btn.primary:hover:not(:disabled) {
+  background: #72d0e6;
+}
+
+@media (max-width: 720px) {
+  dialog.m3b1b-dialog {
+    width: calc(100vw - 0.8rem);
+    max-width: calc(100vw - 0.8rem);
+    max-height: calc(100dvh - 0.8rem);
+    border-radius: 16px;
+  }
+
+  .m3-topbar {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .m3-params-pill {
+    margin-left: 0;
+    order: 4;
+    width: 100%;
+    text-align: center;
+  }
+
+  .m3-close-btn {
+    margin-left: auto;
+  }
+
+  .m3-stage {
+    padding: 0.4rem 0.5rem 0.25rem;
+  }
+
+  .m3-canvas-wrap {
+    max-height: 36dvh;
+  }
+
+  .m3-math-panel {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .m3-controls {
+    padding: 0.6rem 0.85rem;
+    justify-content: center;
+  }
+}

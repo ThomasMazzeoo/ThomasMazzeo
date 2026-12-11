@@ -1502,7 +1502,7 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (tocDialog.open) return;
+    if (tocDialog.open || document.querySelector("dialog[open]")) return;
     if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
     switch (e.key) {
       case "ArrowRight":

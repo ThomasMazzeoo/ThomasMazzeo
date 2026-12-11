@@ -283,6 +283,12 @@
       for (let i = 0; i < 12; i++) stepGD();
     });
     drawGD();
+    window.Manim3B1B?.attachButton(
+      document.querySelector("#sim-gd .btn-row"),
+      "gd_2d",
+      () => ({ scale: Number(scaleSlider.value), lr: Number(lrSlider.value) }),
+      "Simula Passo-Passo (3B1B)"
+    );
   })();
 
   /* ------------------------------------------------------------------------
@@ -412,6 +418,12 @@
     tauSlider.addEventListener("input", updateROC);
     imbSlider.addEventListener("input", updateROC);
     updateROC();
+    window.Manim3B1B?.attachButton(
+      document.querySelector("#sim-roc .btn-row"),
+      "roc_auc",
+      () => ({ tau: Number(tauSlider.value), pow: power, auc: targetAuc, posShare: Number(imbSlider.value) / 100 }),
+      "Simula Passo-Passo (3B1B)"
+    );
   })();
 
   /* ------------------------------------------------------------------------
@@ -524,6 +536,12 @@
       renderAttn();
     });
     renderAttn();
+    window.Manim3B1B?.attachButton(
+      document.querySelector("#sim-attn .controls-stack .btn-row:last-of-type"),
+      "attention",
+      () => ({ causal, retrievalOn, kIndex: Number(kSlider.value) }),
+      "Simula Passo-Passo (3B1B)"
+    );
   })();
 
   /* ------------------------------------------------------------------------
@@ -589,6 +607,12 @@
       renderCal();
     });
     renderCal();
+    window.Manim3B1B?.attachButton(
+      document.querySelector("#sim-cal .btn-row"),
+      "logprob_cal",
+      () => ({ T: Number(tempSlider.value), calibrated }),
+      "Simula Passo-Passo (3B1B)"
+    );
   })();
 
   /* ------------------------------------------------------------------------
@@ -693,6 +717,16 @@
     rankSlider.addEventListener("input", drawQlora);
     nSlider.addEventListener("input", drawQlora);
     drawQlora();
+    const qlStack = document.querySelector("#sim-qlora .controls-stack");
+    const qlRow = document.createElement("div");
+    qlRow.className = "btn-row";
+    qlStack?.insertBefore(qlRow, qlStack.querySelector(".metric-strip"));
+    window.Manim3B1B?.attachButton(
+      qlRow,
+      "qlora_rank",
+      () => ({ rankIdx: Number(rankSlider.value), nIdx: Number(nSlider.value) }),
+      "Simula Passo-Passo (3B1B)"
+    );
   })();
 
   /* ------------------------------------------------------------------------
@@ -797,6 +831,12 @@
       }, 280);
     });
     drawLR();
+    window.Manim3B1B?.attachButton(
+      document.querySelector("#sim-lr .btn-row"),
+      "lr_sweep",
+      () => ({ maxEp: Number(epSlider.value), showES }),
+      "Simula Passo-Passo (3B1B)"
+    );
   })();
 
   /* ------------------------------------------------------------------------

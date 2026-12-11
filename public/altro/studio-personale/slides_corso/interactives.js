@@ -31,6 +31,13 @@
     return box.querySelector(".widget-body");
   }
 
+  function attach3B1B(body, sceneId, getParams) {
+    const head = body?.closest(".widget-box")?.querySelector(".widget-head");
+    if (head && window.Manim3B1B) {
+      window.Manim3B1B.attachButton(head, sceneId, getParams, "Passo-Passo 3B1B");
+    }
+  }
+
   function drawAxes(ctx, w, h, pad, xLabel, yLabel) {
     ctx.strokeStyle = "rgba(20, 20, 20, 0.25)";
     ctx.lineWidth = 1;
@@ -165,6 +172,12 @@
     };
     ids.forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render));
     render();
+    attach3B1B(body, "dot_product", () => ({
+      w1: Number(body.querySelector("#v-w1").value),
+      w2: Number(body.querySelector("#v-w2").value),
+      x1: Number(body.querySelector("#v-x1").value),
+      x2: Number(body.querySelector("#v-x2").value),
+    }));
   }
 
   // Slide 6: Z-score
@@ -195,6 +208,9 @@
     };
     ["z1", "z2", "z3"].forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render));
     render();
+    attach3B1B(body, "zscore", () => ({
+      vals: ["z1", "z2", "z3"].map((id) => Number(body.querySelector(`#${id}`).value)),
+    }));
   }
 
   // Slide 7: Derivata & Gradiente
@@ -224,6 +240,7 @@
       ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.arc(px0, py0, 6, 0, Math.PI * 2); ctx.fill();
     };
     sl.addEventListener("input", render); render();
+    attach3B1B(body, "derivative", () => ({ x: Number(sl.value) }));
   }
 
   // Slide 8: Exp & Log
@@ -250,6 +267,7 @@
       const [px, py] = map(x, ex); ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
     };
     sl.addEventListener("input", render); render();
+    attach3B1B(body, "explog", () => ({ x: Number(sl.value) }));
   }
 
   // Slide 9: 3 Paradigmi Flow
@@ -320,6 +338,10 @@
       });
     };
     ["m-w", "m-b"].forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render)); render();
+    attach3B1B(body, "linear_mse", () => ({
+      w: Number(body.querySelector("#m-w").value),
+      b: Number(body.querySelector("#m-b").value),
+    }));
   }
 
   // Slide 12 & 13: GD 1D
@@ -359,6 +381,10 @@
       else { body.querySelector("#g1-play").textContent = "Pausa"; timer = registerTimer(setInterval(step, 320)); }
     });
     draw();
+    attach3B1B(body, "gd_1d", () => ({
+      lr: Number(body.querySelector("#g1-lr").value),
+      w0: wVal,
+    }));
   }
 
   // Slide 14: Feature Scaling 2D Contours
@@ -397,6 +423,10 @@
     body.querySelector("#fs-reset").addEventListener("click", () => { clearInterval(timer); timer = null; body.querySelector("#fs-play").textContent = "Avvia"; std = [{ x: -2.2, y: 1.8 }]; raw = [{ x: -2.2, y: 1.8 }]; draw(); });
     body.querySelector("#fs-s").addEventListener("input", () => { std = [{ x: -2.2, y: 1.8 }]; raw = [{ x: -2.2, y: 1.8 }]; draw(); });
     draw();
+    attach3B1B(body, "gd_2d", () => ({
+      scale: Number(body.querySelector("#fs-s").value),
+      lr: 0.16,
+    }));
   }
 
   // Slide 15: Confronto Numerico Feature Scaling Progetto
@@ -449,6 +479,7 @@
       const [px, py] = map(z, p); ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
     };
     sl.addEventListener("input", render); render();
+    attach3B1B(body, "sigmoid", () => ({ z: Number(sl.value) }));
   }
 
   // Slide 17: Softmax
@@ -473,6 +504,10 @@
         .join("");
     };
     ["sm1", "sm2", "sm3"].forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render)); render();
+    attach3B1B(body, "softmax", () => ({
+      zs: ["sm1", "sm2", "sm3"].map((id) => Number(body.querySelector(`#${id}`).value)),
+      labels: names,
+    }));
   }
 
   // Slide 18: Overfitting
@@ -504,10 +539,12 @@
       pts.forEach(([x, y]) => { const [px, py] = map(x, y); ctx.fillStyle = "#141414"; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); });
       body.querySelector("#of-msg").textContent = deg === 1 ? "Underfitting: retta rigida!" : deg === 3 ? "Ottimo compromesso Bias–Variance!" : "Overfitting: insegue il rumore!";
     };
+    let curDeg = 3;
     body.querySelectorAll("[data-deg]").forEach((b) =>
-      b.addEventListener("click", () => { body.querySelectorAll("[data-deg]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary"); draw(Number(b.getAttribute("data-deg"))); })
+      b.addEventListener("click", () => { curDeg = Number(b.getAttribute("data-deg")); body.querySelectorAll("[data-deg]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary"); draw(curDeg); })
     );
     draw(3);
+    attach3B1B(body, "overfit", () => ({ deg: curDeg }));
   }
 
   // Slide 19: Split & Anti-Leakage
@@ -556,6 +593,12 @@
       body.querySelector("#cm-metrics").textContent = `TN=${tn} | Acc=${tp + tn}% | Prec=${(p * 100).toFixed(1)}% | Rec=${(r * 100).toFixed(1)}% | F1=${(f1 * 100).toFixed(1)}%`;
     };
     ["cm-tp-s", "cm-fp-s", "cm-fn-s"].forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render)); render();
+    attach3B1B(body, "confusion_matrix", () => {
+      const tp = Number(body.querySelector("#cm-tp-s").value);
+      const fp = Number(body.querySelector("#cm-fp-s").value);
+      const fn = Number(body.querySelector("#cm-fn-s").value);
+      return { tp, fp, fn, tn: Math.max(0, 100 - tp - fp - fn) };
+    });
   }
 
   // Slide 22 & 23: ROC
@@ -589,6 +632,12 @@
     body.querySelector("#r-tau").addEventListener("input", draw);
     body.querySelectorAll("[data-pow]").forEach((b) => b.addEventListener("click", () => { body.querySelectorAll("[data-pow]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary"); pow = Number(b.getAttribute("data-pow")); auc = b.getAttribute("data-auc"); draw(); }));
     draw();
+    attach3B1B(body, "roc_auc", () => ({
+      tau: Number(body.querySelector("#r-tau").value),
+      pow,
+      auc: Number(auc),
+      posShare: 0.033,
+    }));
   }
 
   // Slide 24: One-vs-Rest 6 Classi
@@ -629,6 +678,11 @@
       body.querySelector("#pc-out").textContent = `Somma = ${z} (Soglia ≥ 2) → ${z >= 2 ? "VADO AL MARE! (1)" : "RESTO A CASA (0)"}`;
     };
     ["pc1", "pc2", "pc3"].forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render)); render();
+    attach3B1B(body, "perceptron", () => ({
+      x1: Number(body.querySelector("#pc1").value),
+      x2: Number(body.querySelector("#pc2").value),
+      x3: Number(body.querySelector("#pc3").value),
+    }));
   }
 
   // Slide 26: ReLU
@@ -650,6 +704,11 @@
       body.querySelector("#rl-out").textContent = `z = ${z.toFixed(2)} → ReLU(z) = ${out.toFixed(2)} (${out > 0 ? "ACCESO" : "SPENTO = 0"})`;
     };
     ["rl-x", "rl-w", "rl-b"].forEach((id) => body.querySelector(`#${id}`).addEventListener("input", render)); render();
+    attach3B1B(body, "relu", () => ({
+      x: Number(body.querySelector("#rl-x").value),
+      w: Number(body.querySelector("#rl-w").value),
+      b: Number(body.querySelector("#rl-b").value),
+    }));
   }
 
   // Slide 27: Forward vs Backward Flow
@@ -668,6 +727,7 @@
           b.getAttribute("data-bp") === "fw" ? "x=2 → h = 3×2 = 6 → y = 4×6 = 24 → Errore = +4" : "Errore +4 ← grad(w2)=24 ← grad(w1)=4×4×2=32 ← aggiorna tutti i pesi!";
       })
     );
+    attach3B1B(body, "backprop", () => ({ x: 2, w1: 3, w2: 4, target: 20, lr: 0.02 }));
   }
 
   // Slide 28: Mini-Batch Calculator
@@ -683,6 +743,7 @@
       const bs = Number(sl.value); body.querySelector("#mb-v").textContent = bs;
       body.querySelector("#mb-out").textContent = `300 esempi / ${bs} = ${Math.ceil(300 / bs)} aggiornamenti dei pesi per epoca`;
     });
+    attach3B1B(body, "minibatch", () => ({ total: 300, bs: Number(sl.value) }));
   }
 
   // Slide 29: Early Stopping Simulator
@@ -710,6 +771,7 @@
       const [sx] = map(stopEp - 1, 0); ctx.strokeStyle = "#141414"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx, cv.height - 26); ctx.stroke(); ctx.setLineDash([]);
     };
     sl.addEventListener("input", draw); draw();
+    attach3B1B(body, "early_stop", () => ({ patience: Number(sl.value) }));
   }
 
   // Slide 30: VRAM
@@ -725,15 +787,18 @@
         <div class="widget-bar-row"><span class="mono">VRAM / 12 GB</span><div class="widget-bar-bg"><div class="widget-bar-fill" id="vr-fill" style="width:50%"></div></div><span class="mono" id="vr-val">6.0 GB</span></div>
         <p id="vr-note" style="margin:0;font-size:0.9rem">6.0 GB: veloce e stabile per inferenza ICL!</p>
       </div>`;
+    let vMode = "bf16";
     body.querySelectorAll("[data-gb]").forEach((b) =>
       b.addEventListener("click", () => {
         body.querySelectorAll("[data-gb]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary");
         const gb = Number(b.getAttribute("data-gb"));
+        vMode = gb >= 11 ? "fp32" : gb <= 2 ? "nf4" : "bf16";
         body.querySelector("#vr-fill").style.width = `${(gb / 12) * 100}%`;
         body.querySelector("#vr-fill").style.background = gb >= 11 ? "#b91c1c" : "#0f5257";
         body.querySelector("#vr-val").textContent = `${gb.toFixed(1)} GB`; body.querySelector("#vr-note").textContent = b.getAttribute("data-note");
       })
     );
+    attach3B1B(body, "vram", () => ({ mode: vMode }));
   }
 
   // Slide 31: Tokenizer
@@ -777,6 +842,7 @@
       ctx.strokeStyle = "#0f5257"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * Math.cos(rad), cy - r * Math.sin(rad)); ctx.stroke();
     };
     sl.addEventListener("input", render); render();
+    attach3B1B(body, "cosine", () => ({ deg: Number(sl.value) }));
   }
 
   // Slide 33: RNN vs Transformer
@@ -850,6 +916,7 @@
     body.querySelector("#wh-bi").addEventListener("click", () => { causal = false; body.querySelector("#wh-bi").classList.add("primary"); body.querySelector("#wh-cau").classList.remove("primary"); body.querySelector("#wh-desc").textContent = "Ogni parola legge sia a sinistra che a destra (DistilRoBERTa)."; render(); });
     body.querySelector("#wh-cau").addEventListener("click", () => { causal = true; body.querySelector("#wh-cau").classList.add("primary"); body.querySelector("#wh-bi").classList.remove("primary"); body.querySelector("#wh-desc").textContent = "Maschera causale (−∞): guarda SOLO al passato (Qwen2.5-3B)."; render(); });
     render();
+    attach3B1B(body, "attention", () => ({ causal }));
   }
 
   // Slide 37: Next-Token Predictor
@@ -941,13 +1008,16 @@
     body.innerHTML = `
       <div class="btn-row">${Object.keys(words).map((w, i) => `<button type="button" class="dock-btn ${i === 3 ? "primary" : ""}" data-tf="${w}">"${w}"</button>`).join("")}</div>
       <div class="formula-box" id="tf-out">IDF: 0.96 | Peso TF-IDF: 0.86 → Rara e fortissima per 'anger'!</div>`;
+    let curWord = "furious";
     body.querySelectorAll("[data-tf]").forEach((b) =>
       b.addEventListener("click", () => {
         body.querySelectorAll("[data-tf]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary");
-        const [tf, idf, note] = words[b.getAttribute("data-tf")];
+        curWord = b.getAttribute("data-tf");
+        const [tf, idf, note] = words[curWord];
         body.querySelector("#tf-out").textContent = `TF=${tf} | IDF=${idf} | TF×IDF=${(tf * idf).toFixed(2)} → ${note}`;
       })
     );
+    attach3B1B(body, "tfidf", () => ({ word: curWord }));
   }
 
   // Slide 43: Baseline Metric Switcher
@@ -990,8 +1060,11 @@
         .map((p, i) => `<div class="widget-bar-row"><span class="mono">${cls[i]}</span><div class="widget-bar-bg"><div class="widget-bar-fill" style="width:${p * 100}%"></div></div><span class="mono">${(p * 100).toFixed(0)}%</span></div>`)
         .join("");
     };
-    body.querySelectorAll("[data-lp]").forEach((b) => b.addEventListener("click", () => { body.querySelectorAll("[data-lp]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary"); render(b.getAttribute("data-lp")); }));
-    render(Object.keys(samples)[0]);
+    let lpIdx = 0;
+    const keys = Object.keys(samples);
+    body.querySelectorAll("[data-lp]").forEach((b) => b.addEventListener("click", () => { body.querySelectorAll("[data-lp]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary"); const s = b.getAttribute("data-lp"); lpIdx = keys.indexOf(s); render(s); }));
+    render(keys[0]);
+    attach3B1B(body, "logprob_cal", () => ({ T: 1.0, calibrated: true, sampleIdx: lpIdx }));
   }
 
   // Slide 45 & 47: ICL Lab
@@ -1050,14 +1123,16 @@
       });
       ctx.fillStyle = "#141414"; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, Math.PI * 2); ctx.fill();
     };
+    let knMode = "knn";
     body.querySelectorAll("[data-kn]").forEach((b) =>
       b.addEventListener("click", () => {
         body.querySelectorAll("[data-kn]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary");
-        const m = b.getAttribute("data-kn"); draw(m);
-        body.querySelector("#kn-msg").textContent = m === "knn" ? "Recupera i vicini più simili nello spazio MiniLM (0.6002)!" : "Esempi lontani e casuali confondono il modello (0.4346).";
+        knMode = b.getAttribute("data-kn"); draw(knMode);
+        body.querySelector("#kn-msg").textContent = knMode === "knn" ? "Recupera i vicini più simili nello spazio MiniLM (0.6002)!" : "Esempi lontani e casuali confondono il modello (0.4346).";
       })
     );
     draw("knn");
+    attach3B1B(body, "knn_kate", () => ({ mode: knMode }));
   }
 
   // Slide 48: DistilRoBERTa Pipeline
@@ -1090,6 +1165,7 @@
       ].map(([lbl, val, col]) => `<div class="widget-bar-row"><span class="mono">${lbl}</span><div class="widget-bar-bg"><div class="widget-bar-fill" style="width:${(val * 100).toFixed(1)}%;background:${col}"></div></div><span class="mono">${val.toFixed(4)}</span></div>`).join("");
     };
     body.querySelector("#tr-n").addEventListener("input", render); render();
+    attach3B1B(body, "qlora_rank", () => ({ rankIdx: 2, nIdx: Number(body.querySelector("#tr-n").value) }));
   }
 
   // Slide 50: QLoRA Rank Slider
@@ -1106,6 +1182,7 @@
       const [r, pct] = ranks[Number(sl.value)]; body.querySelector("#qr-v").textContent = r;
       body.querySelector("#qr-out").textContent = `r = ${r}, α = ${r * 2} → ${pct} dei parametri di Qwen2.5-3B addestrati in NF4!`;
     });
+    attach3B1B(body, "qlora_rank", () => ({ rankIdx: Number(sl.value), nIdx: 3 }));
   }
 
   // Slide 52: Pareto Speedup
@@ -1123,6 +1200,7 @@
       <div class="btn-row">${Object.keys(lrs).map((k, i) => `<button type="button" class="dock-btn ${i === 1 ? "primary" : ""}" data-lr="${k}">lr=${k}</button>`).join("")}</div>
       <div class="formula-box" id="lrs-out">${lrs["3e-5"]}</div>`;
     body.querySelectorAll("[data-lr]").forEach((b) => b.addEventListener("click", () => { body.querySelectorAll("[data-lr]").forEach((x) => x.classList.remove("primary")); b.classList.add("primary"); body.querySelector("#lrs-out").textContent = lrs[b.getAttribute("data-lr")]; }));
+    attach3B1B(body, "lr_sweep", () => ({ maxEp: 10, showES: true }));
   }
 
   // Slide 54: Error Waterfall
