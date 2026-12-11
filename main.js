@@ -3181,8 +3181,8 @@ const MATERIE = [
             defaultOpen: true,
             topics: [
               {
-                title: "📊 Corso Completo \"Da Zero a 30L\" (38 Slide Interattive)",
-                desc: "Presentazione interattiva in 38 slide dalle basi di Machine Learning, Deep Learning e Transformer fino al progetto [LLM01], con note tutor, indice capitoli e stampa PDF.",
+                title: "📊 Corso Completo \"Da Zero a 30L\" (60 Slide Interattive)",
+                desc: "Presentazione interattiva in 60 slide (8 capitoli, Edizione Quinta Superiore) con widget e simulazioni integrate dalle basi di ML, Deep Learning e Transformer fino al progetto [LLM01], note tutor, indice e stampa PDF.",
                 url: "/altro/studio-personale/slides_corso/index.html"
               },
               {

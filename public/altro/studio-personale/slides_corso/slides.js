@@ -1,5 +1,5 @@
 /* ==========================================================================
-   [LLM01] Corso Completo "Da Zero a 30L" — 38 Slide Interattive
+   [LLM01] Corso Completo "Da Zero a 30L" — 60 Slide (Libro di Quinta Superiore)
    ========================================================================== */
 
 (() => {
@@ -7,706 +7,1138 @@
 
   const SLIDES = [
     // ========================================================================
-    // CAPITOLO 1: FONDAMENTI DI MACHINE LEARNING (SLIDE 1–9)
+    // CAP. 1 — LE BASI DI MATEMATICA & INFORMATICA PER L'IA (SLIDE 1–8)
     // ========================================================================
     {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "[LLM01] Corso Completo Da Zero a 30L",
-      lead: "Dalle basi assolute di Machine Learning e Deep Learning fino a ogni esperimento, formula e grafico del tuo progetto d'esame.",
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "[LLM01] Da Zero a 30L — Edizione Libro di Quinta Superiore",
+      lead: "60 slide spiegate passo dopo passo, senza dare nulla per scontato: dalla matematica di base fino a ogni esperimento del tuo progetto d'esame.",
       hero: true,
-      html: `
-        <div class="grid-3">
-          <div class="card-box">
-            <h3>Parte 1 (Slide 1–17)</h3>
-            <p>Le basi da zero: cos'è un modello, Gradient Descent, Feature Scaling, Reti Neurali, Backprop e Transformer.</p>
-          </div>
-          <div class="card-box">
-            <h3>Parte 2 (Slide 18–32)</h3>
-            <p>Il progetto <code>[LLM01]</code>: dataset, log-probabilità, Over-Prompting, Retrieval KATE, Calibrazione, DistilRoBERTa vs QLoRA.</p>
-          </div>
-          <div class="card-box dark">
-            <h3>Parte 3 (Slide 33–38)</h3>
-            <p>Error Analysis, curve ROC, linee guida aziendali, limiti onesti e risposte ai trabocchetti dell'orale.</p>
-          </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Comandi rapidi:</strong> usa <code>&larr;</code> / <code>&rarr;</code> (o <code>Spazio</code>) per scorrere, <code>O</code> per l'Indice, <code>N</code> per le Note Tutor e <code>F</code> per Schermo Intero.
-        </div>`,
-      tutorNote: "Non dare nulla per scontato: se capisci le prime 17 slide, ogni risultato del tuo progetto (dalla 18 alla 38) diventerà completamente naturale e ovvio.",
-    },
-    {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Programmazione Classica vs. Machine Learning",
-      lead: "Da studente di informatica sei abituato a scrivere regole esplicite. Nel Machine Learning ribaltiamo il paradigma.",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Programmazione Classica (Imperativa)</h3>
-            <div class="formula-box">Dati + Regole (scritte da te) &rarr; Risposte</div>
-            <p>Esempio: per capire se un tweet esprime <em>gioia</em> dovresti scrivere migliaia di <code>if ("felice" in text)</code>. Basta un'ironia o un sinonimo nuovo e il programma fallisce.</p>
+            <h3>Cosa troverai in queste 60 slide</h3>
+            <ul class="slide-list">
+              <li><strong>Cap. 1–3 (Slide 1–24):</strong> Vettori, derivate, Gradient Descent, Feature Scaling, Metriche e Accuracy Paradox.</li>
+              <li><strong>Cap. 4–5 (Slide 25–38):</strong> Reti Neurali, Backprop, Token, Embedding, Attention, Encoder vs Decoder.</li>
+              <li><strong>Cap. 6–8 (Slide 39–60):</strong> Tutto il progetto <code>[LLM01]</code>, grafico per grafico, numero per numero.</li>
+            </ul>
           </div>
           <div class="card-box dark">
-            <h3>Machine Learning (Apprendimento dai Dati)</h3>
-            <div class="formula-box">Dati + Risposte (etichette) &rarr; Regole (pesi)</div>
-            <p>Invece di scrivere gli <code>if</code>, diamo al computer migliaia di esempi già etichettati e gli facciamo <strong>calcolare automaticamente</strong> una funzione matematica che separa le classi.</p>
+            <h3>Come studiare al meglio</h3>
+            <p>Ogni concetto difficile ha un box <strong>Analogia</strong> ("Immagina così") e un box <strong>Esempio svolto coi numeri</strong>.</p>
+            <p>Comandi: <code>&larr;</code>/<code>&rarr;</code> o <code>Spazio</code> per scorrere, <code>O</code> per l'Indice, <code>N</code> per le Note Tutor, <code>F</code> Schermo Intero.</p>
           </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>In parole povere:</strong> "addestrare un modello" significa trovare automaticamente i numeri (pesi) giusti dentro una funzione parametrizzata.
         </div>`,
-      tutorNote: "Questa è letteralmente la Slide 5 di Lecture 1 di Pivi. Ricorda lo schema: nella programmazione classica l'umano scrive l'algoritmo; nel ML l'algoritmo apprende i parametri dai dati.",
+      tutorNote: "Prenditi il tuo tempo sui Capitoli 1–5: quando li avrai capiti come un libro di quinta superiore, il progetto [LLM01] ti sembrerà semplicissimo.",
     },
     {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "I 3 Paradigmi e la Ricetta Universale",
-      lead: "Quasi tutto il Machine Learning moderno sta dentro tre categorie e una singola ricetta a tre ingredienti.",
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Mappa del Viaggio: gli 8 Capitoli",
+      lead: "Prima di partire, guardiamo dall'alto tutto il percorso che faremo insieme.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Prima Metà: Le Fondamenta</h3>
+            <ul class="slide-list">
+              <li><strong>Cap. 1 (1–8):</strong> Basi matematiche (vettori, medie, derivate, logaritmi).</li>
+              <li><strong>Cap. 2 (9–17):</strong> Machine Learning (Model + Loss + Optimizer, Gradient Descent, Softmax).</li>
+              <li><strong>Cap. 3 (18–24):</strong> Overfitting, Anti-Leakage, Confusion Matrix, Macro-F1 e ROC-AUC.</li>
+              <li><strong>Cap. 4 (25–30):</strong> Deep Learning (Neuroni, Backprop, AdamW, Early Stopping, bf16).</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h3>Seconda Metà: Transformer & Progetto</h3>
+            <ul class="slide-list">
+              <li><strong>Cap. 5 (31–38):</strong> Transformer & LLM (Token, Embedding, Q/K/V Attention, Encoder vs Decoder).</li>
+              <li><strong>Cap. 6 (39–47):</strong> Progetto <code>[LLM01]</code>: Dataset, TF-IDF, Log-Prob, Over-Prompting & Retrieval.</li>
+              <li><strong>Cap. 7 (48–53):</strong> Transfer Learning: DistilRoBERTa vs QLoRA 4-bit, Curve e Sweep LR.</li>
+              <li><strong>Cap. 8 (54–60):</strong> Error Analysis, Decisioni, Trabocchetti e Riepilogo Orale.</li>
+            </ul>
+          </div>
+        </div>`,
+      tutorNote: "Puoi saltare in qualsiasi capitolo in ogni momento premendo il tasto O sulla tastiera.",
+    },
+    {
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Programmazione Classica vs. Machine Learning",
+      lead: "Da studente di informatica scrivi funzioni con if/else. Perché per capire le emozioni nei tweet non funziona?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Programmazione Classica</h3>
+            <div class="formula-box">Dati + Regole (scritte da te) &rarr; Risposte</div>
+            <p>Se scrivi <code>if "felice" in testo: return "joy"</code>, appena qualcuno scrive <em>"non vedo l'ora che finisca"</em> o usa sarcasmo, la tua regola sbaglia. Il linguaggio umano ha troppe sfumature.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Machine Learning</h3>
+            <div class="formula-box">Dati + Risposte (esempi) &rarr; Regole (pesi)</div>
+            <p>Mostriamo al PC 15.953 tweet già etichettati da esseri umani e gli facciamo trovare automaticamente una formula matematica che associa le parole all'emozione giusta.</p>
+          </div>
+        </div>
+        <div class="analogy-box">
+          <strong>Immagina così:</strong> imparare ad andare in bicicletta non si fa leggendo un elenco di <code>if (inclinazione &gt; 5&deg;) gira_manubrio()</code>, ma provando e correggendo gli errori!
+        </div>`,
+      tutorNote: "Questa è la base assoluta: nel ML non programmiamo la soluzione, programmiamo il meccanismo con cui il computer impara la soluzione dai dati.",
+    },
+    {
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Cos'è un Dataset: Righe, Feature ed Etichette",
+      lead: "Prima di dare i dati a un algoritmo, dobbiamo capire come sono organizzati in memoria.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Come una tabella Excel</h3>
+            <ul class="slide-list">
+              <li><strong>Riga (Esempio / Campione):</strong> un singolo oggetto da valutare (es. un tweet).</li>
+              <li><strong>Colonna di Input (Feature <code>x</code>):</strong> le caratteristiche numeriche che descrivono quell'esempio.</li>
+              <li><strong>Etichetta (Target <code>y</code>):</strong> la risposta corretta che vogliamo imparare a predire.</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <strong>Esempio concreto (3 righe):</strong>
+            <table class="deck-table" style="margin-top:0.5rem">
+              <thead><tr><th>ID</th><th>Parola "happy" (x1)</th><th>Parola "cry" (x2)</th><th>Emozione (y)</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>2 volte</td><td>0 volte</td><td><strong>joy</strong></td></tr>
+                <tr><td>2</td><td>0 volte</td><td>3 volte</td><td><strong>sadness</strong></td></tr>
+                <tr><td>3</td><td>1 volta</td><td>0 volte</td><td><strong>love</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`,
+      tutorNote: "Quando senti dire 'd=384 feature' significa semplicemente che ogni frase è descritta da una riga di 384 numeri.",
+    },
+    {
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Vettori e Prodotto Scalare (Svolto coi Numeri)",
+      lead: "Tutta l'Intelligenza Artificiale si riduce a liste di numeri (vettori) moltiplicate tra loro.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Cos'è un Vettore?</h3>
+            <p>È semplicemente un array ordinato di numeri: <code>x = [x_1, x_2]</code>. In geometria è una freccia che parte dall'origine.</p>
+            <h3>Cos'è il Prodotto Scalare (Dot Product)?</h3>
+            <p>Prendi due vettori lunghi uguali, moltiplichi gli elementi nella stessa posizione e sommi tutto. Restituisce <strong>un solo numero</strong>!</p>
+            <div class="formula-box">w &middot; x = w_1&middot;x_1 + w_2&middot;x_2</div>
+          </div>
+          <div class="example-box">
+            <strong>Esempio svolto:</strong><br>
+            Supponiamo che il tweet abbia <code>x = [2, 3]</code> (2 parole positive, 3 punti esclamativi) e i pesi di "Gioia" siano <code>w = [4, 1]</code>.<br><br>
+            <code>w &middot; x = (4 &times; 2) + (1 &times; 3) = 8 + 3 = 11</code>.<br><br>
+            Se i pesi e le feature puntano nella stessa direzione, il prodotto scalare è <strong>grande e positivo</strong>!
+          </div>
+        </div>`,
+      tutorNote: "Il prodotto scalare è il mattone numero 1 dell'IA: lo ritroverai nei modelli lineari, nei neuroni delle reti neurali e perfino nella Self-Attention dei Transformer!",
+    },
+    {
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Media, Deviazione Standard e Standardizzazione",
+      lead: "Come mettiamo sullo stesso piano numeri molto grandi (es. 1500) e numeri molto piccoli (es. 0.5)?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Due misure fondamentali</h3>
+            <ul class="slide-list">
+              <li><strong>Media (&mu;):</strong> il centro dei dati (somma diviso quanti sono).</li>
+              <li><strong>Deviazione Standard (&sigma;):</strong> quanto i dati sono sparpagliati attorno alla media.</li>
+            </ul>
+            <div class="formula-box">Standardizzazione (Z-score): z = (x - &mu;) / &sigma;</div>
+            <p>Dopo la trasformazione, la nuova media è sempre <code>0</code> e la nuova deviazione standard è <code>1</code>!</p>
+          </div>
+          <div class="example-box">
+            <strong>Esempio svolto su [10, 20, 30]:</strong><br>
+            1. Media: <code>&mu; = (10 + 20 + 30) / 3 = 20</code>.<br>
+            2. Deviazione standard: <code>&sigma; &approx; 8.16</code>.<br>
+            3. Trasformo <code>x = 30</code>:<br>
+            <code>z = (30 - 20) / 8.16 = +1.22</code>.<br>
+            Trasformo <code>x = 10</code>: <code>z = -1.22</code>.<br>
+            Ora tutte le colonne vivono nella stessa scala!
+          </div>
+        </div>`,
+      tutorNote: "Questo è esattamente ciò che fa StandardScaler in scikit-learn prima del Gradient Descent!",
+    },
+    {
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Cos'è una Derivata e Cos'è un Gradiente?",
+      lead: "In quinta superiore si studia la derivata come pendenza della retta tangente. Nell'IA è la nostra bussola.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Derivata (1 variabile)</h3>
+            <p>Se hai una funzione <code>f(x)</code> (es. una parabola), la derivata <code>f'(x)</code> ti dice <strong>quanto è ripida la salita</strong> in quel punto e da che parte sale.</p>
+            <div class="formula-box">f(x) = x^2  &rArr;  f'(x) = 2x</div>
+          </div>
+          <div class="example-box">
+            <strong>Esempio svolto a x = 3:</strong><br>
+            <code>f'(3) = 2 &times; 3 = +6</code> (positivo &rarr; salendo verso destra!).<br>
+            Quindi per scendere verso il minimo (<code>x = 0</code>), devo andare dalla parte <strong>opposta</strong> (cioè sottrarre!).<br><br>
+            <strong>Gradiente (&nabla;J):</strong> è semplicemente il vettore che raccoglie tutte le derivate quando hai più pesi <code>w_1, w_2, ...</code> invece di una sola <code>x</code>!
+          </div>
+        </div>`,
+      tutorNote: "Tutto qui: la derivata indica la salita, quindi il segno MENO (- gradiente) indica la discesa verso l'errore più basso.",
+    },
+    {
+      chapter: "Cap. 1 · Basi da Zero",
+      title: "Esponenziale, Logaritmo e Probabilità",
+      lead: "Tre strumenti che compaiono in ogni formula moderna (Softmax, Cross-Entropy, Log-Probabilità).",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>Esponenziale (e^x)</h3>
+            <p>Numero di Eulero <code>e &approx; 2.718</code>. Caratteristica magica: <code>e^x</code> è <strong>sempre positivo</strong> anche se <code>x</code> è negativo (<code>e^-2 = 0.135 &gt; 0</code>)!</p>
+          </div>
+          <div class="card-box">
+            <h3>Logaritmo naturale (log x)</h3>
+            <p>È l'inverso di <code>e^x</code>. Trasforma moltiplicazioni di probabilità minuscole (es. <code>0.001 &times; 0.002</code>) in somme comode da gestire senza underflow!</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Distribuzione di Probabilità</h3>
+            <p>Un elenco di numeri <code>p_1, ..., p_K</code> dove ogni numero è tra <code>0</code> e <code>1</code> e la somma totale fa esattamente <strong>1.0 (100%)</strong>.</p>
+          </div>
+        </div>`,
+      tutorNote: "Ecco perché la Softmax usa e^x: perché trasforma punteggi anche negativi in numeri positivi, e poi dividendo per la somma li fa sommare esattamente a 1.",
+    },
+
+    // ========================================================================
+    // CAP. 2 — MACHINE LEARNING PASSO-PASSO (SLIDE 9–17)
+    // ========================================================================
+    {
+      chapter: "Cap. 2 · Machine Learning",
+      title: "I 3 Paradigmi del Machine Learning",
+      lead: "Come impara una macchina a seconda di che tipo di dati abbiamo a disposizione.",
       html: `
         <div class="grid-3">
           <div class="card-box">
             <h3>1. Supervised Learning</h3>
-            <p>Hai coppie <code>(input x, etichetta y)</code>. Esempio: il nostro progetto <code>dair-ai/emotion</code> (tweet &rarr; emozione).</p>
+            <p>Hai un "maestro" (le etichette). Es. 15.953 tweet dove un umano ha già scritto l'emozione corretta. Il nostro progetto è Supervised!</p>
           </div>
           <div class="card-box">
             <h3>2. Unsupervised Learning</h3>
-            <p>Hai solo <code>x</code> senza etichette. Cerchi cluster o strutture latenti (es. K-Means, PCA).</p>
+            <p>Nessuna etichetta. Il PC raggruppa dati simili da solo (es. raggruppare clienti con acquisti simili con K-Means).</p>
           </div>
           <div class="card-box">
             <h3>3. Reinforcement Learning</h3>
-            <p>Un agente agisce in un ambiente e impara tramite ricompense (es. giochi, robotica, RLHF negli LLM).</p>
-          </div>
-        </div>
-        <div class="formula-box">Ricetta Universale = Model (architettura) + Loss (quanto sbaglia) + Optimizer (come corregge i pesi)</div>
-        <div class="takeaway-bar">
-          <strong>Trucco per l'orale:</strong> qualunque modello ti chiedano (Logistic Regression, DistilRoBERTa, QLoRA), descrivilo sempre dicendo qual è il suo Model, la sua Loss e il suo Optimizer.
-        </div>`,
-      tutorNote: "Pivi insiste molto su questa scomposizione: Model + Loss + Optimizer. Se hai chiari questi tre pezzi, sai spiegare qualsiasi algoritmo del corso.",
-    },
-    {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Modelli Lineari, Vettori e Loss MSE",
-      lead: "Come trasforma un computer una frase o una tabella di numeri in una predizione numerica?",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Dal dato al vettore di feature x</h3>
-            <p>Un esempio è un vettore <code>x = [x_1, x_2, ..., x_d]</code>. Ogni numero rappresenta una caratteristica (es. frequenza di una parola).</p>
-            <div class="formula-box">h_w(x) = w^T x + b = w_1 x_1 + ... + w_d x_d + b</div>
-            <p>I pesi <code>w</code> decidono quanto conta ciascuna feature; <code>b</code> (bias) sposta la soglia.</p>
-          </div>
-          <div class="card-box">
-            <h3>La Loss: misurare l'errore</h3>
-            <p>Come sa il modello se <code>w</code> è buono? Calcola la distanza tra predizione e verità su tutto il training set (es. Mean Squared Error per regressione):</p>
-            <div class="formula-box">J(w) = (1 / 2n) &sum; (h_w(x_i) - y_i)^2</div>
-            <p>Il fattore <code>1/2</code> serve solo a semplificare il <code>2</code> quando facciamo la derivata!</p>
+            <p>Nessuna etichetta fissa, ma prove ed errori con premi/punizioni (es. un'IA che impara a giocare a scacchi o un robot che cammina).</p>
           </div>
         </div>`,
-      tutorNote: "Se Pivi chiede 'perché c'è 1/2n nella MSE?', la risposta da 30L è: per pura comodità algebrica, così il 2 dell'esponente si cancella quando derivi rispetto ai pesi.",
+      tutorNote: "Ricorda: il Supervised Learning è quello più usato in azienda per classificazione e previsioni.",
     },
     {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Gradient Descent Passo-Passo",
-      lead: "Come troviamo i pesi migliori che minimizzano la Loss J(w)? Scendiamo lungo la pendenza.",
+      chapter: "Cap. 2 · Machine Learning",
+      title: "La Ricetta Universale: Model + Loss + Optimizer",
+      lead: "Qualunque algoritmo di ML/DL si costruisce assemblando sempre questi tre mattoni.",
       html: `
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="card-box">
-            <h3>L'algoritmo iterativo</h3>
-            <p>Immagina di essere bendato in montagna (la curva della Loss) e voler scendere a valle (errore minimo):</p>
-            <ul class="slide-list">
-              <li>Calcoli il <strong>gradiente</strong> <code>&nabla;J(w)</code>: indica la direzione di massima salita.</li>
-              <li>Fai un passo nella direzione <strong>opposta</strong> (segno meno!).</li>
-              <li>La dimensione del passo è il <strong>Learning Rate &alpha;</strong>.</li>
-            </ul>
-            <div class="formula-box">w &larr; w - &alpha; &nabla;J(w)</div>
+            <h3>1. Model (Il Cervello)</h3>
+            <p>La funzione matematica con parametri regolabili (es. retta <code>w^T x + b</code> oppure una rete neurale).</p>
+          </div>
+          <div class="card-box">
+            <h3>2. Loss (Il Giudice)</h3>
+            <p>Un numero che misura quanto il modello sta sbagliando. Più è alto, peggio sta andando. Obiettivo: <strong>portarlo vicino a 0</strong>.</p>
           </div>
           <div class="card-box dark">
-            <h3>Il ruolo critico di &alpha; (Learning Rate)</h3>
-            <ul class="slide-list">
-              <li><strong>&alpha; troppo piccolo:</strong> passi minuscoli, addestramento lentissimo o bloccato (<em>underfitting</em>).</li>
-              <li><strong>&alpha; giusto:</strong> scende regolare verso il minimo.</li>
-              <li><strong>&alpha; troppo grande:</strong> scavalca la valle da un lato all'altro e <strong>diverge</strong>!</li>
-            </ul>
+            <h3>3. Optimizer (L'Allenatore)</h3>
+            <p>L'algoritmo che guarda la Loss e modifica i pesi del Model per ridurre l'errore (es. Gradient Descent o AdamW).</p>
           </div>
         </div>`,
-      tutorNote: "Pivi in aula (minuto 00:40:45) ha insistito tantissimo sul ruolo di alpha. Ricorda che il segno '-' serve per andare in discesa (verso il minimo della loss).",
+      tutorNote: "Se all'orale vai in confusione su un modello, parti da questa triade: Model, Loss, Optimizer. Rimette subito ordine al discorso.",
     },
     {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Feature Scaling & Gradient Descent (Domanda Garantita!)",
-      lead: "Nel progetto abbiamo verificato ciò che Pivi ha promesso di chiedere all'orale: cosa succede quando le feature hanno scale diverse?",
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Modello Lineare e Loss MSE (Svolto coi Numeri)",
+      lead: "Vediamo come il modello fa una previsione e come il Giudice (MSE) calcola l'errore.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Formula del Modello & della Loss</h3>
+            <div class="formula-box">Predizione: y_hat = w&middot;x + b</div>
+            <div class="formula-box">MSE Loss: J = (1 / 2n) &sum; (y_hat_i - y_i)^2</div>
+            <p>Eleviamo al quadrato così gli errori positivi e negativi non si cancellano e gli errori grandi pesano di più. Il <code>1/2</code> semplifica la derivata!</p>
+          </div>
+          <div class="example-box">
+            <strong>Esempio svolto con w = 2, b = 0:</strong><br>
+            Punto 1: <code>x=1</code>, vero <code>y=3</code> &rarr; <code>y_hat = 2&times;1 = 2</code>, errore <code>(2-3)^2 = 1</code>.<br>
+            Punto 2: <code>x=2</code>, vero <code>y=4</code> &rarr; <code>y_hat = 2&times;2 = 4</code>, errore <code>(4-4)^2 = 0</code>.<br>
+            <code>MSE = (1 + 0) / (2 &times; 2) = 0.25</code>.
+          </div>
+        </div>`,
+      tutorNote: "Tutto il training consiste nel trovare w e b che rendono quel 0.25 il più piccolo possibile.",
+    },
+    {
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Gradient Descent Svolto Mano per Mano",
+      lead: "Facciamo finta di essere il computer ed eseguiamo un passo reale di aggiornamento dei pesi.",
+      html: `
+        <div class="grid-2">
+          <div class="example-box">
+            <strong>Esercizio reale:</strong><br>
+            Supponiamo <code>J(w) = (w - 5)^2</code>. Chiaramente il minimo è a <code>w = 5</code> (dove <code>J=0</code>).<br>
+            Partiamo da un peso sbagliato <code>w = 1</code> e scegliamo Learning Rate <code>&alpha; = 0.1</code>.<br><br>
+            1. Calcolo la derivata: <code>J'(w) = 2(w - 5)</code>.<br>
+            2. A <code>w = 1</code>: <code>J'(1) = 2(1 - 5) = -8</code>.<br>
+            3. Aggiorno: <code>w_new = 1 - 0.1 &times; (-8) = 1 + 0.8 = 1.8</code>!
+          </div>
+          <div class="card-box dark">
+            <h3>Guarda cos'è successo!</h3>
+            <p>Eravamo a <code>w = 1</code> e dovevamo arrivare a <code>5</code>. La regola <code>w &larr; w - &alpha;&nabla;J</code> ci ha spostati automaticamente a <code>1.8</code>, più vicini al 5!</p>
+            <p>Al passo dopo arriveremo a <code>2.44</code>, poi <code>2.95</code>, fino a convergere a <code>5.00</code>.</p>
+          </div>
+        </div>`,
+      tutorNote: "Se capisci questo singolo conto numerico (1 -> 1.8 -> 2.44 -> 5), hai capito il cuore dell'addestramento di qualsiasi IA al mondo.",
+    },
+    {
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Cos'è il Learning Rate (&alpha;)? Troppo Basso vs Troppo Alto",
+      lead: "È il singolo iperparametro più importante di tutto il Deep Learning.",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>&alpha; troppo piccolo (es. 5e-6)</h3>
+            <p>Passi microscopici. Dopo 10 epoche sei ancora lontano dal minimo (<strong>Underfitting</strong>). Nel nostro progetto: F1 ferma a <code>0.164</code>.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>&alpha; giusto (es. 3e-5)</h3>
+            <p>Passi ben proporzionati: la Loss scende liscia e si ferma sul fondo della valle. Nel progetto: stabile a <code>0.633</code>.</p>
+          </div>
+          <div class="card-box">
+            <h3>&alpha; troppo grande (es. 5e-4)</h3>
+            <p>Fai balzi giganteschi, scavalchi il minimo e rimbalzi sempre più in alto (<strong>Divergenza / Collasso</strong>). Nel progetto: F1 crolla a <code>0.086</code>!</p>
+          </div>
+        </div>`,
+      tutorNote: "Nell'esempio precedente con J(w)=(w-5)^2, se scegliessi alpha=1.5 da w=1 salteresti a w=1 - 1.5*(-8) = 13, poi -11, poi +37: esplode all'infinito!",
+    },
+    {
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Feature Scaling: Valle Stretta vs Cratere Rotondo",
+      lead: "Perché il Gradient Descent impazzisce se non normalizziamo le colonne prima di iniziare?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Senza Feature Scaling</h3>
+            <p>Se <code>x_1</code> vale <code>0.001</code> e <code>x_2</code> vale <code>1.5</code>, la Loss forma una <strong>gola strettissima e ripidissima</strong>. Qualsiasi Learning Rate abbastanza grande per muoversi lungo <code>x_1</code> fa esplodere <code>x_2</code>!</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Con StandardScaler</h3>
+            <p>Riportando tutte le feature a media 0 e deviazione standard 1, la valle diventa un <strong>cratere perfettamente rotondo</strong>: ogni passo punta dritto verso il centro!</p>
+          </div>
+        </div>
+        <div class="analogy-box">
+          <strong>Domanda annunciata da Pivi (Lez. 2 Dic, 01:12:38):</strong> <em>"Ve lo chiedo all'orale: vedrete un'oscillazione quando le feature non sono scalate, mentre scende quasi dritto quando sono scalate."</em>
+        </div>`,
+      tutorNote: "Questa slide risponde esattamente alla domanda che Pivi ha preannunciato a lezione.",
+    },
+    {
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Il Nostro Esperimento Reale: Rapporto di Scala 1497.1x",
+      lead: "Abbiamo costruito l'esperimento controllato in Python proprio per verificare dal vivo la teoria di Pivi.",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>Il problema geometrico</h3>
-              <p>Se <code>x_1</code> varia tra <code>0</code> e <code>1</code> mentre <code>x_2</code> varia tra <code>0</code> e <code>1500</code>, le curve di livello della Loss diventano <strong>ellissi schiacciate</strong>. Il gradiente rimbalza sulle pareti ripide invece di puntare al centro.</p>
-              <div class="formula-box">StandardScaler: z = (x - &mu;) / &sigma;</div>
-              <p><strong>Nel nostro progetto:</strong> rapporto di scala misurato pari a <strong>1497.1x</strong>! Senza scaling il GD diverge (<code>F1 0.011–0.075</code>); standardizzato converge liscio (<code>F1 0.382–0.392</code>).</p>
-            </div>
-          </div>
-          <div class="figure-card">
-            <img src="../report/figures/fig1_feature_scaling_gd.png" alt="Grafico Feature Scaling e convergenza Gradient Descent">
-          </div>
-        </div>`,
-      tutorNote: "Questa è LA domanda annunciata da Pivi nella lezione del 2 dicembre (01:12:38). Cita esattamente: ellissi schiacciate vs cerchi, StandardScaler fittato solo su Train, e rapporto 1497.1x.",
-    },
-    {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Classificazione: Sigmoide, Cross-Entropy e Softmax",
-      lead: "Prevedere categorie discrete (6 emozioni) richiede probabilità tra 0 e 1, non numeri infiniti.",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Da lineare a probabilità (2 classi)</h3>
-            <p>La funzione gradino non è derivabile (niente Gradient Descent!). Usiamo la <strong>Sigmoide</strong>:</p>
-            <div class="formula-box">&sigma;(z) = 1 / (1 + e^-z) &isin; (0, 1)</div>
-            <p>La sua derivata è elegante: <code>&sigma;'(z) = &sigma;(z)(1 - &sigma;(z))</code>. La Loss associata è la <strong>Binary Cross-Entropy</strong> (penalizza tantissimo errori fatti con alta sicurezza).</p>
-          </div>
-          <div class="card-box">
-            <h3>Multiclasse (K = 6 emozioni): Softmax</h3>
-            <p>Quando le classi sono 6, trasformiamo i 6 punteggi grezzi (<em>logit</em>) in una distribuzione di probabilità che somma a 1:</p>
-            <div class="formula-box">p(y=c | x) = exp(z_c) / &sum;_j exp(z_j)</div>
-            <p>È esattamente la formula che usiamo sia in <code>DistilRoBERTa</code> sia nello scoring su log-probabilità di <code>Qwen2.5-3B</code>!</p>
-          </div>
-        </div>`,
-      tutorNote: "Nota il collegamento diretto: la Softmax che impari in Lecture 1 è la stessa identica operazione che useremo in Fase 3 per trasformare i logit dell'LLM in probabilità.",
-    },
-    {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Generalizzazione, Bias–Variance e Data Split Anti-Leakage",
-      lead: "Un modello che memorizza il training set a memoria è inutile se fallisce su dati nuovi mai visti.",
-      html: `
-        <div class="grid-3">
-          <div class="card-box">
-            <h3>Underfitting (Alto Bias)</h3>
-            <p>Modello troppo semplice (es. retta su dati curvi). Va male sia su Train che su Validation.</p>
-          </div>
-          <div class="card-box">
-            <h3>Overfitting (Alta Varianza)</h3>
-            <p>Modello troppo complesso: memorizza il rumore del Train (loss ~0) ma crolla su Validation.</p>
-          </div>
-          <div class="card-box dark">
-            <h3>Regola Anti-Leakage</h3>
-            <p>Separiamo rigidamente: <strong>Train</strong> (apprende pesi), <strong>Validation</strong> (sceglie iperparametri/early stop), <strong>Test</strong> (toccato UNA sola volta alla fine).</p>
-          </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Attenzione al Data Leakage:</strong> se calcoli media/deviazione standard o TF-IDF prima di dividere Train e Test, hai "spiato" il Test. Nel nostro progetto abbiamo verificato intersezione nulla su <code>15.953 / 1.995 / 2.000</code> esempi.
-        </div>`,
-      tutorNote: "Ricorda: la Validation serve per prendere decisioni (learning rate, early stopping); il Test è una cassaforte sigillata fino alla valutazione finale.",
-    },
-    {
-      chapter: "Cap. 1 · Fondamenti ML",
-      title: "Metriche Obbligatorie: Confusion Matrix, Macro-F1 e ROC-AUC",
-      lead: "Pivi ha avvisato: su dataset sbilanciati, guardare solo l'Accuracy è un errore gravissimo (Accuracy Paradox).",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Accuracy Paradox & Macro-F1</h3>
-            <p>Se il 96.7% dei dati NON è <em>sorpresa</em>, un modello stupido che dice sempre "non sorpresa" ha 96.7% di Accuracy ma è inutile.</p>
-            <div class="formula-box">Precision = TP/(TP+FP) | Recall = TP/(TP+FN)<br>F1 = 2&middot;P&middot;R / (P+R) | Macro-F1 = media equa sulle K classi</div>
-            <p>Nel nostro progetto: <strong>Dummy Majority</strong> fa <code>0.347</code> Accuracy ma crolla a <strong><code>0.086</code> Macro-F1</strong>.</p>
-          </div>
-          <div class="card-box">
-            <h3>Curva ROC e AUC (Area Under Curve)</h3>
-            <p>Traccia <strong>TPR (Recall)</strong> contro <strong>FPR</strong> al variare della soglia di classificazione:</p>
-            <ul class="slide-list">
-              <li><code>AUC = 0.50</code> &rarr; lancio di monetina (Dummy).</li>
-              <li><code>AUC = 1.00</code> &rarr; separatore perfetto.</li>
-              <li>Per 6 classi usiamo la <strong>ROC-AUC One-vs-Rest macro-mediata</strong>.</li>
-            </ul>
-          </div>
-        </div>`,
-      tutorNote: "Saper distinguere Precision ('tra quelli che ho detto positivi, quanti erano davvero positivi?') e Recall ('di tutti i positivi veri, quanti ne ho trovati?') è fondamentale.",
-    },
-
-    // ========================================================================
-    // CAPITOLO 2: DEEP LEARNING & TRANSFORMER DA ZERO (SLIDE 10–17)
-    // ========================================================================
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Dal Percettrone alle Reti Neurali Profonde (MLP)",
-      lead: "Come passiamo da una singola equazione lineare a una rete capace di capire linguaggio complesso?",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Perché un solo strato non basta?</h3>
-            <p>Comporre funzioni lineari produce sempre una funzione lineare! Per apprendere confini curvi e concetti astratti servono <strong>non-linearità</strong> (funzioni di attivazione) tra uno strato e l'altro.</p>
-            <div class="formula-box">h = ReLU(W_1 x + b_1) = max(0, W_1 x + b_1)</div>
-          </div>
-          <div class="card-box">
-            <h3>Multi-Layer Perceptron (MLP)</h3>
-            <ul class="slide-list">
-              <li><strong>Input Layer:</strong> riceve il vettore di feature.</li>
-              <li><strong>Hidden Layers:</strong> combinano feature semplici in rappresentazioni astratte (es. negazione + parola emotiva).</li>
-              <li><strong>Output Layer:</strong> produce i 6 logit finali passati alla Softmax.</li>
-            </ul>
-          </div>
-        </div>`,
-      tutorNote: "Se ti chiedono 'a cosa serve ReLU/GELU?', rispondi subito: senza funzioni di attivazione non lineari, una rete da 100 strati equivarrebbe matematicamente a una singola regressione lineare.",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Backpropagation & Chain Rule (Intuizione Chiara)",
-      lead: "Come fa una rete con milioni o miliardi di pesi a sapere quale peso modificare e di quanto?",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>1. Forward Pass (In avanti)</h3>
-            <p>L'input <code>x</code> attraversa tutti gli strati fino a produrre la predizione <code>y_hat</code>, da cui calcoliamo la Loss <code>L</code>.</p>
-          </div>
-          <div class="card-box dark">
-            <h3>2. Backward Pass (All'indietro)</h3>
-            <p>Applichiamo la <strong>regola della catena (Chain Rule)</strong> delle derivate dall'uscita verso l'ingresso:</p>
-            <div class="formula-box">&part;L / &part;w_1 = (&part;L / &part;y_hat) &middot; (&part;y_hat / &part;h) &middot; (&part;h / &part;w_1)</div>
-          </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Perché è geniale:</strong> invece di ricalcolare tutto per ogni peso, la backpropagation riutilizza i gradienti già calcolati negli strati successivi in un solo passaggio all'indietro!
-        </div>`,
-      tutorNote: "In PyTorch questo avviene automaticamente con loss.backward(), ma capire che è la Chain Rule applicata a un grafo computazionale è essenziale per Lecture 2.",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Ottimizzazione Moderna: AdamW, Cosine Schedule, Early Stop & bf16",
-      lead: "Nel Deep Learning reale non usiamo il Gradient Descent puro su tutto il dataset: ecco gli strumenti che usiamo nel progetto.",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Mini-Batch, AdamW & Schedule</h3>
-            <ul class="slide-list">
-              <li><strong>Mini-Batch:</strong> invece di 15.953 esempi insieme (impossibile in VRAM), aggiorniamo su piccoli lotti (es. <code>16</code> o <code>32</code>), guadagnando velocità e generalizzazione.</li>
-              <li><strong>AdamW:</strong> adatta il Learning Rate per ogni singolo peso (momentum + varianza) con <em>weight decay</em> disaccoppiato.</li>
-              <li><strong>Warmup + Cosine Decay:</strong> parte piano per non rompere i pesi pre-addestrati, poi scende dolcemente a zero.</li>
-            </ul>
-          </div>
-          <div class="card-box">
-            <h3>Regolarizzazione & Precisione GPU</h3>
-            <ul class="slide-list">
-              <li><strong>Dropout:</strong> spegne casualmente una percentuale di neuroni in training per evitare co-adattamenti.</li>
-              <li><strong>Early Stopping:</strong> ferma il training se la <em>validation loss</em> non migliora per <code>patience = 5</code> epoche.</li>
-              <li><strong>bfloat16:</strong> usa 16 bit invece di 32 dimezzando la VRAM, ma mantiene lo stesso esponente di FP32 evitando overflow!</li>
-            </ul>
-          </div>
-        </div>`,
-      tutorNote: "Ricorda la differenza tra FP16 e bfloat16: bfloat16 ha lo stesso range numerico di FP32 (8 bit di esponente), quindi è molto più stabile sulle GPU moderne come la RTX 4070 Ti.",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Come un Computer Legge il Testo: Tokenizzazione ed Embedding",
-      lead: "Le reti neurali fanno solo moltiplicazioni tra matrici: prima di elaborare un tweet dobbiamo trasformarlo in numeri.",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>1. Tokenizzazione (Subword / BPE)</h3>
-            <p>Il testo viene spezzato in unità frequenti chiamate <strong>token</strong> (parole intere o radici/suffissi) mappate a ID interi nel vocabolario.</p>
-            <div class="formula-box">"overwhelmed" &rarr; ["over", "whelmed"] &rarr; [2341, 18920]</div>
-          </div>
-          <div class="card-box">
-            <h3>2. Embedding Semantici in R^d</h3>
-            <p>Ogni ID diventa un vettore denso di numeri reali (es. 384 o 768 dimensioni). Parole con significato simile finiscono <strong>vicine</strong> nello spazio geometrico!</p>
-            <p>È così che <code>all-MiniLM-L6-v2</code> misura la somiglianza tra due tweet usando la <strong>similarità coseno</strong>.</p>
-          </div>
-        </div>`,
-      tutorNote: "Questo spiega anche perché nel nostro progetto scegliamo verbalizzatori da 1 solo token ('sadness', 'joy', ecc.) per leggere la log-probabilità al passo successivo!",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Dalle RNN alla Self-Attention: Perché Rivoluziona Tutto",
-      lead: "Prima del 2017 i testi si leggevano una parola alla volta da sinistra a destra. Poi è arrivato il Transformer.",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Il limite delle RNN / LSTM</h3>
-            <p>Leggevano sequenzialmente token per token: impossibile parallelizzare sulla GPU e la memoria si "diluiva" sulle frasi lunghe (<em>vanishing gradient</em>).</p>
-          </div>
-          <div class="card-box dark">
-            <h3>L'idea della Self-Attention</h3>
-            <p>Ogni parola guarda <strong>tutte le altre parole contemporaneamente</strong> in un solo passo parallelo, decidendo a quali parole prestare attenzione per capire il proprio significato nel contesto.</p>
-          </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Esempio:</strong> nella frase <em>"i feel overwhelmed how about you"</em>, la parola <code>overwhelmed</code> si lega direttamente a <code>feel</code> per disambiguare lo stato emotivo.
-        </div>`,
-      tutorNote: "Il vantaggio chiave della Self-Attention per un informatico è il parallelismo totale in fase di training sulla GPU e il percorso O(1) tra qualsiasi coppia di parole.",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Matematica della Scaled Dot-Product Attention",
-      lead: "Come si calcola esattamente 'quanto una parola guarda un'altra' dentro un Transformer?",
-      html: `
-        <div class="card-box">
-          <h3>Query (Q), Key (K), Value (V)</h3>
-          <p>Da ogni token creiamo 3 vettori: <strong>Query</strong> (cosa cerco), <strong>Key</strong> (cosa offro come etichetta), <strong>Value</strong> (il mio contenuto informativo).</p>
-          <div class="formula-box">Attention(Q, K, V) = softmax( (Q K^T) / &radic;d_k ) &middot; V</div>
-          <div class="grid-2" style="margin-top:0.85rem">
-            <div>
-              <p><strong>1. Q K^T:</strong> prodotto scalare tra ogni Query e tutte le Key &rarr; matrice di compatibilità.</p>
-              <p><strong>2. / &radic;d_k:</strong> evita che i numeri diventino enormi saturando la Softmax (gradienti a zero!).</p>
-            </div>
-            <div>
-              <p><strong>3. Softmax:</strong> trasforma i punteggi in pesi tra 0 e 1 che sommano a 1.</p>
-              <p><strong>4. &middot; V:</strong> media pesata dei Value di tutta la frase.</p>
-            </div>
-          </div>
-        </div>`,
-      tutorNote: "Domanda classica: perché dividiamo per radice di d_k? Perché se i vettori hanno varianza 1, il loro prodotto scalare ha varianza d_k: dividendo per sqrt(d_k) riportiamo la varianza a 1.",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Encoder Bidirezionale vs. Decoder Causale",
-      lead: "Due famiglie di Transformer che nel nostro progetto si comportano in modo opposto!",
-      html: `
-        <div class="grid-2">
-          <div class="card-box">
-            <h3>Encoder-Only (es. DistilRoBERTa, 82M)</h3>
-            <ul class="slide-list">
-              <li><strong>Attention Bidirezionale:</strong> ogni parola vede sia ciò che viene prima sia ciò che viene dopo.</li>
-              <li><strong>Obiettivo nativo:</strong> capire e rappresentare l'intera frase &rarr; perfetto per la classificazione con una testa lineare sopra.</li>
-            </ul>
-          </div>
-          <div class="card-box dark">
-            <h3>Decoder-Only (es. Qwen2.5-3B)</h3>
-            <ul class="slide-list">
-              <li><strong>Maschera Causale (&minus;&infin;):</strong> ogni token può guardare SOLO a sinistra (al passato), mai al futuro.</li>
-              <li><strong>Obiettivo nativo:</strong> generare il token successivo uno alla volta.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Collegamento al progetto:</strong> ecco perché a parità di 300 esempi <code>DistilRoBERTa</code> batte <code>QLoRA 3B</code> (<code>0.6466</code> vs <code>0.3940</code>): è nato per leggere tutta la frase bidirezionalmente!
-        </div>`,
-      tutorNote: "Questa distinzione architetturale è uno dei punti più apprezzati all'orale perché spiega il risultato sperimentale di Fase 5 senza giri di parole.",
-    },
-    {
-      chapter: "Cap. 2 · Deep Learning & Transformer",
-      title: "Pre-Training & Transfer Learning: Come Nasce un LLM",
-      lead: "Perché un modello sa già cosa significa 'gentle' o 'overwhelmed' prima ancora di vedere il nostro dataset?",
-      html: `
-        <div class="grid-3">
-          <div class="card-box">
-            <h3>1. Pre-Training</h3>
-            <p>Addestrato su migliaia di miliardi di parole a predire il token successivo (o mascherato). Impara sintassi, semantica e conoscenza del mondo.</p>
-          </div>
-          <div class="card-box">
-            <h3>2. Instruction Tuning</h3>
-            <p>Allineato su istruzioni e risposte umane (es. <code>Qwen2.5-3B-Instruct</code>) per seguire comandi in linguaggio naturale.</p>
-          </div>
-          <div class="card-box">
-            <h3>3. Adattamento a Valle</h3>
-            <p>Possiamo adattarlo al nostro task in due modi: <strong>senza aggiornare pesi (ICL)</strong> oppure <strong>aggiornandoli (Transfer Learning)</strong>.</p>
-          </div>
-        </div>`,
-      tutorNote: "Qui chiudiamo la parte introduttiva da zero: ora possiedi tutti gli strumenti matematici e concettuali per capire ogni dettaglio del progetto [LLM01].",
-    },
-
-    // ========================================================================
-    // CAPITOLO 3: IL PROGETTO [LLM01] - SETUP, DATASET & BASELINES (SLIDE 18–22)
-    // ========================================================================
-    {
-      chapter: "Cap. 3 · Setup & Baselines",
-      title: "La Traccia 5 ([LLM01]) e le 3 Domande di Ricerca",
-      lead: "Obiettivo: confrontare sullo stesso LLM Zero-Shot, One-Shot, Few-Shot e Transfer Learning sotto vincoli realistici di GPU.",
-      html: `
-        <div class="grid-3">
-          <div class="card-box">
-            <h3>RQ1: Scaling ICL vs Retrieval</h3>
-            <p>Aggiungere più esempi statici nel prompt migliora davvero un LLM 3B, oppure il <strong>retrieval semantico</strong> risolve la distrazione?</p>
-          </div>
-          <div class="card-box">
-            <h3>RQ2: Calibrazione & Ordine</h3>
-            <p>Quanto pesano il bias a priori sulle etichette e la permutazione dell'ordine delle dimostrazioni?</p>
-          </div>
-          <div class="card-box dark">
-            <h3>RQ3: Parità Transfer Learning</h3>
-            <p>A parità di 30–300 esempi etichettati, conviene <strong>QLoRA 4-bit</strong> su <code>Qwen2.5-3B</code> o fine-tuning di <code>DistilRoBERTa</code>?</p>
-          </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Rigore metodologico:</strong> ogni esperimento few-shot è ripetuto su <strong>3 seed stratificati</strong> (<code>42, 123, 456</code>) e isolato dal Test set.
-        </div>`,
-      tutorNote: "Presentare il progetto per domande di ricerca (RQ1, RQ2, RQ3) mostra subito ai tutor che non hai fatto prove a caso, ma un'indagine scientifica controllata.",
-    },
-    {
-      chapter: "Cap. 3 · Setup & Baselines",
-      title: "Dataset dair-ai/emotion & Protocollo Anti-Leakage",
-      lead: "Classificazione di tweet inglesi in 6 emozioni con forte sbilanciamento naturale delle classi.",
-      html: `
-        <div class="split-figure">
-          <div>
-            <div class="card-box">
-              <h3>Pulizia e Numeri Esatti</h3>
+              <h3>Cosa mostra il grafico</h3>
               <ul class="slide-list">
-                <li><strong>6 classi:</strong> <code>sadness</code>, <code>joy</code>, <code>love</code>, <code>anger</code>, <code>fear</code>, <code>surprise</code>.</li>
-                <li><strong>Split verificati (0 overlap):</strong> Train <strong>15.953</strong> | Validation <strong>1.995</strong> | Test <strong>2.000</strong>.</li>
-                <li><strong>Sbilanciamento (~9.3x):</strong> <code>joy</code> (33.5%) e <code>sadness</code> (29.2%) dominano; <code>surprise</code> pesa solo il <strong>3.3%</strong> sul test.</li>
+                <li>Rapporto tra scala massima e minima delle feature: <strong>1497.1x</strong>.</li>
+                <li><strong>Linee tratteggiate (Non Scalato):</strong> la Loss schizza fuori scala in 2 iterazioni (<code>F1 0.011–0.075</code>).</li>
+                <li><strong>Linee continue (Standardizzato):</strong> scende liscia e raggiunge <code>F1 0.382–0.392</code>.</li>
               </ul>
             </div>
           </div>
           <div class="figure-card">
-            <img src="../report/figures/fig0_class_distribution.png" alt="Distribuzione delle 6 classi emotive su Train, Validation e Test">
+            <img src="../report/figures/fig1_feature_scaling_gd.png" alt="Confronto convergenza Gradient Descent con e senza feature scaling">
           </div>
         </div>`,
-      tutorNote: "Fai notare che Validation e Test rispecchiano le stesse proporzioni del Train (split stratificato), e che tutti i duplicati cross-split sono stati rimossi prima della Fase 2.",
+      tutorNote: "Ricorda il numero 1497.1x: dimostra a Pivi che hai implementato e misurato davvero il fenomeno.",
     },
     {
-      chapter: "Cap. 3 · Setup & Baselines",
-      title: "Stack Hardware & Architetture Scelte",
-      lead: "Tutto eseguito al 100% in locale su una singola GPU consumer con modelli open-weights non-gated.",
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Dalla Regressione alla Classificazione: Sigmoide",
+      lead: "La regressione prevede numeri qualsiasi (es. prezzi). Come prevediamo invece una classe SÌ/NO?",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Hardware & Software</h3>
-            <ul class="slide-list">
-              <li><strong>GPU:</strong> NVIDIA RTX 4070 Ti (<strong>12 GB VRAM</strong>).</li>
-              <li><strong>Stack:</strong> Python 3.12, PyTorch 2.14.1+cu126, precisione <code>bfloat16</code>.</li>
-              <li><strong>Riproducibilità:</strong> orchestratore <code>run_all.py</code> + suite <code>pytest</code> automatica.</li>
-            </ul>
+            <h3>Il problema dello scalino</h3>
+            <p>Se usassimo <code>if z &gt; 0 then 1 else 0</code>, la derivata sarebbe 0 ovunque e il Gradient Descent sarebbe cieco! Serve una curva morbida e derivabile: la <strong>Sigmoide</strong>.</p>
+            <div class="formula-box">&sigma;(z) = 1 / (1 + e^-z)</div>
+          </div>
+          <div class="example-box">
+            <strong>Proprietà chiave della Sigmoide:</strong><br>
+            &bull; Se <code>z = 0</code> &rarr; <code>&sigma;(0) = 0.50</code> (50%)<br>
+            &bull; Se <code>z = +5</code> &rarr; <code>&sigma;(5) = 0.993</code> (99.3%)<br>
+            &bull; Se <code>z = -5</code> &rarr; <code>&sigma;(-5) = 0.007</code> (0.7%)<br>
+            Schiaccia qualsiasi numero reale nell'intervallo <code>(0, 1)</code>: una probabilità!
+          </div>
+        </div>`,
+      tutorNote: "Questa è la Logistic Regression: un modello lineare seguito dalla funzione sigmoide.",
+    },
+    {
+      chapter: "Cap. 2 · Machine Learning",
+      title: "Cross-Entropy & Softmax Multiclasse (Svolto coi Numeri)",
+      lead: "Nel nostro progetto le classi sono 6 (non 2): usiamo la Softmax e la Cross-Entropy.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Softmax: da Logit a Percentuali</h3>
+            <div class="formula-box">p_c = exp(z_c) / &sum;_j exp(z_j)</div>
+            <p><strong>Cross-Entropy Loss:</strong> <code>L = -log(p_vera)</code>. Se la classe vera ha probabilità <code>0.99</code>, la Loss è <code>0.01</code>; se ha <code>0.01</code>, la Loss esplode a <code>4.6</code>!</p>
+          </div>
+          <div class="example-box">
+            <strong>Esempio svolto su 3 classi [2, 1, 0]:</strong><br>
+            1. Esponenziali: <code>e^2 = 7.39</code>, <code>e^1 = 2.72</code>, <code>e^0 = 1.00</code>.<br>
+            2. Somma: <code>7.39 + 2.72 + 1.00 = 11.11</code>.<br>
+            3. Probabilità:<br>
+            &bull; Classe 1: <code>7.39 / 11.11 = 66.5%</code><br>
+            &bull; Classe 2: <code>2.72 / 11.11 = 24.5%</code><br>
+            &bull; Classe 3: <code>1.00 / 11.11 = 9.0%</code> (Somma = 100%!)
+          </div>
+        </div>`,
+      tutorNote: "Ecco esattamente come sia DistilRoBERTa sia Qwen2.5-3B trasformano i loro punteggi grezzi in probabilità per le 6 emozioni.",
+    },
+
+    // ========================================================================
+    // CAP. 3 — GENERALIZZAZIONE, ANTI-LEAKAGE & METRICHE (SLIDE 18–24)
+    // ========================================================================
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "Underfitting, Overfitting e Bias–Variance Trade-off",
+      lead: "L'obiettivo dell'IA non è andare bene sugli esempi già visti, ma su quelli nuovi del mondo reale.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Underfitting (Alto Bias)</h3>
+            <p>Modello troppo rigido: non riesce a catturare nemmeno gli esempi di training. Errore alto ovunque.</p>
+            <h3>Overfitting (Alta Varianza)</h3>
+            <p>Modello troppo potente rispetto ai dati: impara a memoria il training (errore 0%), ma crolla sui dati nuovi!</p>
+          </div>
+          <div class="analogy-box">
+            <strong>Analogia dello studente:</strong><br>
+            &bull; <strong>Underfitting:</strong> non apre libro &rarr; bocciato alle simulazioni e bocciato all'esame.<br>
+            &bull; <strong>Overfitting:</strong> impara a memoria le risposte esatte delle 10 simulazioni senza capire la teoria &rarr; 100% sulle simulazioni, bocciato appena cambia una parola all'esame!
+          </div>
+        </div>`,
+      tutorNote: "Con pochi dati (N=5 o N=10 per classe), il rischio principale delle reti grandi è proprio l'overfitting.",
+    },
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "Train / Validation / Test Set & Data Leakage",
+      lead: "Come simuliamo un esame onesto mentre sviluppiamo il nostro modello?",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>Train Set (15.953)</h3>
+            <p>Il libro di testo su cui il modello studia e aggiorna i pesi.</p>
           </div>
           <div class="card-box">
-            <h3>I 3 Modelli Neurali + Baseline ML</h3>
+            <h3>Validation Set (1.995)</h3>
+            <p>Le simulazioni d'esame: ci servono per scegliere il Learning Rate migliore e decidere quando fermarci.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Test Set (2.000)</h3>
+            <p>L'esame ufficiale finale: <strong>chiuso in cassaforte</strong> fino alla valutazione finale, mai usato per fare scelte!</p>
+          </div>
+        </div>
+        <div class="takeaway-bar">
+          <strong>Cos'è il Data Leakage?</strong> È quando una qualunque informazione del Test entra nel Train o nel preprocessing (es. tweet duplicati in entrambi o <code>StandardScaler</code> fittato su tutto il dataset). Noi abbiamo verificato <strong>zero overlap</strong>!
+        </div>`,
+      tutorNote: "Pivi e Gurioli controllano sempre che Validation e Test non vengano mai mescolati.",
+    },
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "La Confusion Matrix Spiegata su 100 Casi",
+      lead: "Prima di calcolare qualunque numero, guardiamo in faccia gli errori del classificatore.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>I 4 quadranti (es. classe "Surprise")</h3>
             <ul class="slide-list">
-              <li><strong>LLM Decoder:</strong> <code>Qwen/Qwen2.5-3B-Instruct</code>.</li>
-              <li><strong>Encoder Compatto:</strong> <code>distilroberta-base</code> (82M parametri).</li>
-              <li><strong>Retrieval & Probe:</strong> <code>all-MiniLM-L6-v2</code> (384 dim).</li>
-              <li><strong>Classiche:</strong> Dummy Majority, TF-IDF + Logistic Regression.</li>
+              <li><strong>TP (True Positive):</strong> era Surprise, ho detto Surprise. (Bene!)</li>
+              <li><strong>TN (True Negative):</strong> non era Surprise, ho detto Non Surprise. (Bene!)</li>
+              <li><strong>FP (False Positive):</strong> falso allarme! Non era Surprise, ma ho detto Surprise.</li>
+              <li><strong>FN (False Negative):</strong> mancato! Era Surprise, ma l'ho perso.</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <strong>Esempio su 100 tweet (10 Surprise reali, 90 Altri):</strong>
+            <table class="deck-table" style="margin-top:0.5rem">
+              <thead><tr><th></th><th>Predetto SÌ</th><th>Predetto NO</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Vero SÌ (10)</strong></td><td>TP = <strong>8</strong></td><td>FN = <strong>2</strong></td></tr>
+                <tr><td><strong>Vero NO (90)</strong></td><td>FP = <strong>4</strong></td><td>TN = <strong>86</strong></td></tr>
+              </tbody>
+            </table>
+            <p style="margin-top:0.5rem">Accuracy = (8+86)/100 = <strong>94%</strong>.</p>
+          </div>
+        </div>`,
+      tutorNote: "Ogni riga della matrice rappresenta la verità reale; ogni colonna rappresenta ciò che ha predetto il modello.",
+    },
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "Precision, Recall e F1-Score (Svolti sui 100 Casi)",
+      lead: "Calcoliamo passo-passo le tre metriche fondamentali sulla tabella della slide precedente.",
+      html: `
+        <div class="grid-2">
+          <div class="example-box">
+            <strong>Conti sugli stessi numeri (TP=8, FP=4, FN=2):</strong><br><br>
+            1. <strong>Precision</strong> (affidabilità quando dico SÌ):<br>
+            <code>TP / (TP + FP) = 8 / (8 + 4) = 8 / 12 = 66.7%</code><br><br>
+            2. <strong>Recall</strong> (quanti veri SÌ ho catturato):<br>
+            <code>TP / (TP + FN) = 8 / (8 + 2) = 8 / 10 = 80.0%</code><br><br>
+            3. <strong>F1-Score</strong> (media armonica tra Precision e Recall):<br>
+            <code>2 &times; P &times; R / (P + R) = 2 &times; 0.667 &times; 0.80 / 1.467 = 72.7%</code>
+          </div>
+          <div class="card-box dark">
+            <h3>Perché media armonica e non normale?</h3>
+            <p>Se un modello ha Precision 100% ma Recall 1%, la media normale direbbe 50.5% (troppo generosa!). La media armonica crolla a <strong>1.98%</strong>: costringe il modello a essere bravo su <em>entrambe</em>!</p>
+          </div>
+        </div>`,
+      tutorNote: "Questa è una domanda classica: la F1 punisce severamente gli sbilanciamenti tra Precision e Recall.",
+    },
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "Accuracy Paradox & Macro-F1 (Requisito Obbligatorio!)",
+      lead: "Ecco perché guardare solo l'Accuracy su dataset sbilanciati ti fa bocciare all'esame.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Il Paradosso</h3>
+            <p>Su <code>dair-ai/emotion</code>, <code>joy</code> e <code>sadness</code> sono oltre il 60% dei dati, mentre <code>surprise</code> è solo il <strong>3.3%</strong>.</p>
+            <p>Un modello finto che risponde sempre <code>joy</code> azzecca il <strong>34.7%</strong> dei tweet (Accuracy 0.347), ma fa <code>0.00</code> su tutte le altre 5 emozioni!</p>
+          </div>
+          <div class="card-box dark">
+            <h3>La Soluzione: Macro-F1</h3>
+            <div class="formula-box">Macro-F1 = (F1_1 + F1_2 + ... + F1_6) / 6</div>
+            <p>Dando lo stesso identico peso (1/6) anche a <code>surprise</code>, il Dummy crolla da <code>0.347</code> Accuracy a <strong><code>0.086</code> Macro-F1</strong>!</p>
+          </div>
+        </div>`,
+      tutorNote: "Pivi nella lezione del 2 dicembre (01:26:12) ha detto testualmente che guardare solo l'Accuracy è 'sbagliatissimo'.",
+    },
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "Curva ROC e AUC Spiegate da Zero",
+      lead: "Come valutiamo se un modello dà probabilità ben separate, indipendentemente dalla soglia scelta?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Cos'è la Curva ROC?</h3>
+            <p>Invece di fissare la soglia a <code>0.50</code>, la facciamo scorrere da <code>0.0</code> a <code>1.0</code>. Per ogni soglia disegniamo un punto con:</p>
+            <ul class="slide-list">
+              <li>Asse Y: <strong>TPR (Recall)</strong> — quanti positivi veri prendo.</li>
+              <li>Asse X: <strong>FPR</strong> — quanti falsi allarmi faccio.</li>
+            </ul>
+          </div>
+          <div class="card-box dark">
+            <h3>Cos'è l'AUC (Area Under Curve)?</h3>
+            <p>È l'area sotto quella curva (tra 0 e 1):</p>
+            <ul class="slide-list">
+              <li><code>AUC = 0.50</code> &rarr; diagonale casuale (monetina).</li>
+              <li><code>AUC = 1.00</code> &rarr; rettangolo perfetto (angolo in alto a sinistra).</li>
+            </ul>
+            <p>Significato intuitivo: probabilità che il modello dia un punteggio più alto a un vero positivo rispetto a un vero negativo.</p>
+          </div>
+        </div>`,
+      tutorNote: "Ricorda: la curva ROC richiede le probabilità continue in uscita dal modello, non solo l'etichetta finale!",
+    },
+    {
+      chapter: "Cap. 3 · Generalizzazione & Metriche",
+      title: "Come Estendiamo ROC-AUC a 6 Classi? (One-vs-Rest)",
+      lead: "La curva ROC nasce per 2 classi (Sì/No). Con 6 emozioni come si calcola?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Strategia One-vs-Rest (OvR)</h3>
+            <ol class="slide-list">
+              <li>Prendiamo la classe <code>sadness</code> come "Positivo" e tutte le altre 5 insieme come "Negativo", e calcoliamo la sua AUC.</li>
+              <li>Ripetiamo per <code>joy</code>, <code>love</code>, <code>anger</code>, <code>fear</code>, <code>surprise</code> (6 curve ROC).</li>
+              <li>Facciamo la media aritmetica delle 6 AUC (<strong>Macro-Average OvR ROC-AUC</strong>).</li>
+            </ol>
+          </div>
+          <div class="example-box">
+            <strong>I nostri risultati reali nel progetto:</strong><br><br>
+            &bull; Dummy: <code>0.500</code><br>
+            &bull; Qwen2.5-3B Zero-Shot: <code>0.804</code><br>
+            &bull; Qwen2.5-3B Retrieval-12: <code>0.901</code><br>
+            &bull; DistilRoBERTa N=50: <code>0.927</code><br>
+            &bull; DistilRoBERTa Full: <strong><code>0.997</code></strong>
+          </div>
+        </div>`,
+      tutorNote: "Nel pannello (b) della Figura 4 mostriamo proprio le 6 curve One-vs-Rest individuali per Retrieval-12!",
+    },
+
+    // ========================================================================
+    // CAP. 4 — DEEP LEARNING: RETI NEURALI DA ZERO (SLIDE 25–30)
+    // ========================================================================
+    {
+      chapter: "Cap. 4 · Deep Learning",
+      title: "Cos'è un Neurone Artificiale (Percettrone)?",
+      lead: "Costruiamo una rete neurale partendo dal suo singolo mattone elementare.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>3 Operazioni Semplici</h3>
+            <ol class="slide-list">
+              <li>Riceve degli ingressi <code>x_1, x_2, ...</code></li>
+              <li>Fa una somma pesata + bias: <code>z = w^T x + b</code>.</li>
+              <li>Applica una funzione di attivazione <code>f(z)</code>.</li>
+            </ol>
+            <div class="formula-box">uscita = f(w_1 x_1 + w_2 x_2 + b)</div>
+          </div>
+          <div class="analogy-box">
+            <strong>Immagina così:</strong> devi decidere se andare al mare (<code>uscita=1</code>). Guardi meteo (<code>x_1</code>, peso alto), temperatura (<code>x_2</code>, peso medio) e traffico (<code>x_3</code>, peso negativo). Se la somma supera la tua soglia, ci vai!
+          </div>
+        </div>`,
+      tutorNote: "Un singolo neurone è identico a una Logistic Regression. La magia del Deep Learning nasce quando colleghiamo migliaia di neuroni in più strati.",
+    },
+    {
+      chapter: "Cap. 4 · Deep Learning",
+      title: "Attivazioni Non Lineari (ReLU) & Reti MLP",
+      lead: "Perché non possiamo semplicemente impilare 10 strati lineari uno dopo l'altro?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Il trucco della Non-Linearità</h3>
+            <p>In algebra, moltiplicare due matrici lineari dà un'altra matrice lineare: 100 strati senza attivazione varrebbero quanto 1 strato solo! Inserendo <strong>ReLU</strong> (o <strong>GELU</strong> nei Transformer), la rete può piegarsi e approssimare qualsiasi funzione complessa.</p>
+            <div class="formula-box">ReLU(z) = max(0, z)</div>
+          </div>
+          <div class="example-box">
+            <strong>Esempio:</strong><br>
+            &bull; <code>ReLU(+3.5) = 3.5</code> (passa!)<br>
+            &bull; <code>ReLU(-2.1) = 0</code> (neurone spento!)<br><br>
+            In un <strong>MLP (Multi-Layer Perceptron)</strong> i primi strati riconoscono mattoni semplici e gli strati profondi combinano concetti complessi.
+          </div>
+        </div>`,
+      tutorNote: "ReLU è così veloce e semplice (solo un max(0, z)) che ha permesso di addestrare reti molto profonde senza far sparire i gradienti.",
+    },
+    {
+      chapter: "Cap. 4 · Deep Learning",
+      title: "Forward Pass & Backpropagation (Svolto coi Numeri)",
+      lead: "Come impara una rete a più strati? Prima prova (Forward), poi corregge all'indietro (Backward).",
+      html: `
+        <div class="grid-2">
+          <div class="example-box">
+            <strong>Mini-rete a 2 passi:</strong> <code>x=2</code> &rarr; <code>h = w_1 &middot; x</code> &rarr; <code>y = w_2 &middot; h</code>.<br>
+            Pesi iniziali: <code>w_1 = 3</code>, <code>w_2 = 4</code>. Target vero: <code>20</code>.<br>
+            1. <strong>Forward:</strong> <code>h = 3&times;2 = 6</code>, <code>y = 4&times;6 = 24</code>. Errore = <code>24 - 20 = +4</code>.<br>
+            2. <strong>Backward (Chain Rule):</strong> quanto ha contribuito <code>w_1</code>? Moltiplico l'errore in uscita per <code>w_2</code> e per <code>x</code>: <code>4 &times; 4 &times; 2</code> &rarr; riduco sia <code>w_2</code> che <code>w_1</code>!
+          </div>
+          <div class="card-box dark">
+            <h3>Perché è fondamentale?</h3>
+            <p>Senza Backpropagation dovresti ricalcolare la rete milioni di volte (una per ogni peso!). Con la Chain Rule bastano <strong>un passaggio avanti e uno indietro</strong> per aggiornare tutti gli 82 milioni di pesi di DistilRoBERTa!</p>
+          </div>
+        </div>`,
+      tutorNote: "In PyTorch tutta questa catena di derivate parziali è costruita automaticamente dal motore Autograd.",
+    },
+    {
+      chapter: "Cap. 4 · Deep Learning",
+      title: "Mini-Batch, Epoca e Optimizer AdamW",
+      lead: "I tre termini che sentirai nominare in ogni progetto di Deep Learning.",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>Mini-Batch</h3>
+            <p>Invece di calcolare il gradiente su tutti i 15.953 tweet insieme, ne prendiamo un pacchetto alla volta (es. <strong>16</strong> o <strong>32</strong>): entra in GPU ed è molto più veloce.</p>
+          </div>
+          <div class="card-box">
+            <h3>Epoca (Epoch)</h3>
+            <p>Un giro completo in cui la rete ha visto una volta tutto il training set (tutti i mini-batch). Nel nostro progetto: max 10–15 epoche in few-shot.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>AdamW</h3>
+            <p>Evoluzione intelligente del Gradient Descent: ricorda la direzione media (momentum) e adatta la velocità per ciascun peso, applicando un piccolo freno ai pesi enormi (weight decay).</p>
+          </div>
+        </div>`,
+      tutorNote: "Se hai 300 esempi e batch_size = 16, quanti step ci sono in 1 epoca? 300 / 16 = circa 19 aggiornamenti dei pesi per epoca!",
+    },
+    {
+      chapter: "Cap. 4 · Deep Learning",
+      title: "Combattere l'Overfitting: Dropout, Cosine Schedule & Early Stopping",
+      lead: "Quando hai solo 300 esempi e una rete da 82 milioni di pesi, la rete può memorizzare tutto in 3 epoche!",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>Dropout</h3>
+            <p>Durante il training spegne casualmente il 10% dei neuroni a ogni passo: costringe la rete a non dipendere da un singolo percorso.</p>
+          </div>
+          <div class="card-box">
+            <h3>Warmup + Cosine Decay</h3>
+            <p>Il Learning Rate sale dolcemente all'inizio (warmup) e poi scende seguendo un coseno fino a 0 per stabilizzarsi nel minimo.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Early Stopping</h3>
+            <p>Monitoriamo la <strong>validation loss</strong> a ogni epoca: se smette di migliorare per <code>patience = 5</code> epoche, fermiamo tutto e teniamo i pesi migliori!</p>
+          </div>
+        </div>`,
+      tutorNote: "Ricorda la regola d'oro: l'Early Stopping guarda la Validation Loss, MAI la Test Loss.",
+    },
+    {
+      chapter: "Cap. 4 · Deep Learning",
+      title: "GPU VRAM e Precisione bfloat16",
+      lead: "Perché serve una scheda video con 12 GB di VRAM e cosa significa bfloat16?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Perché la GPU (RTX 4070 Ti)?</h3>
+            <p>Una CPU ha 8–16 core potenti per logica sequenziale; una GPU ha migliaia di core piccoli che fanno <strong>migliaia di moltiplicazioni tra matrici in parallelo</strong>.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>FP32 vs FP16 vs bfloat16</h3>
+            <ul class="slide-list">
+              <li><strong>FP32 (32 bit):</strong> precisissimo, ma occupa troppa VRAM.</li>
+              <li><strong>FP16 (16 bit):</strong> metà memoria, ma range ristretto (rischio overflow).</li>
+              <li><strong>bfloat16 (16 bit):</strong> metà memoria, ma mantiene gli stessi 8 bit di esponente di FP32: <strong>veloce e stabile!</strong></li>
             </ul>
           </div>
         </div>`,
-      tutorNote: "Sottolinea il vincolo realistico dei 12 GB di VRAM: giustifica perfettamente la scelta di un LLM da 3B e dell'uso di QLoRA a 4 bit.",
+      tutorNote: "Un modello da 3 miliardi di parametri in FP32 occupa 12 GB solo per stare in memoria (0 spazio per i dati!); in bf16 scende a 6 GB, e in 4-bit NF4 a ~1.8 GB!",
+    },
+
+    // ========================================================================
+    // CAP. 5 — COME FUNZIONANO I TRANSFORMER E GLI LLM (SLIDE 31–38)
+    // ========================================================================
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Come un PC Legge il Testo: Tokenizzazione (BPE)",
+      lead: "I Transformer non vedono lettere o parole intere: vedono numeri interi chiamati Token ID.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Perché non dividere semplicemente per spazi?</h3>
+            <p>Il vocabolario esploderebbe (mangiare, mangiavo, mangiando...) e ogni parola nuova sarebbe "Sconosciuta". La <strong>Subword Tokenization (BPE)</strong> spezza le parole rare in pezzi frequenti.</p>
+            <div class="formula-box">"overwhelmed" &rarr; ["over", "whelmed"] &rarr; [2341, 18920]</div>
+          </div>
+          <div class="example-box">
+            <strong>Collegamento diretto al progetto:</strong><br>
+            Le nostre 6 etichette (<code>sadness</code>, <code>joy</code>, <code>love</code>, <code>anger</code>, <code>fear</code>, <code>surprise</code>) sono scelte così che corrispondano a token puliti e ben definiti nel vocabolario di <code>Qwen2.5-3B</code>!
+          </div>
+        </div>`,
+      tutorNote: "Questo spiega anche perché in ChatGPT o Qwen le parole lunghe costano più token di quelle corte.",
     },
     {
-      chapter: "Cap. 3 · Setup & Baselines",
-      title: "Baseline Classiche: Perché TF-IDF + LogReg fa 0.8394",
-      lead: "Prima di usare reti da miliardi di parametri, un informatico serio costruisce sempre baseline semplici e veloci.",
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Embedding e Similarità Coseno (Frecce nello Spazio)",
+      lead: "Come fa il computer a sapere che 'felice' e 'gioioso' vogliono dire quasi la stessa cosa?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Embedding in R^d</h3>
+            <p>Ogni token (o frase) viene trasformato in un vettore di numeri (es. 384 numeri in <code>all-MiniLM-L6-v2</code>). Durante il pre-training, concetti simili finiscono in punti vicini dello spazio!</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Similarità Coseno</h3>
+            <div class="formula-box">cos(&theta;) = (A &middot; B) / (||A|| ||B||) &isin; [-1, +1]</div>
+            <p>Misura l'angolo tra due frecce: <code>+1</code> = identiche (angolo 0&deg;), <code>0</code> = indipendenti (90&deg;). È esattamente così che funziona il nostro <strong>Retrieval Semantico</strong>!</p>
+          </div>
+        </div>`,
+      tutorNote: "La similarità coseno guarda la direzione delle frecce, ignorando la lunghezza del testo: ideale per confrontare tweet brevi e lunghi.",
+    },
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Dai Limiti delle RNN alla Genialità della Self-Attention",
+      lead: "Come leggevano il testo le reti prima del 2017 e cosa è cambiato con 'Attention Is All You Need'?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Vecchie RNN / LSTM</h3>
+            <p>Leggevano una parola alla volta in un ciclo <code>for</code>: lente (non parallelizzabili) e a fine frase avevano già dimenticato le prime parole.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Transformer (Self-Attention)</h3>
+            <p>Elabora <strong>tutte le parole della frase insieme in parallelo</strong>. Ogni parola crea un ponte diretto verso qualsiasi altra parola rilevante, anche lontana 100 posizioni!</p>
+          </div>
+        </div>
+        <div class="analogy-box">
+          <strong>Immagina così:</strong> in una frase come <em>"Il cane che ho adottato ieri era felicissimo"</em>, per capire chi era <code>felicissimo</code>, la parola si collega istantaneamente a <code>cane</code> saltando tutto ciò che c'è in mezzo.
+        </div>`,
+      tutorNote: "Da informatico pensa alla complessità del percorso tra due parole: nelle RNN è O(n) passi sequenziali; nel Transformer è O(1) grazie alla matrice di attenzione.",
+    },
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Query (Q), Key (K), Value (V): L'Analogia della Biblioteca",
+      lead: "I tre nomi più famosi dei Transformer spiegati senza alcun mistero.",
+      html: `
+        <div class="analogy-box">
+          <strong>Immagina di entrare in biblioteca per cercare un libro sulle emozioni:</strong>
+          <ul class="slide-list">
+            <li><strong>Query (Q):</strong> la domanda che hai in testa ("cerco qualcosa su gioia e felicità").</li>
+            <li><strong>Key (K):</strong> l'etichetta sul dorso di ogni libro sullo scaffale ("romanzo", "emozioni", "cucina").</li>
+            <li><strong>Value (V):</strong> il contenuto vero delle pagine dentro ciascun libro.</li>
+          </ul>
+          <p style="margin-top:0.6rem">Confronti la tua <strong>Q</strong> con tutte le <strong>K</strong> (prodotto scalare!), dai peso alto ai libri che corrispondono di più, e ne estrai una sintesi dei loro <strong>V</strong>!</p>
+        </div>`,
+      tutorNote: "Ogni token nella frase genera un suo Q, un suo K e un suo V moltiplicando il proprio embedding per tre matrici apprese durante il training.",
+    },
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "La Formula della Scaled Dot-Product Attention",
+      lead: "Mettiamo insieme biblioteca, prodotto scalare e Softmax in una sola equazione.",
+      html: `
+        <div class="card-box">
+          <div class="formula-box">Attention(Q, K, V) = softmax( (Q K^T) / &radic;d_k ) &middot; V</div>
+          <ul class="slide-list">
+            <li><strong>Passo 1 (Q K^T):</strong> prodotto scalare tra ogni parola e tutte le altre &rarr; matrice di punteggi di affinità.</li>
+            <li><strong>Passo 2 (/ &radic;d_k):</strong> se <code>d_k = 64</code>, dividiamo per <code>8</code>. Perché? Senza dividere, i numeri grandi mandano la Softmax a <code>0</code> e <code>1</code> secchi, uccidendo i gradienti!</li>
+            <li><strong>Passo 3 (Softmax &middot; V):</strong> trasformiamo i punteggi in percentuali che sommano a 1 e facciamo la media pesata dei Value.</li>
+          </ul>
+        </div>`,
+      tutorNote: "Questa è la formula esatta chiesta spesso all'orale nella parte di Deep Learning (Lecture 2).",
+    },
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Encoder Bidirezionale vs. Decoder Causale",
+      lead: "Due modi opposti di usare la matrice di attenzione — ed è il segreto di tutto il nostro progetto!",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Encoder (DistilRoBERTa)</h3>
+            <p>La matrice di attenzione è <strong>piena</strong>: ogni parola guarda sia a sinistra sia a destra (<em>bidirezionale</em>).</p>
+            <p>Ideale per leggere un tweet intero e classificarlo in 6 categorie.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Decoder (Qwen2.5-3B)</h3>
+            <p>Sopra la diagonale mettiamo <strong>&minus;&infin;</strong> prima della Softmax (così <code>e^-&infin; = 0</code>): ogni token guarda <strong>solo al passato</strong> (<em>maschera causale</em>).</p>
+            <p>Ideale per generare testo da sinistra a destra senza barare!</p>
+          </div>
+        </div>`,
+      tutorNote: "Ecco perché DistilRoBERTa (82M) riesce a battere QLoRA 3B a N=50: la bidirezionalità è un vantaggio strutturale enorme nella classificazione di frasi brevi.",
+    },
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Come Nasce un LLM: Pre-Training + Instruction Tuning",
+      lead: "Perché Qwen2.5-3B sa già rispondere a domande senza aver mai visto dair-ai/emotion?",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Fase A: Pre-Training</h3>
+            <p>Il modello legge trilioni di token da libri, codice e web con un unico gioco: <em>"Indovina la parola successiva"</em>. Così assorbe grammatica, logica e semantica delle emozioni.</p>
+          </div>
+          <div class="card-box">
+            <h3>Fase B: Instruction Tuning</h3>
+            <p>Viene rifinito su migliaia di coppie <code>(Istruzione umana, Risposta utile)</code> per trasformarlo in un assistente capace di seguire prompt strutturati (<code>-Instruct</code>).</p>
+          </div>
+        </div>`,
+      tutorNote: "Noi usiamo Qwen2.5-3B-Instruct proprio perché l'Instruction Tuning lo rende capace di eseguire istruzioni Zero-Shot.",
+    },
+    {
+      chapter: "Cap. 5 · Transformer & LLM",
+      title: "Due Modi di Adattare un LLM: ICL vs. Fine-Tuning",
+      lead: "Arrivati qui abbiamo tutto chiaro: ecco il bivio centrale della Traccia 5.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>In-Context Learning (Training-Free)</h3>
+            <p>I pesi della rete restano <strong>congelati al 100%</strong>. Mettiamo istruzioni ed esempi dentro il testo del prompt (finestra di contesto).</p>
+            <p>Pro: immediato, 0 GPU per training. Contro: lento in inferenza se il prompt è lungo.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>Transfer Learning (Fine-Tuning / QLoRA)</h3>
+            <p>Calcoliamo la Loss sui dati etichettati e <strong>aggiorniamo i pesi</strong> (tutti o solo adattatori LoRA) con Backpropagation.</p>
+            <p>Pro: specializzato e velocissimo a regime. Contro: servono abbastanza esempi (es. N&ge;50).</p>
+          </div>
+        </div>`,
+      tutorNote: "Tutta la seconda metà del corso (Slide 39–60) mette alla prova questi due mondi sul campo con esperimenti reali!",
+    },
+
+    // ========================================================================
+    // CAP. 6 — IL PROGETTO [LLM01]: DATASET, BASELINES & ICL (SLIDE 39–47)
+    // ========================================================================
+    {
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "La Traccia 5 ([LLM01]) e le 3 Domande di Ricerca",
+      lead: "Progetto individuale di Thomas Mazzeo sulla traccia proposta da Andrea Gurioli.",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>RQ1: ICL & Retrieval</h3>
+            <p>Aggiungere più esempi statici migliora davvero <code>Qwen2.5-3B</code> o il <strong>retrieval semantico</strong> risolve l'over-prompting?</p>
+          </div>
+          <div class="card-box">
+            <h3>RQ2: Ordine & Bias</h3>
+            <p>Quanto influiscono l'ordine degli esempi nel prompt e i bias a priori sulle etichette?</p>
+          </div>
+          <div class="card-box dark">
+            <h3>RQ3: Transfer Parity</h3>
+            <p>Tra 30 e 300 esempi etichettati, conviene <strong>QLoRA 4-bit</strong> sull'LLM o un encoder compatto (<strong>DistilRoBERTa</strong>)?</p>
+          </div>
+        </div>`,
+      tutorNote: "Ogni esperimento few-shot è eseguito su 3 seed casuali stratificati (42, 123, 456) per misurare la media e la deviazione standard reale.",
+    },
+    {
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "Il Dataset dair-ai/emotion & Anti-Leakage",
+      lead: "Tweet inglesi in 6 classi emotive con forte sbilanciamento naturale (~9.3x tra joy e surprise).",
+      html: `
+        <div class="split-figure">
+          <div>
+            <div class="card-box">
+              <h3>Controlli di Qualità</h3>
+              <ul class="slide-list">
+                <li>Rimozione duplicati e verifica <strong>zero leakage</strong> tra partizioni.</li>
+                <li>Train: <strong>15.953</strong> | Val: <strong>1.995</strong> | Test: <strong>2.000</strong>.</li>
+                <li>Classi dominanti: <code>joy</code> (33.5%) e <code>sadness</code> (29.2%).</li>
+                <li>Classe più rara: <code>surprise</code> (<strong>3.3%</strong> sul test).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="figure-card">
+            <img src="../report/figures/fig0_class_distribution.png" alt="Distribuzione delle 6 classi emotive negli split puliti">
+          </div>
+        </div>`,
+      tutorNote: "Lo sbilanciamento naturale è il motivo per cui usiamo Macro-F1 invece della sola Accuracy.",
+    },
+    {
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "Stack Hardware & I Modelli del Progetto",
+      lead: "100% riproducibile in locale su singola GPU consumer (12 GB VRAM) con modelli open-weights.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Ambiente & Strumenti</h3>
+            <ul class="slide-list">
+              <li>GPU: <strong>NVIDIA RTX 4070 Ti (12 GB)</strong>.</li>
+              <li>PyTorch <code>2.14.1+cu126</code> in precisione <code>bfloat16</code>.</li>
+              <li>Orchestratore unico: <code>run_all.py</code> + test <code>pytest</code>.</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h3>Modelli Open-Weights</h3>
+            <ul class="slide-list">
+              <li><strong>Decoder LLM:</strong> <code>Qwen/Qwen2.5-3B-Instruct</code>.</li>
+              <li><strong>Encoder Transfer:</strong> <code>distilroberta-base</code> (82M).</li>
+              <li><strong>Embedding:</strong> <code>all-MiniLM-L6-v2</code> (384 dim).</li>
+            </ul>
+          </div>
+        </div>`,
+      tutorNote: "Tutti i modelli sono non-gated su Hugging Face: chiunque scarica il codice può eseguirlo senza token privati.",
+    },
+    {
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "Cos'è TF-IDF? (Spiegato con un Esempio Pratico)",
+      lead: "Prima dei modelli neurali, usiamo il metodo classico per trasformare parole in numeri.",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Due componenti</h3>
+            <ul class="slide-list">
+              <li><strong>TF (Term Frequency):</strong> quante volte appare la parola in <em>questo</em> tweet.</li>
+              <li><strong>IDF (Inverse Document Frequency):</strong> penalizza parole banali che appaiono ovunque ("the", "feel") e premia parole rare e specifiche ("furious", "shocked")!</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <strong>Perché TF-IDF + LogReg fa 0.8394?</strong><br>
+            Su tutti i 15.953 tweet di training, le parole emotive esplicite sono segnali chiarissimi! Quindi un classificatore lineare TF-IDF raggiunge <strong>0.8394 Macro-F1</strong> (0.986 AUC) in meno di <strong>0.01 ms/esempio</strong>.<br><br>
+            <em>Ma attenzione:</em> con soli 5 esempi per classe crolla a <code>0.161</code>!
+          </div>
+        </div>`,
+      tutorNote: "Saper spiegare TF-IDF in 20 secondi è utilissimo per difendere la scelta delle baseline classiche.",
+    },
+    {
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "Confronto delle Baseline Classiche (Full Dataset)",
+      lead: "I tre punti di riferimento costruiti prima di toccare i modelli LLM e Transformer.",
       html: `
         <div class="grid-3">
           <div class="card-box">
             <h3>Dummy Majority</h3>
-            <p>Predice sempre <code>joy</code>. Acc <code>0.347</code>, <strong>Macro-F1 <code>0.086</code></strong>, AUC <code>0.500</code>. È il nostro pavimento zero.</p>
+            <p>Acc: <code>0.347</code></p>
+            <p><strong>Macro-F1: <code>0.086</code></strong></p>
+            <p>AUC: <code>0.500</code></p>
           </div>
           <div class="card-box">
             <h3>MiniLM Linear Probe</h3>
-            <p>Congela gli embedding di <code>all-MiniLM-L6-v2</code> e allena solo un classificatore lineare sopra: <strong>Macro-F1 <code>0.590</code></strong> (AUC <code>0.908</code>).</p>
+            <p>Acc: <code>0.678</code></p>
+            <p><strong>Macro-F1: <code>0.590</code></strong></p>
+            <p>AUC: <code>0.908</code> (0.49 ms/es)</p>
           </div>
           <div class="card-box dark">
-            <h3>TF-IDF + LogReg (Full)</h3>
-            <p>Conta quanto ogni parola è rara e discriminante. Su 15.953 esempi raggiunge <strong><code>0.8394</code> Macro-F1</strong> (AUC <code>0.986</code>) a <code>&lt;0.01 ms/es</code>!</p>
+            <h3>TF-IDF + LogReg</h3>
+            <p>Acc: <code>0.882</code></p>
+            <p><strong>Macro-F1: <code>0.839</code></strong></p>
+            <p>AUC: <code>0.986</code> (&lt;0.01 ms/es)</p>
           </div>
-        </div>
-        <div class="takeaway-bar">
-          <strong>Attenzione al confronto equo:</strong> TF-IDF fa <code>0.8394</code> usando tutti i <strong>15.953</strong> esempi! Con soli 5 esempi/classe crolla a <code>0.161</code>.
         </div>`,
-      tutorNote: "Questa slide ti protegge dalla domanda trabocchetto 'se TF-IDF fa 0.8394, perché usiamo gli LLM?'. Risposta: perché a 0–30 esempi TF-IDF crolla a 0.161!",
+      tutorNote: "Nota che il MiniLM Linear Probe usa embedding generici congelati: senza adattare i pesi alla classificazione emotiva si ferma a 0.590 anche con 15.953 esempi!",
     },
     {
-      chapter: "Cap. 3 · Setup & Baselines",
-      title: "Scoring Deterministico su Log-Probabilità per gli LLM",
-      lead: "Come valutiamo Qwen2.5-3B senza errori di parsing e ottenendo probabilità continue per la ROC-AUC?",
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "Scoring Deterministico su Log-Probabilità (96% Accordo)",
+      lead: "Come valutiamo Qwen2.5-3B in modo pulito, riproducibile e compatibile con la ROC-AUC.",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Il trucco dei 6 Verbalizzatori</h3>
-            <p>Invece di far generare testo libero al modello (che a volte scrive frasi extra o formati sbagliati), passiamo il prompt e leggiamo le <strong>log-probabilità del token successivo</strong> esattamente sui 6 nomi delle emozioni:</p>
-            <div class="formula-box">p(y=c | x) = exp(&ell;_c(x)) / &sum;_j exp(&ell;_j(x))</div>
+            <h3>Il Problema & La Soluzione</h3>
+            <p>Se chiedi al modello di scrivere testo libero, a volte risponde <em>"The emotion is joy."</em> rendendo fragile il parsing e impossibile la ROC-AUC.</p>
+            <p>Noi leggiamo invece le <strong>log-probabilità esatte del token successivo</strong> sui 6 verbalizzatori e normalizziamo con Softmax.</p>
           </div>
           <div class="card-box dark">
-            <h3>Validazione Sperimentale</h3>
-            <ul class="slide-list">
-              <li>Zero errori di formattazione.</li>
-              <li>Genera probabilità continue &rarr; <strong>ROC-AUC nativa</strong>.</li>
-              <li>Validato su 100 esempi di validation: <strong>96% di accordo esatto</strong> con la generazione greedy!</li>
-            </ul>
+            <h3>Validazione</h3>
+            <p>Su 100 esempi di validation abbiamo confrontato le predizioni argmax delle log-probabilità contro la generazione greedy reale:</p>
+            <p class="mono" style="font-size:1.4rem"><strong>96% di accordo esatto!</strong></p>
           </div>
         </div>`,
-      tutorNote: "Questo è un punto metodologico da ricercatore vero: spiega a Gurioli che hai verificato il 96% di accordo tra log-probabilità e generazione greedy.",
-    },
-
-    // ========================================================================
-    // CAPITOLO 4: IN-CONTEXT LEARNING, RETRIEVAL & CALIBRAZIONE (SLIDE 23–27)
-    // ========================================================================
-    {
-      chapter: "Cap. 4 · In-Context Learning",
-      title: "In-Context Learning (Brown et al., 2020)",
-      lead: "Adattare un LLM solo cambiando il testo del prompt, senza calcolare un solo gradiente né aggiornare pesi.",
-      html: `
-        <div class="grid-3">
-          <div class="card-box">
-            <h3>Zero-Shot (0 demo)</h3>
-            <p>Solo istruzione + lista delle 6 classi + tweet da classificare. Il modello usa solo la conoscenza pre-addestrata.</p>
-            <p class="mono"><strong>Macro-F1: 0.4812</strong></p>
-          </div>
-          <div class="card-box">
-            <h3>One-Shot (1 demo totale)</h3>
-            <p>Aggiungiamo un singolo esempio <code>Text / Emotion</code> prima della domanda.</p>
-            <p class="mono"><strong>Macro-F1: 0.4884 &plusmn; 0.0134</strong></p>
-          </div>
-          <div class="card-box">
-            <h3>Few-Shot Statico (1/3/5 per classe)</h3>
-            <p>Aggiungiamo 6, 18 oppure 30 esempi casuali bilanciati per classe presi dal training pool.</p>
-            <p class="mono"><strong>Cosa succede? &rarr; Prossima slide!</strong></p>
-          </div>
-        </div>`,
-      tutorNote: "Nota che nell'ICL i pesi della rete neurale sono completamente congelati: l'apprendimento avviene solo nelle attivazioni temporanee del contesto.",
+      tutorNote: "Questo garantisce zero errori di formattazione su tutti i 2.000 tweet di test in ogni esperimento.",
     },
     {
-      chapter: "Cap. 4 · In-Context Learning",
-      title: "RQ1: Il Fenomeno dell'Over-Prompting nell'ICL Statico",
-      lead: "Sorpresa sperimentale: più dimostrazioni casuali mettiamo nel prompt, più le prestazioni crollano!",
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "RQ1: Over-Prompting nell'ICL Statico (Figura 1)",
+      lead: "Più esempi casuali inseriamo nel prompt di Qwen2.5-3B, peggio funziona!",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>Degrado Monotonico (3 seed)</h3>
+              <h3>I Numeri Reali (Media su 3 Seed)</h3>
               <ul class="slide-list">
-                <li><strong>Zero-Shot:</strong> <code>0.4812</code> (13.3 ms/es)</li>
-                <li><strong>1-Shot totale:</strong> <code>0.4884</code> (11.2 ms/es)</li>
-                <li><strong>1-Shot/classe (6 demo):</strong> <code>0.4397</code></li>
-                <li><strong>3-Shot/classe (18 demo):</strong> <code>0.4331</code></li>
-                <li><strong>5-Shot/classe (30 demo):</strong> <strong><code>0.3685</code></strong> (<strong>126.7 ms/es</strong>)</li>
+                <li>Zero-Shot (0 demo): <strong><code>0.4812</code></strong> (13.3 ms)</li>
+                <li>1-Shot totale: <strong><code>0.4884</code></strong> (11.2 ms)</li>
+                <li>1-Shot/classe (6 demo): <code>0.4397</code></li>
+                <li>3-Shot/classe (18 demo): <code>0.4331</code></li>
+                <li>5-Shot/classe (30 demo): <strong><code>0.3685</code></strong> (<strong>126.7 ms/es</strong>!)</li>
               </ul>
+              <p style="margin-top:0.5rem"><strong>Causa:</strong> diluizione dell'attenzione dall'istruzione iniziale, recency bias e prefill quadratico quasi 10x più lento.</p>
             </div>
           </div>
           <div class="figure-card">
-            <img src="../report/figures/fig1_icl_ablation.png" alt="Ablazione ICL statico vs Retrieval semantico e sensibilità all'ordine">
+            <img src="../report/figures/fig1_icl_ablation.png" alt="Ablazione ICL statico vs Retrieval semantico e ordine">
           </div>
         </div>`,
-      tutorNote: "Questo grafico (Figura 1) è il cuore della prima metà del progetto: mostra la curva rossa che scende da 0.488 a 0.368 mentre la curva verde del Retrieval sale a 0.600!",
+      tutorNote: "Questo fenomeno di degradazione non monotonica si chiama Over-Prompting o Context Distraction.",
     },
     {
-      chapter: "Cap. 4 · In-Context Learning",
-      title: "Perché l'ICL Statico Degrada a Scala 3B?",
-      lead: "Tre meccanismi spiegano il crollo da 0.4884 a 0.3685 e l'esplosione della latenza a 126.7 ms/esempio.",
-      html: `
-        <div class="grid-3">
-          <div class="card-box">
-            <h3>1. Diluizione dell'Attenzione</h3>
-            <p>Con 30 tweet casuali nel prompt, l'istruzione iniziale si allontana e il budget di attenzione si disperde su esempi non pertinenti.</p>
-          </div>
-          <div class="card-box">
-            <h3>2. Recency Bias & Rumore</h3>
-            <p>Il modello tende a imitare le ultime etichette viste nel prompt e viene confuso da sovrapposizioni lessicali spurie.</p>
-          </div>
-          <div class="card-box dark">
-            <h3>3. Prefill Quadratico</h3>
-            <p>La latenza passa da <code>13.3 ms</code> a <code>126.7 ms/es</code> (quasi <strong>10x più lento</strong>) perché l'attenzione elabora prefissi 10 volte più lunghi!</p>
-          </div>
-        </div>`,
-      tutorNote: "Se ti chiedono perché aumenta la latenza: il modello ha sempre 3B parametri, ma la fase di prefill del prompt cresce con il numero di token di input.",
-    },
-    {
-      chapter: "Cap. 4 · In-Context Learning",
-      title: "KATE: Il Retrieval Semantico Risolve l'Over-Prompting",
-      lead: "Invece di scegliere 6 o 12 esempi a caso, scegliamo gli esempi più simili al tweet che dobbiamo classificare!",
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "KATE: Il Retrieval Semantico Inverte la Curva",
+      lead: "Se invece di 12 esempi a caso scegliamo i 12 esempi del Train più simili al tweet corrente?",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Come funziona (Liu et al., 2022)</h3>
-            <ul class="slide-list">
-              <li>Calcoliamo gli embedding <code>all-MiniLM-L6-v2</code> del training set (zero leakage!).</li>
-              <li>Per ogni tweet di test, recuperiamo i <strong>k vicini più prossimi</strong> tramite similarità coseno.</li>
-              <li>Inseriamo solo quei <code>k</code> esempi nel prompt.</li>
-            </ul>
+            <h3>Algoritmo (Liu et al., 2022)</h3>
+            <ol class="slide-list">
+              <li>Indicizziamo il Train con <code>all-MiniLM-L6-v2</code> (zero leakage).</li>
+              <li>Per ogni test tweet, cerchiamo i <code>k</code> vicini più prossimi per similarità coseno.</li>
+              <li>Costruiamo un prompt su misura con quei <code>k</code> esempi!</li>
+            </ol>
           </div>
           <div class="card-box dark">
-            <h3>Risultati Straordinari (Zero Training)</h3>
+            <h3>Salto Enorme Senza Training</h3>
             <ul class="slide-list">
-              <li>Random-6: <code>0.4346 &plusmn; 0.0119</code></li>
-              <li><strong>Retrieval-6:</strong> <code>0.5874</code> (<code>+0.1528</code> su Random-6!)</li>
+              <li>Random-6: <code>0.4346</code></li>
+              <li>Retrieval-6: <strong><code>0.5874</code></strong> (<code>+0.1528</code>!)</li>
               <li><strong>Retrieval-12:</strong> <strong><code>0.6002</code> Macro-F1</strong>, <code>0.697</code> Acc, <code>0.9012</code> ROC-AUC (43.4 ms/es).</li>
             </ul>
           </div>
         </div>`,
-      tutorNote: "Retrieval-12 è il campione assoluto tra i metodi senza addestramento: supera lo Zero-Shot di +0.1190 punti di Macro-F1.",
+      tutorNote: "Retrieval-12 batte lo Zero-Shot di +0.1190 punti di Macro-F1 senza modificare neanche un peso della rete.",
     },
     {
-      chapter: "Cap. 4 · In-Context Learning",
-      title: "RQ2: Order Sensitivity & Contextual Calibration",
-      lead: "Anche senza cambiare gli esempi, l'ordine e i bias intrinseci dell'LLM spostano le predizioni.",
+      chapter: "Cap. 6 · Progetto [LLM01] & ICL",
+      title: "RQ2: Sensibilità all'Ordine & Calibrazione Contestuale",
+      lead: "Due verifiche fondamentali sull'affidabilità dei prompt senza addestramento.",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Prompt Order Sensitivity (Lu et al., 2022)</h3>
-            <p>Abbiamo preso gli <strong>stessi identici 6 esempi</strong> (seed 42) e li abbiamo ordinati in 4 permutazioni diverse:</p>
-            <ul class="slide-list">
-              <li>Migliore (<code>reversed</code>): <code>0.458</code> Macro-F1</li>
-              <li>Peggiore (<code>perm_b</code>): <code>0.423</code> Macro-F1</li>
-              <li><strong>Spread = 0.0343 Macro-F1</strong> dovuto al solo ordine!</li>
-            </ul>
+            <h3>Order Sensitivity (Lu et al., 2022)</h3>
+            <p>Permutando gli <strong>stessi identici 6 esempi</strong> (seed 42) in 4 ordini diversi, la Macro-F1 oscilla tra <code>0.423</code> e <code>0.458</code>:</p>
+            <p class="mono"><strong>Spread = 0.0343 Macro-F1</strong></p>
+            <p>Prova diretta del <em>recency bias</em> verso gli ultimi esempi del prompt.</p>
           </div>
-          <div class="card-box">
+          <div class="card-box dark">
             <h3>Contextual Calibration (Zhao et al., 2021)</h3>
-            <p>Interroghiamo il modello su un input vuoto/neutro (<code>"N/A"</code>) per misurare i suoi bias di base <code>p_cf(y)</code> e poi riscaliamo:</p>
+            <p>Misuriamo il bias a priori del modello su un input neutro (<code>"N/A"</code>) e dividiamo le probabilità di test per quel prior:</p>
             <div class="formula-box">p_hat(y|x) &prop; p(y|x) / p_cf(y)</div>
-            <p>Zero-Shot sale da <code>0.4812</code> a <strong><code>0.5050</code> (+0.0238)</strong> a costo extra nullo per campione!</p>
+            <p>Zero-Shot sale da <code>0.4812</code> a <strong><code>0.5050</code> (+0.0238)</strong> a costo zero per campione!</p>
           </div>
         </div>`,
-      tutorNote: "Ricorda che l'input 'N/A' viene valutato una volta sola per il prompt template: quindi la calibrazione contestuale non aggiunge neanche 1 millisecondo per test sample.",
+      tutorNote: "La Calibrazione Contestuale è uno dei trucchi più eleganti in letteratura: migliora l'accuratezza bilanciando i prior con un solo forward pass su 'N/A'.",
     },
 
     // ========================================================================
-    // CAPITOLO 5: TRANSFER LEARNING FEW-SHOT (SLIDE 28–32)
+    // CAP. 7 — TRANSFER LEARNING FEW-SHOT: DISTILROBERTA VS QLORA (SLIDE 48–53)
     // ========================================================================
     {
-      chapter: "Cap. 5 · Transfer Learning Few-Shot",
-      title: "Fine-Tuning di un Encoder Compatto: DistilRoBERTa (82M)",
-      lead: "Quando abbiamo da 30 a 300 esempi etichettati, possiamo aggiornare direttamente i pesi di un encoder leggero.",
+      chapter: "Cap. 7 · Transfer Learning",
+      title: "Fine-Tuning di DistilRoBERTa (82M)",
+      lead: "Quando abbiamo dai 30 ai 300 esempi etichettati, conviene adattare i pesi di un encoder compatto.",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Architettura & Training</h3>
+            <h3>Setup Tecnico</h3>
             <ul class="slide-list">
-              <li>Modello: <code>distilbert/distilroberta-base</code> (82M parametri, attention bidirezionale).</li>
-              <li>Aggiungiamo una testa lineare a 6 uscite sopra il token iniziale.</li>
-              <li><code>AdamW (lr=3e-5)</code>, cosine warmup, <code>max_length=128</code>, Early Stopping (<code>patience=5</code>).</li>
+              <li>Backbone: <code>distilroberta-base</code> (attention bidirezionale).</li>
+              <li>Testa di classificazione lineare a 6 uscite.</li>
+              <li><code>AdamW (lr=3e-5)</code>, cosine warmup, <code>batch_size=16</code>, <code>max_length=128</code>.</li>
+              <li>Early Stopping su validation loss (<code>patience=5</code>).</li>
             </ul>
           </div>
           <div class="card-box dark">
-            <h3>Vantaggi Immediati</h3>
+            <h3>Riferimento Upper Bound (Full Train)</h3>
+            <p>Addestrato su tutti i 15.953 esempi (4 epoche):</p>
             <ul class="slide-list">
-              <li>Occupa pochissima VRAM (&lt;2 GB in <code>bf16</code>).</li>
-              <li>Inferenza fulminea: <strong>0.15 ms/esempio</strong> (6.600 tweet al secondo!).</li>
-              <li>Upper bound Full Train (15.953 es.): <strong>0.8854 Macro-F1</strong>, <strong>0.9966 ROC-AUC</strong>.</li>
+              <li>Accuracy: <code>0.927</code></li>
+              <li><strong>Macro-F1: <code>0.8854</code></strong></li>
+              <li><strong>ROC-AUC: <code>0.9966</code></strong></li>
+              <li>Latenza: <strong><code>0.15 ms/esempio</code></strong></li>
             </ul>
           </div>
         </div>`,
-      tutorNote: "DistilRoBERTa è una versione distillata (più piccola e veloce del 40%) di RoBERTa, che conserva oltre il 95% della comprensione linguistica.",
+      tutorNote: "0.8854 è il nostro limite superiore (upper bound) su questo dataset.",
     },
     {
-      chapter: "Cap. 5 · Transfer Learning Few-Shot",
-      title: "LoRA & QLoRA da Zero: Adattare un 3B in 12 GB di VRAM",
-      lead: "Come si fa fine-tuning su Qwen2.5-3B senza far esplodere la memoria della RTX 4070 Ti?",
+      chapter: "Cap. 7 · Transfer Learning",
+      title: "Cos'è LoRA? (Spiegato con un Esempio Numerico)",
+      lead: "Come modifichiamo un modello da miliardi di parametri senza riscrivere tutta la matrice dei pesi?",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>LoRA (Hu et al., 2022)</h3>
-            <p>Congeliamo i pesi giganti <code>W_0</code> e aggiungiamo due matrici piccole di basso rango <code>B</code> e <code>A</code>:</p>
+            <h3>Decomposizione a Basso Rango (Hu et al., 2022)</h3>
+            <p>Congeliamo la matrice gigante <code>W_0</code> e le sommiamo il prodotto di due matrici sottili <code>B &times; A</code> di rango <code>r</code>:</p>
             <div class="formula-box">W = W_0 + (&alpha; / r) &middot; B A</div>
-            <p>Nel progetto: rango <code>r=16</code>, <code>&alpha;=32</code>, dropout <code>0.05</code> su <code>q/k/v/o_proj</code> + testa <code>score</code>.</p>
+          </div>
+          <div class="example-box">
+            <strong>Conto reale su una matrice 1000 &times; 1000:</strong><br>
+            &bull; Fine-tuning completo: <code>1.000 &times; 1.000 = 1.000.000</code> pesi!<br>
+            &bull; LoRA con <code>r = 16</code>: <code>B</code> è <code>1000&times;16</code> + <code>A</code> è <code>16&times;1000</code> = <strong>solo <code>32.000</code> pesi</strong>!<br><br>
+            Risparmio del <strong>96.8%</strong> dei parametri da aggiornare!
+          </div>
+        </div>`,
+      tutorNote: "Questa intuizione matematica (scomporre una matrice grande in due matrici sottili di rango r) è il motivo per cui oggi si può fare fine-tuning su GPU normali.",
+    },
+    {
+      chapter: "Cap. 7 · Transfer Learning",
+      title: "Cos'è QLoRA (4-bit NF4)?",
+      lead: "LoRA riduce i gradienti, ma la matrice W_0 congelata occupa ancora troppa VRAM. QLoRA risolve anche questo!",
+      html: `
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>3 Innovazioni di Dettmers et al. (2023)</h3>
+            <ul class="slide-list">
+              <li><strong>4-bit NormalFloat (NF4):</strong> comprime ogni peso congelato da 16 bit a 4 bit ottimali per pesi gaussiani.</li>
+              <li><strong>Doppia Quantizzazione:</strong> quantizza persino le costanti di scala.</li>
+              <li><strong>Calcolo in bfloat16:</strong> dequantizza al volo durante i calcoli per non perdere precisione nei gradienti LoRA.</li>
+            </ul>
           </div>
           <div class="card-box dark">
-            <h3>QLoRA (Dettmers et al., 2023)</h3>
+            <h3>Configurazione su Qwen2.5-3B</h3>
             <ul class="slide-list">
-              <li>Comprimiamo i pesi congelati <code>W_0</code> da 16 bit a <strong>4-bit NormalFloat (NF4)</strong> con doppia quantizzazione.</li>
-              <li>Eseguiamo i calcoli in <code>bfloat16</code>.</li>
-              <li><strong>Parametri addestrabili:</strong> appena lo <strong>0.433%</strong> del totale!</li>
+              <li>Rango <code>r = 16</code>, <code>&alpha; = 32</code>, dropout <code>0.05</code>.</li>
+              <li>Moduli: <code>q/k/v/o_proj</code> + testa <code>score</code>.</li>
+              <li><strong>Parametri addestrabili: appena lo <code>0.433%</code>!</strong></li>
+              <li><code>AdamW (lr=2e-4)</code>, <code>max_length=96</code>.</li>
             </ul>
           </div>
         </div>`,
-      tutorNote: "Fai attenzione a distinguere bene: i pesi base W_0 sono memorizzati a 4 bit NF4 per risparmiare VRAM, ma il calcolo forward/backward avviene in bfloat16!",
+      tutorNote: "Ricorda lo 0.433%: dimostra quanto è efficiente in memoria, anche se con pochi esempi non basta a battere DistilRoBERTa.",
     },
     {
-      chapter: "Cap. 5 · Transfer Learning Few-Shot",
-      title: "RQ3: Curve Few-Shot (N=5..50) & Punto di Sorpasso",
-      lead: "Confronto alla pari tra tutti i paradigmi da 30 (N=5) fino a 300 esempi totali (N=50) su 3 seed.",
+      chapter: "Cap. 7 · Transfer Learning",
+      title: "RQ3: Curve Few-Shot (N=5..50) & Sorpasso (Figura 2)",
+      lead: "Confrontiamo tutti i metodi a parità esatta di esempi etichettati: 30 (N=5), 60 (N=10), 120 (N=20), 300 (N=50).",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>I Numeri del Confronto (Macro-F1)</h3>
+              <h3>Risultati Macro-F1 (3 Seed)</h3>
               <ul class="slide-list">
-                <li><strong>N=5 (30 es.):</strong> Retrieval-12 (<code>0.600</code>) domina; DistilRoBERTa <code>0.215</code>, QLoRA <code>0.169</code>.</li>
-                <li><strong>N=10 / N=20:</strong> DistilRoBERTa sale <code>0.346 &rarr; 0.413</code>; QLoRA fatica (<code>0.191 &rarr; 0.198</code>).</li>
-                <li><strong>N=50 (300 es.):</strong> <strong>DistilRoBERTa tocca <code>0.6466</code></strong> (sorpassa Retrieval-12!), mentre QLoRA si ferma a <code>0.3940</code>.</li>
+                <li><strong>N=5 (30 es.):</strong> Retrieval-12 (<code>0.600</code>) vince facile; DistilRoBERTa <code>0.215</code>, QLoRA <code>0.169</code>.</li>
+                <li><strong>N=10 / N=20:</strong> DistilRoBERTa sale <code>0.346 &rarr; 0.413</code>; QLoRA resta indietro (<code>0.191 &rarr; 0.198</code>).</li>
+                <li><strong>N=50 (300 es.):</strong> <strong>DistilRoBERTa tocca <code>0.6466</code></strong> (sorpassa Retrieval-12!), QLoRA <code>0.3940</code>.</li>
               </ul>
             </div>
           </div>
@@ -714,46 +1146,46 @@
             <img src="../report/figures/fig2_fewshot_vs_transfer.png" alt="Curve Few-Shot Scaling e trade-off accuratezza-latenza">
           </div>
         </div>`,
-      tutorNote: "Nel pannello (a) vedi esattamente il punto di incrocio tra la curva blu di DistilRoBERTa e la linea verde tratteggiata di Retrieval-12 tra N=20 e N=50!",
+      tutorNote: "Il punto chiave è tra N=20 e N=50: finché hai pochissimi dati vince l'ICL con Retrieval; a 50 esempi/classe vince l'encoder fine-tuned.",
     },
     {
-      chapter: "Cap. 5 · Transfer Learning Few-Shot",
-      title: "Frontiera di Pareto: Velocità 60x e 289x",
-      lead: "Guardando il pannello (b) della Figura 2: in produzione non conta solo la Macro-F1, ma anche quanto costa ogni predizione.",
+      chapter: "Cap. 7 · Transfer Learning",
+      title: "Frontiera di Pareto: 60x e 289x Più Veloce",
+      lead: "Guardando il pannello (b) della Figura 2: l'angolo in alto a sinistra è il paradiso dell'ingegnere!",
       html: `
         <div class="grid-3">
           <div class="card-box dark">
             <h3>DistilRoBERTa (N=50)</h3>
-            <p class="mono"><strong>0.15 ms / esempio</strong></p>
-            <p>Massima Macro-F1 few-shot (<code>0.6466</code>) e latenza minima: sta sulla frontiera di Pareto in alto a sinistra!</p>
+            <p class="mono"><strong>0.15 ms / tweet</strong></p>
+            <p><strong>0.6466 Macro-F1</strong>. Massima qualità few-shot e costo computazionale minuscolo.</p>
           </div>
           <div class="card-box">
-            <h3>QLoRA Qwen2.5-3B (N=50)</h3>
-            <p class="mono"><strong>9.05 ms / esempio</strong></p>
-            <p><strong>60 volte più lento</strong> di DistilRoBERTa e con 0.253 punti di Macro-F1 in meno (<code>0.3940</code>).</p>
+            <h3>QLoRA 3B (N=50)</h3>
+            <p class="mono"><strong>9.05 ms / tweet</strong></p>
+            <p><strong>60x più lento</strong> di DistilRoBERTa e <code>-0.253</code> F1 in meno (<code>0.3940</code>).</p>
           </div>
           <div class="card-box">
             <h3>Retrieval-12 ICL</h3>
-            <p class="mono"><strong>43.4 ms / esempio</strong></p>
-            <p><strong>289 volte più lento</strong> di DistilRoBERTa perché deve elaborare 12 esempi nel prefisso per ogni singolo test.</p>
+            <p class="mono"><strong>43.4 ms / tweet</strong></p>
+            <p><strong>289x più lento</strong> di DistilRoBERTa perché ogni tweet richiede 12 esempi nel prefisso.</p>
           </div>
         </div>`,
-      tutorNote: "Perché DistilRoBERTa batte QLoRA 3B? Architettura bidirezionale nativa per la classificazione + tutti gli 82M parametri adattabili vs solo lo 0.433% su decoder causale.",
+      tutorNote: "Perché accade? Perché DistilRoBERTa usa attention bidirezionale nativa per classificare e adatta tutti i suoi 82M pesi.",
     },
     {
-      chapter: "Cap. 5 · Transfer Learning Few-Shot",
-      title: "Sweep Learning Rate & Conferma Scaling (Figura 5)",
-      lead: "Isoliamo una variabile alla volta (Lecture 2 Slide 92): come reagisce DistilRoBERTa N=50 a 4 diversi Learning Rate?",
+      chapter: "Cap. 7 · Transfer Learning",
+      title: "Sweep Learning Rate (Figura 5): Isolare una Variabile",
+      lead: "Come richiesto da Lecture 2 Slide 92, cambiamo SOLO il Learning Rate su DistilRoBERTa N=50 (10 epoche).",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>Pannello (a): Sweep LR (10 epoche)</h3>
+              <h3>Pannello (a): I 4 Learning Rate</h3>
               <ul class="slide-list">
-                <li><code>5e-6</code>: sotto-addestra (<strong>F1 0.164</strong>).</li>
-                <li><code>3e-5</code>: convergenza liscia e stabile (<strong>F1 0.633</strong>).</li>
-                <li><code>1e-4</code>: picco <strong>F1 0.685</strong> ma forte picco di instabilità all'epoca 5.</li>
-                <li><code>5e-4</code>: diverge e collassa sulla classe maggioritaria (<strong>F1 0.086</strong>!).</li>
+                <li><code>5e-6</code>: troppo lento, underfitting (<strong>F1 0.164</strong>).</li>
+                <li><code>3e-5</code>: curva regolare e stabile (<strong>F1 0.633</strong>).</li>
+                <li><code>1e-4</code>: picco <strong>F1 0.685</strong> ma picco di instabilità all'epoca 5.</li>
+                <li><code>5e-4</code>: troppo alto! Collassa sulla classe maggioritaria (<strong>F1 0.086</strong>).</li>
               </ul>
             </div>
           </div>
@@ -761,81 +1193,104 @@
             <img src="../report/figures/fig5_training_dynamics_scaling.png" alt="Sweep Learning Rate su DistilRoBERTa e Feature Scaling GD">
           </div>
         </div>`,
-      tutorNote: "Fai notare che nel pannello (b) ritrovi il confronto diretto del Feature Scaling GD (1497x): è una figura doppia che lega insieme Lecture 1 e Lecture 2.",
+      tutorNote: "Questa singola figura riassume sia la sensibilità al learning rate (Lecture 2) sia il feature scaling (Lecture 1).",
     },
 
     // ========================================================================
-    // CAPITOLO 6: ERROR ANALYSIS, DECISIONI & PREPARAZIONE FINALE (SLIDE 33–38)
+    // CAP. 8 — ERROR ANALYSIS, DECISIONI & SCUDO FINALE ORALE (SLIDE 54–60)
     // ========================================================================
     {
-      chapter: "Cap. 6 · Error Analysis & Orale",
-      title: "Error Analysis: Matrici di Confusione & Transizioni",
-      lead: "Non basta dire 'il modello fa 0.600': dove sbaglia e quali errori vengono risolti passando da un paradigma all'altro?",
+      chapter: "Cap. 8 · Error Analysis & Orale",
+      title: "Matrici di Confusione & Transizioni degli Errori (Figura 3)",
+      lead: "Contiamo esattamente quanti errori vengono guariti passando da Zero-Shot a Retrieval-12 a DistilRoBERTa.",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>Transizioni su 2.000 Test</h3>
+              <h3>Bilancio sui 2.000 Test</h3>
               <ul class="slide-list">
                 <li><strong>302 errori</strong> dello Zero-Shot risolti da <code>Retrieval-12</code>.</li>
-                <li><strong>228 ulteriori errori</strong> di Retrieval-12 risolti da <code>DistilRoBERTa (N=50)</code>.</li>
-                <li>Solo <strong>51 esempi (2.55%)</strong> restano sbagliati da tutti i modelli.</li>
+                <li><strong>228 errori</strong> di Retrieval-12 risolti da <code>DistilRoBERTa (N=50)</code>.</li>
+                <li>Solo <strong>51 esempi (2.55%)</strong> sbagliati da tutti i modelli!</li>
               </ul>
             </div>
           </div>
           <div class="figure-card">
-            <img src="../report/figures/fig3_confusion_matrices.png" alt="Matrici di confusione normalizzate per riga">
+            <img src="../report/figures/fig3_confusion_matrices.png" alt="Matrici di confusione su Zero-Shot, Retrieval-12 e DistilRoBERTa Full">
           </div>
         </div>`,
-      tutorNote: "Osserva le diagonali che diventano sempre più blu scuro andando da sinistra (Zero-Shot) a destra (DistilRoBERTa Full), soprattutto su anger e love.",
+      tutorNote: "Nota visivamente come la diagonale principale diventa sempre più netta spostandosi verso destra.",
     },
     {
-      chapter: "Cap. 6 · Error Analysis & Orale",
-      title: "Curve ROC-AUC: Separabilità Probabilistica (Figura 4)",
-      lead: "Come si legge la Figura 4 davanti ai tutor in 20 secondi netti.",
+      chapter: "Cap. 8 · Error Analysis & Orale",
+      title: "Curve ROC-AUC: Separabilità Crescente (Figura 4)",
+      lead: "Come presentare questo grafico ai tutor in 20 secondi netti.",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>Lettura Guidata</h3>
+              <h3>Pannello (a) &amp; (b)</h3>
               <ul class="slide-list">
-                <li><strong>Pannello (a) Macro-Average:</strong> dal caso Dummy (diagonale <code>0.500</code>) saliamo a Zero-Shot (<code>0.804</code>), Retrieval-12 (<code>0.901</code>), DistilRoBERTa-50 (<code>0.927</code>), fino a DistilRoBERTa Full (<strong><code>0.997</code></strong>).</li>
-                <li><strong>Pannello (b) Per-Classe (Ret-12):</strong> tutte le classi superano <code>0.86</code> AUC, con <code>surprise</code> (<code>0.863</code>) e <code>love</code> (<code>0.878</code>) più difficili.</li>
+                <li><strong>Macro-Average:</strong> Dummy (<code>0.500</code>) &rarr; Zero-Shot (<code>0.804</code>) &rarr; Retrieval-12 (<code>0.901</code>) &rarr; DistilRoBERTa-50 (<code>0.927</code>) &rarr; Full (<strong><code>0.997</code></strong>).</li>
+                <li><strong>Per-Classe (Ret-12):</strong> tutte sopra <code>0.86</code> AUC; <code>surprise</code> (<code>0.863</code>) e <code>love</code> (<code>0.878</code>) restano le più ostiche.</li>
               </ul>
             </div>
           </div>
           <div class="figure-card">
-            <img src="../report/figures/fig4_roc_curves.png" alt="Curve ROC macro-mediate e per classe">
+            <img src="../report/figures/fig4_roc_curves.png" alt="Curve ROC macro-mediate e per singola classe">
           </div>
         </div>`,
-      tutorNote: "Più la curva spinge verso l'angolo in alto a sinistra (TPR=1, FPR=0), migliore è il modello. Pivi adora vedere questo grafico!",
+      tutorNote: "Ricorda la regola visiva: più la curva abbraccia l'angolo in alto a sinistra, più il modello distingue bene le classi.",
     },
     {
-      chapter: "Cap. 6 · Error Analysis & Orale",
-      title: "F1 per Classe & 3 Casi Qualitativi Reali (Figura 6 + Tab. 3)",
-      lead: "Le classi minoritarie (love 8.0%, surprise 3.3%) spiegano il divario tra ICL e Transfer Learning.",
+      chapter: "Cap. 8 · Error Analysis & Orale",
+      title: "F1 per Singola Classe: Dove Nasce il Divario (Figura 6)",
+      lead: "Le classi maggioritarie sono facili per tutti; la vera battaglia si gioca su love e surprise.",
       html: `
         <div class="split-figure">
           <div>
             <div class="card-box">
-              <h3>3 Esempi Reali dal Test Set</h3>
+              <h3>Cosa ci insegna il grafico</h3>
               <ul class="slide-list">
-                <li><strong>Risolto da Ret-12:</strong> <em>"i feel more gentle that way wth"</em> (Vero: <code>love</code>, ZS: <code>joy</code> &rarr; Ret-12: <strong><code>love</code></strong>).</li>
-                <li><strong>Risolto da Transfer:</strong> <em>"i feel overwhelmed how about you"</em> (Vero: <code>surprise</code>, ZS: <code>sadness</code>, Ret-12: <code>fear</code> &rarr; Enc-50: <strong><code>surprise</code></strong>).</li>
-                <li><strong>Tutti errati:</strong> <em>"i also do feel passionate about teaching"</em> (Vero: <code>love</code> &rarr; tutti predicono <code>joy</code> per ambiguità semantica).</li>
+                <li>Su <code>joy</code> (34.8%) e <code>sadness</code> (29.1%) anche lo Zero-Shot si difende bene.</li>
+                <li>Su <code>anger</code>, <code>fear</code>, <code>love</code> e soprattutto <code>surprise</code> (3.3%), lo Zero-Shot e lo Static 5-Shot crollano, mentre Retrieval-12 e DistilRoBERTa recuperano!</li>
               </ul>
             </div>
           </div>
           <div class="figure-card">
-            <img src="../report/figures/fig6_per_class_f1_breakdown.png" alt="Breakdown F1 per singola classe emotiva">
+            <img src="../report/figures/fig6_per_class_f1_breakdown.png" alt="Breakdown F1 per ciascuna delle 6 classi emotive">
           </div>
         </div>`,
-      tutorNote: "Portare un esempio concreto letto dal test set dimostra che hai davvero ispezionato i dati e non ti sei fermato ai numeri aggregati.",
+      tutorNote: "Questo grafico dimostra visivamente perché la Macro-F1 era indispensabile: senza di essa il crollo su surprise sarebbe passato inosservato.",
     },
     {
-      chapter: "Cap. 6 · Error Analysis & Orale",
-      title: "Benchmark Completo & Linee Guida Decisionali",
-      lead: "Tabella riepilogativa di tutti i modelli e albero decisionale per scegliere in azienda.",
+      chapter: "Cap. 8 · Error Analysis & Orale",
+      title: "Analisi Qualitativa: 3 Tweet Reali dal Test Set",
+      lead: "Leggiamo 3 frasi concrete per capire perché i modelli sbagliano o migliorano.",
+      html: `
+        <div class="grid-3">
+          <div class="card-box">
+            <h3>1. Risolto da Ret-12</h3>
+            <p class="mono">"i feel more gentle that way wth"</p>
+            <p>Vero: <strong>love</strong>. Zero-Shot dice <code>joy</code>; Retrieval-12 trova tweet simili con <em>gentle</em> e azzecca <strong>love</strong>!</p>
+          </div>
+          <div class="card-box">
+            <h3>2. Risolto da Transfer</h3>
+            <p class="mono">"i feel overwhelmed how about you"</p>
+            <p>Vero: <strong>surprise</strong>. ZS dice <code>sadness</code>, Ret-12 dice <code>fear</code>; solo <code>DistilRoBERTa-50</code> impara il confine di <strong>surprise</strong>.</p>
+          </div>
+          <div class="card-box dark">
+            <h3>3. Tutti Errati</h3>
+            <p class="mono">"i also do feel passionate about teaching"</p>
+            <p>Vero: <strong>love</strong>. Tutti predicono <code>joy</code>: reale ambiguità semantica tra passione/gioia e amore.</p>
+          </div>
+        </div>`,
+      tutorNote: "Citare uno di questi 3 tweet reali all'orale fa un'impressione eccellente perché mostra analisi qualitativa autentica.",
+    },
+    {
+      chapter: "Cap. 8 · Error Analysis & Orale",
+      title: "Benchmark Completo & 3 Regole Decisionali Pratiche",
+      lead: "Tutta la tabella ufficiale dei risultati e la guida operativa su cosa scegliere in produzione.",
       html: `
         <div class="grid-2">
           <div class="slide-table-wrap card-box">
@@ -854,65 +1309,64 @@
             </table>
           </div>
           <div class="card-box">
-            <h3>Regole Operative</h3>
+            <h3>Albero Decisionale</h3>
             <ul class="slide-list">
-              <li><strong>0–30 esempi (N&le;5):</strong> usa <strong>Retrieval-12 ICL</strong> (<code>0.600</code>) o Zero-Shot Calibrato (<code>0.505</code>).</li>
-              <li><strong>N&ge;50 esempi/classe:</strong> fine-tuning di <strong>DistilRoBERTa</strong> (<code>0.647</code>, 289x più veloce).</li>
-              <li><strong>N&gt;1000 o solo CPU:</strong> prova prima <strong>TF-IDF + LogReg</strong> (<code>0.8394</code>).</li>
+              <li><strong>0–30 esempi (N&le;5):</strong> <strong>Retrieval-12 ICL</strong> (<code>0.600</code>) o Zero-Shot Calibrato (<code>0.505</code>).</li>
+              <li><strong>N&ge;50 esempi/classe:</strong> <strong>DistilRoBERTa</strong> (<code>0.647</code>, 289x più veloce).</li>
+              <li><strong>N&gt;1000 o solo CPU:</strong> prima <strong>TF-IDF + LogReg</strong> (<code>0.8394</code>).</li>
             </ul>
           </div>
         </div>`,
-      tutorNote: "Tieni questa slide aperta se i tutor ti chiedono un numero puntuale: ha tutto il riassunto del progetto in un colpo d'occhio.",
+      tutorNote: "Tieni questa tabella come riferimento rapido durante l'esame.",
     },
     {
-      chapter: "Cap. 6 · Error Analysis & Orale",
+      chapter: "Cap. 8 · Error Analysis & Orale",
       title: "Limiti Onesti, Riproducibilità & 4 Trabocchetti",
-      lead: "Come rispondere con sicurezza alle domande critiche di Pivi e Gurioli.",
+      lead: "Difesa critica del lavoro e risposte automatiche alle 4 domande insidiose dei tutor.",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>Limiti Dichiarati & Riproducibilità</h3>
+            <h3>Limiti & Riproducibilità</h3>
             <ul class="slide-list">
-              <li><strong>Limiti:</strong> un solo dataset breve inglese e LLM 3B per il vincolo 12 GB VRAM (modelli &ge;70B o generativi scalano diversamente).</li>
-              <li><strong>Riproducibilità:</strong> <code>run_all.py</code>, zero leakage, 3 seed, suite <code>pytest</code> automatica, 2 report NeurIPS 2026 (EN/IT).</li>
+              <li><strong>Limiti:</strong> singolo dataset breve inglese; LLM limitato a 3B per GPU 12 GB (modelli &ge;70B o generativi scalano diversamente).</li>
+              <li><strong>Riproducibilità:</strong> <code>run_all.py</code>, zero leakage, 3 seed, suite <code>pytest</code> verde, 2 report NeurIPS 2026 (EN+IT).</li>
             </ul>
           </div>
           <div class="card-box dark">
-            <h3>4 Trabocchetti Pronti</h3>
+            <h3>4 Trabocchetti & Risposte</h3>
             <ul class="slide-list">
-              <li><strong>TF-IDF 0.839 vs ICL?</strong> A N=5 TF-IDF fa 0.161! Confronto solo a parità di budget.</li>
-              <li><strong>Perché 126.7 ms a 30 demo?</strong> Prefill quadratico sulla lunghezza del prompt.</li>
-              <li><strong>Seed su Full &amp; Sweep?</strong> 3 seed su few-shot; seed 42 fisso su Full/LR per isolare 1 variabile.</li>
-              <li><strong>Errori parsing LLM?</strong> Nessuno: log-probabilità con 96% accordo greedy.</li>
+              <li><strong>TF-IDF 0.839 vs ICL?</strong> A N=5 TF-IDF fa 0.161! Confronto equo solo a parità di budget.</li>
+              <li><strong>126.7 ms a 30 demo?</strong> Prefill quadratico sulla lunghezza del contesto.</li>
+              <li><strong>Seed su Full/Sweep?</strong> 3 seed su few-shot; seed 42 su Full/LR per isolare 1 variabile.</li>
+              <li><strong>Errori parsing?</strong> Log-probabilità esatte (96% accordo greedy).</li>
             </ul>
           </div>
         </div>`,
-      tutorNote: "Questa slide è il tuo scudo anti-trabocchetti. Leggi le 4 domande prima dell'orale per avere risposte automatiche e precise.",
+      tutorNote: "Se rispondi subito a 'parità di budget' e 'prefill quadratico', dimostri padronanza totale.",
     },
     {
-      chapter: "Cap. 6 · Error Analysis & Orale",
-      title: "Mappa Finale Da Zero a 30L (Riepilogo in 60 Secondi)",
-      lead: "Tutto il percorso in quattro blocchi mentali pronti per prendere il massimo dei voti.",
+      chapter: "Cap. 8 · Error Analysis & Orale",
+      title: "Riepilogo Finale Da Zero a 30L",
+      lead: "Hai completato tutte le 60 slide! Ecco i 5 concetti chiave da ricordare prima di collegarti su Teams.",
       html: `
         <div class="grid-2">
           <div class="card-box">
-            <h3>1. Basi & Rigore (Pivi)</h3>
-            <p>Dataset pulito senza leakage (<code>15.953/1.995/2.000</code>), Accuracy Paradox gestito con <code>Macro-F1</code> + <code>ROC-AUC</code>, Feature Scaling verificato (<code>1497.1x</code>).</p>
-          </div>
-          <div class="card-box">
-            <h3>2. ICL & Calibrazione (Gurioli)</h3>
-            <p>Scoring su log-prob (96% accordo), scoperto <em>over-prompting</em> statico (<code>0.488 &rarr; 0.368</code>), risolto con <strong>Retrieval-12</strong> (<code>0.6002</code>) + Calibrazione (<code>0.5050</code>).</p>
-          </div>
-          <div class="card-box">
-            <h3>3. Transfer Learning (Pivi + Gurioli)</h3>
-            <p>A <code>N=50</code>, <strong>DistilRoBERTa</strong> (<code>0.6466</code>, bidirezionale) batte QLoRA 4-bit (<code>0.3940</code>, 0.433% param.) ed è <code>60x/289x</code> più veloce.</p>
+            <h3>I 5 Pilastri dell'Orale</h3>
+            <ol class="slide-list">
+              <li><strong>Feature Scaling:</strong> rapporto <code>1497.1x</code> (ellissi vs cerchi).</li>
+              <li><strong>Accuracy Paradox:</strong> Dummy <code>0.347</code> Acc vs <code>0.086</code> Macro-F1.</li>
+              <li><strong>Over-Prompting vs Retrieval:</strong> <code>0.488 &rarr; 0.368</code> vs <strong><code>0.6002</code></strong> (+ Calibrazione <code>0.5050</code>).</li>
+              <li><strong>Transfer Parity:</strong> a <code>N=50</code>, <strong>DistilRoBERTa</strong> (<code>0.6466</code>) batte QLoRA (<code>0.3940</code>) ed è <code>60x/289x</code> più veloce.</li>
+              <li><strong>Error Analysis:</strong> <code>302</code> / <code>228</code> / <code>51</code> irrisolti (2.55%).</li>
+            </ol>
           </div>
           <div class="card-box dark">
-            <h3>4. Prossimo Passo</h3>
-            <p>Allenati sui 6 simulatori visivi e sulle 24 Q&amp;A nello <strong>Study Lab</strong>, poi ripassa il <strong>Copione da 12 minuti</strong> per la chiamata su Teams!</p>
+            <h3>E adesso?</h3>
+            <p>Apri lo <strong>Study Lab Interattivo</strong> (<code>study/index.html</code>) per giocare con i 6 simulatori animati e metterti alla prova con il timer sulle <strong>24 Domande d'Esame</strong>.</p>
+            <p style="margin-top:0.75rem"><a class="dock-btn primary" href="../study/index.html" style="text-decoration:none">Vai allo Study Lab Interattivo &rarr;</a></p>
           </div>
         </div>`,
-      tutorNote: "Complimenti: hai coperto tutto dalla programmazione classica fino a QLoRA e all'Error Analysis. Sei pronto per esporre con sicurezza e prendere 30L!",
+      tutorNote: "In bocca al lupo Thomas: hai tutta la teoria dalla quinta superiore fino a QLoRA e tutti i numeri verificati del progetto!",
     },
   ];
 
@@ -958,9 +1412,11 @@
   }
 
   function renderCurrentSlide() {
+    window.CourseInteractives?.cleanup();
     const slide = SLIDES[currentIndex];
     const numStr = String(currentIndex + 1).padStart(2, "0");
     stageEl.innerHTML = `<article class="slide-canvas entering">${renderSlideHTML(slide, currentIndex)}</article>`;
+    window.CourseInteractives?.mount(currentIndex + 1, stageEl.querySelector(".slide-canvas"));
     counterEl.textContent = `${numStr} / ${SLIDES.length}`;
     chapterEl.textContent = slide.chapter;
     progressFill.style.width = `${(((currentIndex + 1) / SLIDES.length) * 100).toFixed(2)}%`;
@@ -978,6 +1434,7 @@
       renderCurrentSlide();
     }
   }
+  window.goToCourseSlide = goToSlide;
 
   function toggleNotes() {
     const isHidden = tutorDrawer.hidden;
@@ -1030,7 +1487,6 @@
     window.print();
   });
 
-  // Fallback light-dismiss for <dialog closedby="any">
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     let pressedOutside = false;
     const isOutside = (e) => {
