@@ -481,6 +481,35 @@ body {
     background: none;
   }
 }
+.pdf-text-mirror {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--argon-dark);
+  background: #ffffff;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  height: auto !important;
+  overflow: visible !important;
+}
+.pdf-input-mirror {
+  display: inline-block;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: var(--argon-dark);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  height: auto !important;
+  overflow: visible !important;
+}
+.print-hidden-source { display: none !important; }
 </style>
 </head>
 <body>
@@ -928,13 +957,45 @@ body {
       const safeClass = classVal.replace(/[^a-zA-Z0-9]/g, '_');
       const filename = `Relazione2_Calorimetria_${safeName}_${safeClass}.pdf`;
 
-      const element = document.getElementById('print-area');
-      const opt = {
-        margin: [6, 8, 6, 8],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      const element = document.getElementById('print-area');
+      element.querySelectorAll('textarea').forEach(el => { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 52) + 'px'; });
+      const replaceFieldsWithMirrors = (targetRoot, sourceRoot) => {
+        const srcTA = Array.from(sourceRoot.querySelectorAll('textarea'));
+        Array.from(targetRoot.querySelectorAll('textarea')).forEach((ta, idx) => {
+          const orig = srcTA[idx] || ta;
+          const cs = window.getComputedStyle(orig);
+          const mirror = targetRoot.ownerDocument.createElement('div');
+          mirror.className = 'pdf-text-mirror';
+          mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '52px';
+          mirror.style.fontSize = cs.fontSize;
+          mirror.style.lineHeight = cs.lineHeight;
+          mirror.style.padding = cs.padding;
+          mirror.textContent = orig.value ? orig.value : '\u00A0';
+          ta.parentNode.replaceChild(mirror, ta);
+        });
+        const srcIn = Array.from(sourceRoot.querySelectorAll('input'));
+        Array.from(targetRoot.querySelectorAll('input')).forEach((inp, idx) => {
+          if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
+          const orig = srcIn[idx] || inp;
+          const cs = window.getComputedStyle(orig);
+          const mirror = targetRoot.ownerDocument.createElement('span');
+          mirror.className = (orig.className || '') + ' pdf-input-mirror';
+          mirror.style.fontFamily = cs.fontFamily;
+          mirror.style.fontSize = cs.fontSize;
+          mirror.style.fontWeight = cs.fontWeight;
+          mirror.style.textAlign = cs.textAlign;
+          mirror.style.width = orig.classList.contains('table-input') || orig.classList.contains('text-input') ? '100%' : (cs.width !== '0px' ? cs.width : 'auto');
+          mirror.textContent = orig.value ? orig.value : '\u00A0';
+          inp.parentNode.replaceChild(mirror, inp);
+        });
+      };
+      const opt = {
+        margin: [6, 8, 6, 8],
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0, onclone: (clonedDoc) => { const r = clonedDoc.getElementById('print-area'); if (r) replaceFieldsWithMirrors(r, element); } },
+        pagebreak: { mode: ['css', 'legacy'], avoid: [".question-block",".rubric-box","tr"] },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
       if (window.html2pdf) {
@@ -950,6 +1011,35 @@ body {
         window.print();
       }
     }
+      (function setupTextareaAutoResize() {
+      const root = document.getElementById('print-area');
+      if (!root) return;
+      const resize = (el) => { el.style.overflowY = 'hidden'; el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 52) + 'px'; };
+      root.querySelectorAll('textarea').forEach(resize);
+      root.addEventListener('input', (e) => { if (e.target && e.target.tagName === 'TEXTAREA') resize(e.target); });
+      let mirrors = [];
+      window.addEventListener('beforeprint', () => {
+        mirrors = [];
+        root.querySelectorAll('textarea').forEach(ta => {
+          resize(ta);
+          const cs = window.getComputedStyle(ta);
+          const m = document.createElement('div');
+          m.className = 'pdf-text-mirror';
+          m.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '52px';
+          m.style.fontSize = cs.fontSize;
+          m.style.lineHeight = cs.lineHeight;
+          m.style.padding = cs.padding;
+          m.textContent = ta.value ? ta.value : '\u00A0';
+          ta.classList.add('print-hidden-source');
+          ta.parentNode.insertBefore(m, ta.nextSibling);
+          mirrors.push({ ta, m });
+        });
+      });
+      window.addEventListener('afterprint', () => {
+        mirrors.forEach(({ ta, m }) => { ta.classList.remove('print-hidden-source'); if (m.parentNode) m.parentNode.removeChild(m); });
+        mirrors = [];
+      });
+    })();
   </script>
 </body>
 </html>
