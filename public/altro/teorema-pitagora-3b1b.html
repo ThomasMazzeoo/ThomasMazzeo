@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teorema di Pitagora — Dimostrazione Grafica 3Blue1Brown (manim-web)</title>
+  <meta name="description" content="Dimostrazione geometrica interattiva del Teorema di Pitagora stile 3Blue1Brown realizzata con la libreria manim-web (WebGPU + Canvas2D fallback).">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./lib/manim-web.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #080b12;
+      --surface: #0f1624;
+      --surface-2: #151e30;
+      --border: rgba(88, 196, 221, 0.2);
+      --text: #eceff4;
+      --muted: #93a1b8;
+      --blue: #58c4dd;
+      --gold: #f0ac5f;
+      --yellow: #f7d060;
+      --green: #83c167;
+      --red: #fc6255;
+      --teal: #5cd0b3;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #11192b 0%, #070a10 75%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      padding: 0.75rem 1.4rem;
+      background: rgba(8, 11, 18, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(88, 196, 221, 0.35);
+      background: rgba(88, 196, 221, 0.1);
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .back-link:hover {
+      background: rgba(88, 196, 221, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.26rem 0.65rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      color: #061018;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(236, 239, 244, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--blue);
+      background: rgba(88, 196, 221, 0.14);
+    }
+    .pill-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #061018;
+    }
+
+    .page-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .hero-head h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .hero-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 78ch;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0.9rem;
+      box-shadow: 0 26px 70px -24px rgba(0, 0, 0, 0.75);
+    }
+
+    #manim-host {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .controls-panel {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 0.01em;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .preset-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 0.25rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .verify-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.55rem;
+      background: linear-gradient(145deg, #0b101b, #131c2e);
+    }
+
+    .math-eq {
+      font-family: 'STIX Two Text', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--yellow);
+    }
+    .c-red { color: var(--red); }
+    .c-green { color: var(--green); }
+    .c-yellow { color: var(--yellow); }
+    .c-blue { color: var(--blue); }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid rgba(236, 239, 244, 0.1);
+      border-radius: 14px;
+      padding: 1rem;
+    }
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+    .step-item h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+    }
+    .step-item p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 880px) {
+      .controls-panel { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .sliders-grid, .steps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="/#altro">&#9664; Torna ad Altro</a>
+      <span class="brand-badge">3BLUE1BROWN · MANIM-WEB</span>
+    </div>
+    <div class="mode-switch" role="group" aria-label="Modalità scena Manim">
+      <button type="button" id="btn-mode-geo" class="pill-btn active">Dimostrazione Geometrica</button>
+      <button type="button" id="btn-mode-tex" class="pill-btn">Formula TeX (pythagorean-tex)</button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-head">
+      <h1>Dimostrazione Grafica del Teorema di Pitagora</h1>
+      <p>
+        Animazione matematica interattiva realizzata con il motore <strong>manim-web</strong> (WebGPU + Canvas2D):
+        osserva come quattro triangoli rettangoli congruenti dentro un quadrato di lato <span class="c-blue">a + b</span>
+        si spostano senza ruotare, trasformando l&rsquo;area libera da <span class="c-yellow">c&sup2;</span> a
+        <span class="c-red">a&sup2;</span> + <span class="c-green">b&sup2;</span>.
+      </p>
+    </section>
+
+    <section class="stage-card">
+      <div id="manim-host"></div>
+    </section>
+
+    <section class="controls-panel">
+      <div class="card">
+        <h2>Personalizza i cateti del triangolo rettangolo</h2>
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <label for="slider-a">
+              <span class="c-red">Cateto a</span>
+              <span id="val-a" class="mono-num">3</span>
+            </label>
+            <input id="slider-a" type="range" min="1" max="10" step="1" value="3">
+          </div>
+          <div class="slider-box">
+            <label for="slider-b">
+              <span class="c-green">Cateto b</span>
+              <span id="val-b" class="mono-num">4</span>
+            </label>
+            <input id="slider-b" type="range" min="1" max="10" step="1" value="4">
+          </div>
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">Terne rapide:</span>
+          <button type="button" class="pill-btn active" data-preset="3,4">3 – 4 – 5</button>
+          <button type="button" class="pill-btn" data-preset="5,12">5 – 12 – 13</button>
+          <button type="button" class="pill-btn" data-preset="1,1">1 – 1 – &radic;2</button>
+          <button type="button" class="pill-btn" data-preset="6,8">6 – 8 – 10</button>
+        </div>
+      </div>
+
+      <div class="card verify-box" aria-live="polite">
+        <h2>Verifica Numerica Istantanea</h2>
+        <div class="math-eq" id="eq-symbolic">
+          <span class="c-red">a&sup2;</span> + <span class="c-green">b&sup2;</span> = <span class="c-yellow">c&sup2;</span>
+        </div>
+        <div class="mono-num" id="eq-numeric">3&sup2; + 4&sup2; = 9 + 16 = 25 = 5.00&sup2;</div>
+        <div style="font-size:0.84rem; color:var(--muted);" id="eq-area">
+          Area quadrato totale (a+b)&sup2; = 49 &nbsp;|&nbsp; 4 triangoli = 24 &nbsp;|&nbsp; Area libera = 25
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-grid">
+      <article class="step-item">
+        <div class="step-num">PASSO 01</div>
+        <h3>Il quadrato di lato (a + b)</h3>
+        <p>Disponiamo 4 copie identiche del triangolo rettangolo ai quattro angoli di un quadrato grande di area (a + b)&sup2;.</p>
+      </article>
+      <article class="step-item">
+        <div class="step-num">PASSO 02</div>
+        <h3>L&rsquo;area libera centrale è c&sup2;</h3>
+        <p>Le 4 ipotenuse lunghe c racchiudono esattamente un quadrato inclinato al centro di area c&sup2;.</p>
+      </article>
+      <article class="step-item">
+        <div class="step-num">PASSO 03</div>
+        <h3>Traslazione pura dei triangoli</h3>
+        <p>Facendo scivolare i triangoli in due rettangoli a &times; b, la superficie occupata dai triangoli resta identica.</p>
+      </article>
+      <article class="step-item">
+        <div class="step-num">PASSO 04</div>
+        <h3>Conclusione: a&sup2; + b&sup2; = c&sup2;</h3>
+        <p>Lo spazio vuoto residuo ora forma due quadrati dritti di lato a e b: dunque a&sup2; + b&sup2; = c&sup2; sempre!</p>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      mountManimScene,
+      Scene,
+      Polygon,
+      Square,
+      Tex,
+      Text,
+      Brace,
+      ShowCreation,
+      Write,
+      FadeIn,
+      FadeOut,
+      FlashAround,
+      BLUE,
+      TEAL,
+      GREEN,
+      RED,
+      YELLOW,
+      GOLD,
+      WHITE,
+      UP,
+      DOWN,
+    } from './lib/manim-web.es.js';
+
+    function createPythagorasProofScene(aVal, bVal) {
+      return class PythagorasVisualProof extends Scene {
+        async construct() {
+          const L = 4.0;
+          const scale = L / (aVal + bVal);
+          const a = aVal * scale;
+          const b = bVal * scale;
+          const cx = -2.35;
+          const cy = -0.3;
+          const h = L / 2;
+
+          const BL = [cx - h, cy - h, 0];
+          const BR = [cx + h, cy - h, 0];
+          const TR = [cx + h, cy + h, 0];
+          const TL = [cx - h, cy + h, 0];
+
+          const triStyle = {
+            color: BLUE,
+            fill_color: TEAL,
+            fill_opacity: 0.42,
+            stroke_width: 2.5,
+          };
+
+          const t1 = new Polygon([BL, [BL[0] + b, BL[1], 0], [BL[0], BL[1] + a, 0]], triStyle);
+          const t2 = new Polygon([BR, [BR[0], BR[1] + b, 0], [BR[0] - a, BR[1], 0]], triStyle);
+          const t3 = new Polygon([TR, [TR[0] - b, TR[1], 0], [TR[0], TR[1] - a, 0]], triStyle);
+          const t4 = new Polygon([TL, [TL[0], TL[1] - b, 0], [TL[0] + a, TL[1], 0]], triStyle);
+
+          const sqC = new Polygon(
+            [
+              [BL[0] + b, BL[1], 0],
+              [BR[0], BR[1] + b, 0],
+              [TR[0] - b, TR[1], 0],
+              [TL[0], TL[1] - b, 0],
+            ],
+            { color: YELLOW, fill_color: GOLD, fill_opacity: 0.34, stroke_width: 3 }
+          );
+
+          const frame = new Square(L, {
+            color: WHITE,
+            fill_opacity: 0,
+            stroke_width: 2.5,
+          }).move_to([cx, cy, 0]);
+
+          const sqA = new Square(a, {
+            color: RED,
+            fill_color: RED,
+            fill_opacity: 0.36,
+            stroke_width: 3,
+          }).move_to([BR[0] - a / 2, BR[1] + a / 2, 0]);
+
+          const sqB = new Square(b, {
+            color: GREEN,
+            fill_color: GREEN,
+            fill_opacity: 0.36,
+            stroke_width: 3,
+          }).move_to([TL[0] + b / 2, TL[1] - b / 2, 0]);
+
+          const title = new Text(`Teorema di Pitagora  (a = ${aVal}, b = ${bVal})`, {
+            font_size: 36,
+            color: WHITE,
+          }).to_edge(UP);
+
+          const lblA = new Tex('a', { font_size: 32, color: RED }).move_to([BL[0] - 0.28, BL[1] + a / 2, 0]);
+          const lblB = new Tex('b', { font_size: 32, color: GREEN }).move_to([BL[0] + b / 2, BL[1] - 0.3, 0]);
+          const lblC = new Tex('c', { font_size: 32, color: YELLOW }).move_to([BL[0] + b * 0.55 + 0.16, BL[1] + a * 0.55 + 0.14, 0]);
+
+          // Act 1: Title + First right triangle
+          await this.play(new Write(title, { run_time: 0.7 }), new ShowCreation(t1, { run_time: 0.8 }));
+          await this.play(new Write(lblA, { run_time: 0.35 }), new Write(lblB, { run_time: 0.35 }), new Write(lblC, { run_time: 0.35 }));
+
+          // Act 2: Outer square (a+b)^2 + 3 congruent triangles
+          const eqBoxTop = new Tex('(a + b)^2 = c^2 + 2ab', { font_size: 38, color: WHITE }).move_to([2.65, 1.35, 0]);
+          await this.play(
+            new ShowCreation(frame, { run_time: 0.7 }),
+            new FadeIn(t2, { run_time: 0.6 }),
+            new FadeIn(t3, { run_time: 0.6 }),
+            new FadeIn(t4, { run_time: 0.6 }),
+            new Write(eqBoxTop, { run_time: 0.8 })
+          );
+
+          // Act 3: Highlight center square c^2
+          const labelC2 = new Tex('c^2', { font_size: 46, color: YELLOW }).move_to([cx, cy, 0]);
+          const freeC = new Text('Area libera = c^2', { font_size: 26, color: YELLOW }).move_to([2.65, 0.55, 0]);
+          await this.play(
+            new ShowCreation(sqC, { run_time: 0.8 }),
+            new Write(labelC2, { run_time: 0.5 }),
+            new Write(freeC, { run_time: 0.6 })
+          );
+          await this.play(new FlashAround(sqC, { color: YELLOW, run_time: 0.7 }));
+          await this.wait(0.35);
+
+          // Act 4: Pure translation rearrangement (zero rotation!)
+          await this.play(
+            new FadeOut(sqC, { run_time: 0.4 }),
+            new FadeOut(labelC2, { run_time: 0.4 }),
+            new FadeOut(lblC, { run_time: 0.3 })
+          );
+          await this.play(
+            t3.animate.shift([-a, -b, 0]),
+            t2.animate.shift([0, a, 0]),
+            t4.animate.shift([b, 0, 0]),
+            { run_time: 1.4 }
+          );
+
+          // Act 5: Reveal squares a^2 and b^2
+          const labelA2 = new Tex('a^2', { font_size: 40, color: RED }).move_to(sqA.get_center());
+          const labelB2 = new Tex('b^2', { font_size: 42, color: GREEN }).move_to(sqB.get_center());
+          await this.play(
+            new ShowCreation(sqA, { run_time: 0.75 }),
+            new ShowCreation(sqB, { run_time: 0.75 })
+          );
+          await this.play(new Write(labelA2, { run_time: 0.45 }), new Write(labelB2, { run_time: 0.45 }));
+
+          // Act 6: Algebraic conclusion + brace
+          const eqFinal = new Tex('a^2 + b^2 = c^2', { font_size: 48, color: YELLOW }).move_to([2.65, -0.35, 0]);
+          const brace = new Brace(eqFinal, { direction: DOWN, color: YELLOW });
+          const cVal = Math.sqrt(aVal * aVal + bVal * bVal);
+          const cText = Number.isInteger(cVal) ? String(cVal) : cVal.toFixed(2);
+          const numLine = new Text(`${aVal}^2 + ${bVal}^2 = ${aVal * aVal + bVal * bVal} = ${cText}^2`, {
+            font_size: 24,
+            color: GREEN,
+          }).next_to(brace, DOWN, 0.25);
+
+          await this.play(new FadeOut(freeC, { run_time: 0.35 }), new Write(eqFinal, { run_time: 0.8 }));
+          await this.play(
+            new FadeIn(brace, { run_time: 0.5 }),
+            new Write(numLine, { run_time: 0.65 }),
+            new FlashAround(eqFinal, { color: GREEN, run_time: 0.8 })
+          );
+          await this.wait(0.5);
+        }
+      };
+    }
+
+    const sliderA = document.getElementById('slider-a');
+    const sliderB = document.getElementById('slider-b');
+    const valA = document.getElementById('val-a');
+    const valB = document.getElementById('val-b');
+    const eqNum = document.getElementById('eq-numeric');
+    const eqArea = document.getElementById('eq-area');
+    const btnGeo = document.getElementById('btn-mode-geo');
+    const btnTex = document.getElementById('btn-mode-tex');
+    const presetBtns = document.querySelectorAll('[data-preset]');
+
+    let mode = 'geo';
+    let aCur = 3;
+    let bCur = 4;
+
+    function updateReadout() {
+      valA.textContent = String(aCur);
+      valB.textContent = String(bCur);
+      const a2 = aCur * aCur;
+      const b2 = bCur * bCur;
+      const c2 = a2 + b2;
+      const c = Math.sqrt(c2);
+      const cStr = Number.isInteger(c) ? String(c) : c.toFixed(2);
+      eqNum.textContent = `${aCur}² + ${bCur}² = ${a2} + ${b2} = ${c2} = ${cStr}²`;
+      eqArea.textContent = `Area quadrato totale (a+b)² = ${(aCur + bCur) ** 2}  |  4 triangoli = ${2 * aCur * bCur}  |  Area libera = ${c2}`;
+    }
+
+    const ctrl = mountManimScene('#manim-host', {
+      scene: createPythagorasProofScene(aCur, bCur),
+      theme: '3b1b',
+      controls: true,
+      autoplay: true,
+      loop: false,
+    });
+
+    function reloadScene() {
+      updateReadout();
+      if (mode === 'geo') {
+        ctrl.setPreset(createPythagorasProofScene(aCur, bCur));
+      } else {
+        ctrl.setPreset('pythagorean-tex');
+      }
+    }
+
+    sliderA.addEventListener('change', () => {
+      aCur = Number(sliderA.value);
+      presetBtns.forEach((b) => b.classList.remove('active'));
+      reloadScene();
+    });
+    sliderA.addEventListener('input', () => {
+      aCur = Number(sliderA.value);
+      updateReadout();
+    });
+
+    sliderB.addEventListener('change', () => {
+      bCur = Number(sliderB.value);
+      presetBtns.forEach((b) => b.classList.remove('active'));
+      reloadScene();
+    });
+    sliderB.addEventListener('input', () => {
+      bCur = Number(sliderB.value);
+      updateReadout();
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [pa, pb] = btn.getAttribute('data-preset').split(',').map(Number);
+        aCur = pa;
+        bCur = pb;
+        sliderA.value = String(pa);
+        sliderB.value = String(pb);
+        presetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        mode = 'geo';
+        btnGeo.classList.add('active');
+        btnTex.classList.remove('active');
+        reloadScene();
+      });
+    });
+
+    btnGeo.addEventListener('click', () => {
+      if (mode === 'geo') return;
+      mode = 'geo';
+      btnGeo.classList.add('active');
+      btnTex.classList.remove('active');
+      reloadScene();
+    });
+
+    btnTex.addEventListener('click', () => {
+      if (mode === 'tex') return;
+      mode = 'tex';
+      btnTex.classList.add('active');
+      btnGeo.classList.remove('active');
+      reloadScene();
+    });
+
+    updateReadout();
+  </script>
+</body>
+</html>

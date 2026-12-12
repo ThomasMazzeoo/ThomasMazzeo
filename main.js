@@ -3196,6 +3196,26 @@ const MATERIE = [
       },
 
       {
+        id: "animazioni-3b1b",
+        title: "Animazioni Matematiche (3Blue1Brown)",
+        icon: "📐",
+        desc: "Dimostrazioni grafiche e visualizzazioni interattive realizzate con la libreria manim-web (stile 3Blue1Brown).",
+        chapters: [
+          {
+            title: "Geometria & Dimostrazioni Visive",
+            defaultOpen: true,
+            topics: [
+              {
+                title: "📐 Dimostrazione Grafica del Teorema di Pitagora (Manim 3B1B)",
+                desc: "Dimostrazione geometrica animata per riarrangiamento di Bhaskara con manim-web (WebGPU/Canvas2D), cateti a e b personalizzabili, controlli Play/Pausa ed export PNG/SVG.",
+                url: "/altro/teorema-pitagora-3b1b.html"
+              }
+            ]
+          }
+        ]
+      },
+
+      {
 
 
 
