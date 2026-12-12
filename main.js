@@ -3209,6 +3209,21 @@ const MATERIE = [
                 title: "📐 Dimostrazione Grafica del Teorema di Pitagora (Manim 3B1B)",
                 desc: "Dimostrazione geometrica animata per riarrangiamento di Bhaskara con manim-web (WebGPU/Canvas2D), cateti a e b personalizzabili, controlli Play/Pausa ed export PNG/SVG.",
                 url: "/altro/teorema-pitagora-3b1b.html"
+              },
+              {
+                title: "⭕ Area del Cerchio: Perché A = πR²? (Sbucciatura a Cipolla)",
+                desc: "Iconica dimostrazione di Essence of Calculus: sbucciatura in anelli concentrici srotolati in un triangolo rettangolo di base 2πR e altezza R.",
+                url: "/altro/area-cerchio-3b1b.html"
+              },
+              {
+                title: "🟦 Quadrato di un Binomio: (a + b)² = a² + 2ab + b²",
+                desc: "Scomposizione geometrica lenta e interattiva del quadrato nei 4 blocchi a², b² e 2ab con cateti personalizzabili.",
+                url: "/altro/quadrato-binomio-3b1b.html"
+              },
+              {
+                title: "🟨 Somma dei Numeri Dispari: 1 + 3 + ... + (2n−1) = n²",
+                desc: "Dimostrazione visiva a gnomoni (L colorate) che costruiscono passo-passo un quadrato perfetto n × n.",
+                url: "/altro/somma-dispari-3b1b.html"
               }
             ]
           }

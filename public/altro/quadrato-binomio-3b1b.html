@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quadrato di un Binomio (a+b)² — Dimostrazione Grafica 3Blue1Brown (manim-web)</title>
+  <meta name="description" content="Dimostrazione geometrica animata del quadrato di un binomio (a+b)² = a² + 2ab + b² con manim-web.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./lib/manim-web.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #080b12; --surface: #0f1624; --border: rgba(88, 196, 221, 0.2);
+      --text: #eceff4; --muted: #93a1b8; --blue: #58c4dd; --gold: #f0ac5f;
+      --yellow: #f7d060; --green: #83c167; --red: #fc6255; --teal: #5cd0b3;
+    }
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #11192b 0%, #070a10 75%);
+      color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.55;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem;
+      padding: 0.75rem 1.4rem; background: rgba(8, 11, 18, 0.88);
+      backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.42rem 0.85rem; border-radius: 9999px;
+      border: 1px solid rgba(88, 196, 221, 0.35); background: rgba(88, 196, 221, 0.1);
+      color: var(--blue); text-decoration: none; font-size: 0.84rem; font-weight: 700;
+    }
+    .back-link:hover { background: rgba(88, 196, 221, 0.2); }
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 0.26rem 0.65rem; border-radius: 9999px;
+      background: linear-gradient(135deg, var(--blue), var(--teal)); color: #061018;
+    }
+    .page-wrap { max-width: 1140px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .hero-head h1 { margin: 0 0 0.35rem; font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.025em; }
+    .hero-head p { margin: 0; color: var(--muted); font-size: 0.96rem; max-width: 78ch; }
+    .stage-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 0.9rem; box-shadow: 0 26px 70px -24px rgba(0, 0, 0, 0.75); }
+    #manim-host { width: 100%; border-radius: 12px; overflow: hidden; }
+    .controls-panel { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.15rem 1.25rem; }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--blue); }
+    .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .slider-box label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .slider-box input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; color: var(--yellow); }
+    .math-eq { font-family: 'STIX Two Text', Georgia, serif; font-size: 1.35rem; font-weight: 600; }
+    @media (max-width: 880px) { .controls-panel { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .sliders-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="/#altro">&#9664; Torna ad Altro</a>
+      <span class="brand-badge">3BLUE1BROWN · MANIM-WEB</span>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-head">
+      <h1>Quadrato di un Binomio: (a + b)&sup2; = a&sup2; + 2ab + b&sup2;</h1>
+      <p>
+        Perché (a + b)&sup2; <strong>non</strong> fa a&sup2; + b&sup2;? Questa animazione mostra geometricamente dove si nasconde il doppio prodotto <strong style="color:var(--gold)">2ab</strong>!
+      </p>
+    </section>
+
+    <section class="stage-card">
+      <div id="manim-host"></div>
+    </section>
+
+    <section class="controls-panel">
+      <div class="card">
+        <h2>Dimensioni dei due segmenti</h2>
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <label for="slider-a"><span style="color:var(--red)">Segmento a</span><span id="val-a" class="mono-num">4</span></label>
+            <input id="slider-a" type="range" min="1" max="8" step="1" value="4">
+          </div>
+          <div class="slider-box">
+            <label for="slider-b"><span style="color:var(--green)">Segmento b</span><span id="val-b" class="mono-num">2</span></label>
+            <input id="slider-b" type="range" min="1" max="8" step="1" value="2">
+          </div>
+        </div>
+      </div>
+
+      <div class="card" aria-live="polite" style="display:flex; flex-direction:column; justify-content:center; gap:0.45rem;">
+        <h2>Verifica Numerica delle 4 Aree</h2>
+        <div class="math-eq">(a + b)&sup2; = a&sup2; + 2ab + b&sup2;</div>
+        <div class="mono-num" id="eq-num">(4 + 2)&sup2; = 16 + 2&middot;8 + 4 = 36</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      mountManimScene,
+      Scene,
+      Square,
+      Rectangle,
+      Line,
+      Brace,
+      Tex,
+      Text,
+      ShowCreation,
+      Write,
+      FadeIn,
+      FlashAround,
+      BLUE,
+      GREEN,
+      RED,
+      YELLOW,
+      GOLD,
+      WHITE,
+      UP,
+      DOWN,
+      LEFT,
+    } from './lib/manim-web.es.js';
+
+    function createBinomialSquareScene(aVal, bVal) {
+      return class BinomialSquareProof extends Scene {
+        async construct() {
+          const L = 4.0;
+          const sc = L / (aVal + bVal);
+          const a = aVal * sc;
+          const b = bVal * sc;
+          const cx = -2.4;
+          const cy = -0.35;
+          const h = L / 2;
+
+          const title = new Text(`Quadrato di un Binomio  (a = ${aVal}, b = ${bVal})`, {
+            font_size: 34,
+            color: WHITE,
+          }).to_edge(UP);
+
+          const fullSq = new Square(L, {
+            color: WHITE,
+            fill_color: BLUE,
+            fill_opacity: 0.12,
+            stroke_width: 2.8,
+          }).move_to([cx, cy, 0]);
+
+          await this.play(new Write(title, { run_time: 1.0 }), new ShowCreation(fullSq, { run_time: 1.3 }));
+          await this.wait(0.7);
+
+          // Split lines
+          const vSplit = new Line([cx - h + a, cy - h, 0], [cx - h + a, cy + h, 0], { color: YELLOW, stroke_width: 2.5 });
+          const hSplit = new Line([cx - h, cy + h - a, 0], [cx + h, cy + h - a, 0], { color: YELLOW, stroke_width: 2.5 });
+          await this.play(new ShowCreation(vSplit, { run_time: 1.1 }), new ShowCreation(hSplit, { run_time: 1.1 }));
+          await this.wait(0.6);
+
+          // 4 Sub-shapes
+          const sqA = new Square(a, { color: RED, fill_color: RED, fill_opacity: 0.42, stroke_width: 2.5 })
+            .move_to([cx - h + a / 2, cy + h - a / 2, 0]);
+          const sqB = new Square(b, { color: GREEN, fill_color: GREEN, fill_opacity: 0.42, stroke_width: 2.5 })
+            .move_to([cx + h - b / 2, cy - h + b / 2, 0]);
+          const rect1 = new Rectangle(b, a, { color: GOLD, fill_color: GOLD, fill_opacity: 0.38, stroke_width: 2.5 })
+            .move_to([cx + h - b / 2, cy + h - a / 2, 0]);
+          const rect2 = new Rectangle(a, b, { color: GOLD, fill_color: GOLD, fill_opacity: 0.38, stroke_width: 2.5 })
+            .move_to([cx - h + a / 2, cy - h + b / 2, 0]);
+
+          const lA2 = new Tex('a^2', { font_size: 36, color: WHITE }).move_to(sqA.get_center());
+          const lB2 = new Tex('b^2', { font_size: 32, color: WHITE }).move_to(sqB.get_center());
+          const lAB1 = new Tex('ab', { font_size: 32, color: WHITE }).move_to(rect1.get_center());
+          const lAB2 = new Tex('ab', { font_size: 32, color: WHITE }).move_to(rect2.get_center());
+
+          await this.play(new FadeIn(sqA, { run_time: 1.0 }), new Write(lA2, { run_time: 0.8 }));
+          await this.wait(0.5);
+          await this.play(
+            new FadeIn(rect1, { run_time: 1.0 }),
+            new FadeIn(rect2, { run_time: 1.0 }),
+            new Write(lAB1, { run_time: 0.8 }),
+            new Write(lAB2, { run_time: 0.8 })
+          );
+          await this.wait(0.5);
+          await this.play(new FadeIn(sqB, { run_time: 1.0 }), new Write(lB2, { run_time: 0.8 }));
+
+          // Braces for side a and side b
+          const topA = new Line([cx - h, cy + h, 0], [cx - h + a, cy + h, 0], { color: RED });
+          const topB = new Line([cx - h + a, cy + h, 0], [cx + h, cy + h, 0], { color: GREEN });
+          const brA = new Brace(topA, { direction: UP, color: RED });
+          const brB = new Brace(topB, { direction: UP, color: GREEN });
+          const txA = new Tex(`a=${aVal}`, { font_size: 26, color: RED }).next_to(brA, UP, 0.14);
+          const txB = new Tex(`b=${bVal}`, { font_size: 26, color: GREEN }).next_to(brB, UP, 0.14);
+          await this.play(
+            new FadeIn(brA, { run_time: 0.8 }), new Write(txA, { run_time: 0.7 }),
+            new FadeIn(brB, { run_time: 0.8 }), new Write(txB, { run_time: 0.7 })
+          );
+          await this.wait(0.7);
+
+          // Right side equation
+          const eq1 = new Tex('(a + b)^2 = a^2 + 2ab + b^2', { font_size: 40, color: YELLOW }).move_to([2.65, 0.55, 0]);
+          const braceEq = new Brace(eq1, { direction: DOWN, color: YELLOW });
+          const eqNum = new Text(`${(aVal + bVal) ** 2} = ${aVal * aVal} + ${2 * aVal * bVal} + ${bVal * bVal}`, {
+            font_size: 26,
+            color: BLUE,
+          }).next_to(braceEq, DOWN, 0.25);
+
+          await this.play(new Write(eq1, { run_time: 1.4 }));
+          await this.play(new FadeIn(braceEq, { run_time: 0.7 }), new Write(eqNum, { run_time: 1.0 }));
+          await this.play(new FlashAround(eq1, { color: GREEN, run_time: 1.1 }));
+          await this.wait(1.0);
+        }
+      };
+    }
+
+    const sA = document.getElementById('slider-a');
+    const sB = document.getElementById('slider-b');
+    const vA = document.getElementById('val-a');
+    const vB = document.getElementById('val-b');
+    const eqNum = document.getElementById('eq-num');
+    let a = 4, b = 2;
+
+    function updateReadout() {
+      vA.textContent = String(a);
+      vB.textContent = String(b);
+      eqNum.textContent = `(${a} + ${b})² = ${a * a} + 2·(${a * b}) + ${b * b} = ${(a + b) ** 2}`;
+    }
+
+    const ctrl = mountManimScene('#manim-host', {
+      scene: createBinomialSquareScene(a, b),
+      theme: '3b1b',
+      controls: true,
+      autoplay: true,
+      speed: 0.72,
+      loop: false,
+    });
+
+    sA.addEventListener('input', () => { a = Number(sA.value); updateReadout(); });
+    sA.addEventListener('change', () => { a = Number(sA.value); updateReadout(); ctrl.setPreset(createBinomialSquareScene(a, b)); });
+    sB.addEventListener('input', () => { b = Number(sB.value); updateReadout(); });
+    sB.addEventListener('change', () => { b = Number(sB.value); updateReadout(); ctrl.setPreset(createBinomialSquareScene(a, b)); });
+    updateReadout();
+  </script>
+</body>
+</html>

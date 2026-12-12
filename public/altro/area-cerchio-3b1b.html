@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Area del Cerchio (πr²) — Dimostrazione Grafica 3Blue1Brown (manim-web)</title>
+  <meta name="description" content="Dimostrazione visiva dell'area del cerchio stile 3Blue1Brown (Essence of Calculus): sbucciatura in anelli concentrici srotolati in un triangolo rettangolo.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./lib/manim-web.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #080b12;
+      --surface: #0f1624;
+      --border: rgba(88, 196, 221, 0.2);
+      --text: #eceff4;
+      --muted: #93a1b8;
+      --blue: #58c4dd;
+      --gold: #f0ac5f;
+      --yellow: #f7d060;
+      --green: #83c167;
+      --teal: #5cd0b3;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #11192b 0%, #070a10 75%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      padding: 0.75rem 1.4rem;
+      background: rgba(8, 11, 18, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.42rem 0.85rem; border-radius: 9999px;
+      border: 1px solid rgba(88, 196, 221, 0.35);
+      background: rgba(88, 196, 221, 0.1);
+      color: var(--blue); text-decoration: none;
+      font-size: 0.84rem; font-weight: 700;
+    }
+    .back-link:hover { background: rgba(88, 196, 221, 0.2); }
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 0.26rem 0.65rem; border-radius: 9999px;
+      background: linear-gradient(135deg, var(--blue), var(--teal)); color: #061018;
+    }
+    .page-wrap {
+      max-width: 1140px; margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .hero-head h1 { margin: 0 0 0.35rem; font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.025em; }
+    .hero-head p { margin: 0; color: var(--muted); font-size: 0.96rem; max-width: 78ch; }
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 0.9rem;
+      box-shadow: 0 26px 70px -24px rgba(0, 0, 0, 0.75);
+    }
+    #manim-host { width: 100%; border-radius: 12px; overflow: hidden; }
+    .controls-panel { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.15rem 1.25rem; }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--blue); }
+    .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .slider-box label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .slider-box input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; color: var(--yellow); }
+    .math-eq { font-family: 'STIX Two Text', Georgia, serif; font-size: 1.35rem; font-weight: 600; }
+    .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+    .step-item { background: var(--surface); border: 1px solid rgba(236, 239, 244, 0.1); border-radius: 14px; padding: 1rem; }
+    .step-num { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; color: var(--gold); margin-bottom: 0.35rem; }
+    .step-item h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+    .step-item p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    @media (max-width: 880px) { .controls-panel { grid-template-columns: 1fr; } .steps-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .sliders-grid, .steps-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="/#altro">&#9664; Torna ad Altro</a>
+      <span class="brand-badge">3BLUE1BROWN · MANIM-WEB</span>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-head">
+      <h1>Area del Cerchio: Perché A = &pi;R&sup2;?</h1>
+      <p>
+        La celebre dimostrazione di <em>Essence of Calculus</em> (3Blue1Brown): tagliando un cerchio di raggio <strong style="color:var(--yellow)">R</strong>
+        in anelli concentrici sottili e srotolandoli in strisce rettilinee, essi si impilano in un triangolo rettangolo di base
+        <strong style="color:var(--teal)">2&pi;R</strong> e altezza <strong style="color:var(--yellow)">R</strong>.
+      </p>
+    </section>
+
+    <section class="stage-card">
+      <div id="manim-host"></div>
+    </section>
+
+    <section class="controls-panel">
+      <div class="card">
+        <h2>Parametri della sbucciatura concentrica</h2>
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <label for="slider-n"><span>Numero anelli (N)</span><span id="val-n" class="mono-num">10</span></label>
+            <input id="slider-n" type="range" min="4" max="20" step="1" value="10">
+          </div>
+          <div class="slider-box">
+            <label for="slider-r"><span>Raggio (R)</span><span id="val-r" class="mono-num">3</span></label>
+            <input id="slider-r" type="range" min="1" max="5" step="1" value="3">
+          </div>
+        </div>
+      </div>
+
+      <div class="card" aria-live="polite" style="display:flex; flex-direction:column; justify-content:center; gap:0.45rem;">
+        <h2>Calcolo Geometrico</h2>
+        <div class="math-eq">A = &frac12; &middot; (2&pi;R) &middot; R = &pi;R&sup2;</div>
+        <div class="mono-num" id="eq-area">R = 3 &rArr; Area = &pi;&middot;3&sup2; = 9&pi; &approx; 28.27</div>
+      </div>
+    </section>
+
+    <section class="steps-grid">
+      <article class="step-item">
+        <div class="step-num">PASSO 01</div>
+        <h3>Cerchio di raggio R</h3>
+        <p>Suddividiamo il disco in N anelli concentrici di spessore costante dr = R / N.</p>
+      </article>
+      <article class="step-item">
+        <div class="step-num">PASSO 02</div>
+        <h3>Srotolamento degli anelli</h3>
+        <p>Ogni anello a raggio r viene aperto in una striscia orizzontale lunga 2&pi;r.</p>
+      </article>
+      <article class="step-item">
+        <div class="step-num">PASSO 03</div>
+        <h3>Forma a triangolo</h3>
+        <p>Impilando tutte le strisce dal centro fino a R, si forma un triangolo rettangolo.</p>
+      </article>
+      <article class="step-item">
+        <div class="step-num">PASSO 04</div>
+        <h3>Area = &frac12; base &times; altezza</h3>
+        <p>Per N &rarr; &infin;, i gradini spariscono: Area = &frac12; &middot; 2&pi;R &middot; R = &pi;R&sup2;.</p>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      mountManimScene,
+      Scene,
+      Annulus,
+      Circle,
+      Line,
+      Polygon,
+      Rectangle,
+      Brace,
+      Tex,
+      Text,
+      ShowCreation,
+      Write,
+      FadeIn,
+      FlashAround,
+      BLUE,
+      TEAL,
+      YELLOW,
+      GOLD,
+      WHITE,
+      UP,
+      DOWN,
+      LEFT,
+    } from './lib/manim-web.es.js';
+
+    function createCircleAreaScene(N, Rval) {
+      return class CircleAreaVisualProof extends Scene {
+        async construct() {
+          const Rworld = 1.75;
+          const dr = Rworld / N;
+          const centerDisk = [-3.35, -0.35, 0];
+
+          const title = new Text(`Area del Cerchio (N = ${N} anelli, R = ${Rval})`, {
+            font_size: 34,
+            color: WHITE,
+          }).to_edge(UP);
+          await this.play(new Write(title, { run_time: 1.1 }));
+
+          // 1. Build concentric rings
+          const rings = [];
+          for (let i = 0; i < N; i++) {
+            const rIn = i * dr;
+            const rOut = (i + 1) * dr;
+            const col = i % 2 === 0 ? BLUE : TEAL;
+            const ring = new Annulus({
+              inner_radius: rIn,
+              outer_radius: rOut,
+              arc_center: centerDisk,
+              color: col,
+              fill_color: col,
+              fill_opacity: 0.72,
+              stroke_width: 1.2,
+            });
+            rings.push(ring);
+          }
+
+          const radiusLine = new Line(centerDisk, [centerDisk[0] + Rworld, centerDisk[1], 0], {
+            color: YELLOW,
+            stroke_width: 3,
+          });
+          const lblR = new Tex('R', { font_size: 32, color: YELLOW }).next_to(radiusLine, UP, 0.12);
+
+          for (let i = 0; i < rings.length; i++) {
+            await this.play(new FadeIn(rings[i], { run_time: Math.max(0.12, 1.4 / N) }));
+          }
+          await this.play(new ShowCreation(radiusLine, { run_time: 0.9 }), new Write(lblR, { run_time: 0.6 }));
+          await this.wait(0.8);
+
+          // 2. Unroll each ring into a horizontal strip on the right
+          const triLeft = -0.35;
+          const triBottom = -2.05;
+          const baseW = 5.4;
+          const triH = 3.1;
+          const stripH = triH / N;
+
+          const strips = [];
+          for (let i = 0; i < N; i++) {
+            const rFrac = (i + 1) / N;
+            const w = baseW * rFrac;
+            const col = i % 2 === 0 ? BLUE : TEAL;
+            const y = triBottom + (N - 1 - i + 0.5) * stripH;
+            const strip = new Rectangle(w, stripH * 0.92, {
+              color: col,
+              fill_color: col,
+              fill_opacity: 0.78,
+              stroke_width: 1.0,
+            }).move_to([triLeft + w / 2, y, 0]);
+            strips.push(strip);
+          }
+
+          for (let i = N - 1; i >= 0; i--) {
+            await this.play(
+              rings[i].animate.set_opacity(0.35),
+              new FadeIn(strips[i], { run_time: Math.max(0.16, 1.8 / N) })
+            );
+          }
+          await this.wait(0.8);
+
+          // 3. Overlay exact limiting triangle
+          const triOutline = new Polygon(
+            [
+              [triLeft, triBottom, 0],
+              [triLeft + baseW, triBottom, 0],
+              [triLeft, triBottom + triH, 0],
+            ],
+            { color: YELLOW, fill_color: GOLD, fill_opacity: 0.14, stroke_width: 3.2 }
+          );
+
+          const baseLine = new Line([triLeft, triBottom, 0], [triLeft + baseW, triBottom, 0], { color: TEAL });
+          const heightLine = new Line([triLeft, triBottom, 0], [triLeft, triBottom + triH, 0], { color: YELLOW });
+          const braceBase = new Brace(baseLine, { direction: DOWN, color: TEAL });
+          const braceH = new Brace(heightLine, { direction: LEFT, color: YELLOW });
+          const lblBase = new Tex('2\\pi R', { font_size: 34, color: TEAL }).next_to(braceBase, DOWN, 0.18);
+          const lblHeight = new Tex('R', { font_size: 34, color: YELLOW }).next_to(braceH, LEFT, 0.18);
+
+          await this.play(new ShowCreation(triOutline, { run_time: 1.5 }));
+          await this.play(
+            new FadeIn(braceBase, { run_time: 0.8 }),
+            new Write(lblBase, { run_time: 0.8 }),
+            new FadeIn(braceH, { run_time: 0.8 }),
+            new Write(lblHeight, { run_time: 0.8 })
+          );
+          await this.wait(0.8);
+
+          // 4. Final formula
+          const eqFinal = new Tex('A = \\frac{1}{2}(2\\pi R)R = \\pi R^2', {
+            font_size: 40,
+            color: YELLOW,
+          }).move_to([3.3, 1.35, 0]);
+          await this.play(new Write(eqFinal, { run_time: 1.4 }));
+          await this.play(new FlashAround(eqFinal, { color: YELLOW, run_time: 1.1 }));
+          await this.wait(1.0);
+        }
+      };
+    }
+
+    const sliderN = document.getElementById('slider-n');
+    const sliderR = document.getElementById('slider-r');
+    const valN = document.getElementById('val-n');
+    const valR = document.getElementById('val-r');
+    const eqArea = document.getElementById('eq-area');
+
+    let Ncur = 10;
+    let Rcur = 3;
+
+    function updateReadout() {
+      valN.textContent = String(Ncur);
+      valR.textContent = String(Rcur);
+      const area = Math.PI * Rcur * Rcur;
+      eqArea.textContent = `R = ${Rcur}  ⇒  Area = π·${Rcur}² = ${Rcur * Rcur}π ≈ ${area.toFixed(2)}`;
+    }
+
+    const ctrl = mountManimScene('#manim-host', {
+      scene: createCircleAreaScene(Ncur, Rcur),
+      theme: '3b1b',
+      controls: true,
+      autoplay: true,
+      speed: 0.72,
+      loop: false,
+    });
+
+    sliderN.addEventListener('input', () => {
+      Ncur = Number(sliderN.value);
+      updateReadout();
+    });
+    sliderN.addEventListener('change', () => {
+      Ncur = Number(sliderN.value);
+      updateReadout();
+      ctrl.setPreset(createCircleAreaScene(Ncur, Rcur));
+    });
+
+    sliderR.addEventListener('input', () => {
+      Rcur = Number(sliderR.value);
+      updateReadout();
+    });
+    sliderR.addEventListener('change', () => {
+      Rcur = Number(sliderR.value);
+      updateReadout();
+      ctrl.setPreset(createCircleAreaScene(Ncur, Rcur));
+    });
+
+    updateReadout();
+  </script>
+</body>
+</html>
