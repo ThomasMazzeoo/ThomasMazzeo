@@ -11172,10 +11172,7 @@ function requireRetries() {
 }
 var AsyncLoad = {}, mathjax = {}, version = {}, hasRequiredVersion;
 function requireVersion() {
-  return hasRequiredVersion || (hasRequiredVersion = 1, Object.defineProperty(version, "__esModule", { value: !0 }), version.VERSION = void 0, version.VERSION = typeof PACKAGE_VERSION > "u" ? (function() {
-    var load = eval("require"), dirname = eval("__dirname"), path = load("path");
-    return load(path.resolve(dirname, "..", "..", "package.json")).version;
-  })() : PACKAGE_VERSION), version;
+  return hasRequiredVersion || (hasRequiredVersion = 1, Object.defineProperty(version, "__esModule", { value: !0 }), version.VERSION = "3.2.2"), version;
 }
 var HandlerList = {}, PrioritizedList = {}, hasRequiredPrioritizedList;
 function requirePrioritizedList() {
