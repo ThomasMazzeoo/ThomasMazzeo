@@ -1,7 +1,7 @@
 # Graph Report - ThomasMazzeo  (2026-12-13)
 
 ## Corpus Check
-- 25 files · ~973,483 words
+- 25 files · ~973,629 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .gs 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6efaa52c`
+- Built from commit: `b43c0eab`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,9 +37,9 @@
 2. `attach3B1B()` - 27 edges
 3. `clamp()` - 15 edges
 4. `startSnow()` - 11 edges
-5. `goToStep()` - 9 edges
-6. `isReducedMotion()` - 9 edges
-7. `updatePhysics()` - 9 edges
+5. `isReducedMotion()` - 9 edges
+6. `updatePhysics()` - 9 edges
+7. `goToStep()` - 9 edges
 8. `renderRisorseView()` - 8 edges
 9. `drawLabel()` - 7 edges
 10. `smooth()` - 7 edges

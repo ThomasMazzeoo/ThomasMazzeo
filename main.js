@@ -207,6 +207,10 @@ function switchSection(section) {
     active.offsetHeight;
     active.style.animation = '';
   }
+
+  if (window.refreshLimSnowLedges) {
+    window.refreshLimSnowLedges();
+  }
 }
 
 // ══════════════════════════════════════════
@@ -221,6 +225,9 @@ function renderRisorseView() {
     case 'chapters': renderChaptersView(); break;
   }
   renderBreadcrumb();
+  if (window.refreshLimSnowLedges) {
+    window.refreshLimSnowLedges();
+  }
 }
 
 // ── Breadcrumb ──

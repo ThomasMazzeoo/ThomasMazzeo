@@ -8,7 +8,7 @@
   const CANVAS_ID = 'limSnowCanvas';
   const FROST_ID = 'limSnowFrost';
   const LEDGE_SELECTOR =
-    '.bezel-core, .card, .panel, .callout-box, .banner, .funnel-item, .interactive-card, .hero-card, .hero-banner, .dossier-card, .step-card, .delivery-card';
+    '.bezel-core, .card, .panel, .callout-box, .banner, .funnel-item, .interactive-card, .hero-card, .hero-banner, .dossier-card, .step-card, .delivery-card, .hero__screen, .about-screen, .materia-card, .section-card, .chapter';
 
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -422,7 +422,7 @@
 
     floorY = isFullWidthDock ? Math.min(vh, Math.round(dockRect.top)) : vh;
 
-    const header = document.querySelector('header.top-bar, header.top-header');
+    const header = document.querySelector('header.top-bar, header.top-header, header.header');
     const headerRect = header ? header.getBoundingClientRect() : null;
     topLimit = headerRect && headerRect.bottom < vh * 0.3 ? Math.round(headerRect.bottom) : 0;
 
@@ -1377,4 +1377,17 @@
     if (isActive) stopSnow();
     else startSnow();
   };
+
+  window.refreshLimSnowLedges = function refreshLimSnowLedges() {
+    if (isActive) scheduleLedgeRefresh(true);
+  };
+
+  const currentScript = document.currentScript;
+  if (currentScript && currentScript.hasAttribute('data-snow-auto')) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startSnow, { once: true });
+    } else {
+      startSnow();
+    }
+  }
 })();
