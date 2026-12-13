@@ -1,17 +1,17 @@
 # Graph Report - ThomasMazzeo  (2026-12-13)
 
 ## Corpus Check
-- 25 files · ~973,629 words
+- 26 files · ~973,683 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .gs 1)
 
 ## Summary
-- 273 nodes · 507 edges · 16 communities (13 shown, 3 thin omitted)
-- Extraction: 79% EXTRACTED · 21% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
+- 275 nodes · 508 edges · 17 communities (13 shown, 4 thin omitted)
+- Extraction: 80% EXTRACTED · 20% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b43c0eab`
+- Built from commit: `864ad80a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,6 +19,7 @@
 - deploy.yml
 - interactives.js
 - index.js
+- GEMINI.md
 - snow-lim.js
 - manim3b1b-core.js
 - deploy.yml
@@ -37,9 +38,9 @@
 2. `attach3B1B()` - 27 edges
 3. `clamp()` - 15 edges
 4. `startSnow()` - 11 edges
-5. `isReducedMotion()` - 9 edges
-6. `updatePhysics()` - 9 edges
-7. `goToStep()` - 9 edges
+5. `goToStep()` - 9 edges
+6. `isReducedMotion()` - 9 edges
+7. `updatePhysics()` - 9 edges
 8. `renderRisorseView()` - 8 edges
 9. `drawLabel()` - 7 edges
 10. `smooth()` - 7 edges
@@ -50,7 +51,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (16 total, 3 thin omitted)
+## Communities (17 total, 4 thin omitted)
 
 ### Community 0 - "deploy.yml"
 Cohesion: 0.15
@@ -105,7 +106,7 @@ Cohesion: 0.40
 Nodes (4): 1. Esplorazione con Graphify, 2. Editing Chirurgico e Memoria (STATE.md), 3. Output Compatto Selettivo, Regole Progetto ThomasMazzeo — Risparmio Token e Qualità
 
 ## Knowledge Gaps
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
