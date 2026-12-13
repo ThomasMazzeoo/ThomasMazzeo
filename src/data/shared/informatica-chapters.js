@@ -1,0 +1,133 @@
+// Capitoli condivisi tra le classi di Informatica (parametrizzati per classe)
+
+export function createSicurezzaChapter(classe) {
+  return {
+    "title": "Sicurezza informatica",
+    "topics": [
+      {
+        "title": "Slide 1: Autenticazione e Protezione dell'Identità Digitale",
+        "desc": "Modulo 1 con simulatori: potenza GPU per attacchi brute force, data breach, gestione password vault e 2FA TOTP.",
+        "url": `/informatica/sicurezza/sicurezza-informatica-1.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio Pratico: Cyber-Security Audit — Analisi delle Vulnerabilità",
+        "desc": "Attività pratica guidata: test di forza bruta, sfida Master Passphrase, indagine sui Data Breach e consegna Report di Vulnerabilità in PDF compatto.",
+        "url": `/informatica/sicurezza/laboratorio-cybersecurity-audit.html?classe=${classe}`
+      },
+      {
+        "title": "Slide 2: Ingegneria Sociale e Phishing",
+        "desc": "Modulo 2 con simulatori: la mente umana come bersaglio, leve psicologiche (urgenza, autorità, paura), spoofing ed email malevole.",
+        "url": `/informatica/sicurezza/sicurezza-informatica-2.html?classe=${classe}`
+      },
+      {
+        "title": "🛡️ Laboratorio 2: SOC Analyst — Red Team vs Blue Team",
+        "desc": "Laboratorio operativo per analisti SOC in 4 missioni: triage e raggi X sugli URL contraffatti (Blue Team), creazione dell'esca smishing (Red Team), verifica Zero Trust e gestione allarme SIEM con protocollo di contenimento; con generazione e consegna del report operativo in PDF A4.",
+        "url": `/informatica/sicurezza/laboratorio-soc-analyst.html?classe=${classe}`
+      },
+      {
+        "title": "Slide 3: I Permessi dello Smartphone e la Tua Privacy",
+        "desc": "Modulo 3 con simulatori: modello di business delle app gratuite, data broker, analisi permessi (microfono, GPS, contatti) e privacy settings.",
+        "url": `/informatica/sicurezza/sicurezza-informatica-3.html?classe=${classe}`
+      },
+      {
+        "title": "📱 Laboratorio 3: Privacy Inspector — Caccia all'App Spia",
+        "desc": "Laboratorio operativo per analisti della privacy in 4 missioni: App Store Audit (Filtro 3 Passi), ingegneria dell'app esca (Red Team), economia invisibile dei Data Broker e bonifica dello smartphone con il principio del minimo privilegio; con report operativo in PDF A4.",
+        "url": `/informatica/sicurezza/laboratorio-privacy-inspector.html?classe=${classe}`
+      },
+      {
+        "title": "Slide 4: Navigazione Invisibile e Reti Pubbliche",
+        "desc": "Modulo 4 con simulatori: pericoli del Wi-Fi pubblico aperto, scanner tracciatori X-Ray, Man-in-the-Middle 'Il Postino Curioso', HTTPS e VPN.",
+        "url": `/informatica/sicurezza/sicurezza-informatica-4.html?classe=${classe}`
+      },
+      {
+        "title": "📡 Laboratorio 4: NetGuard — Navigazione Sicura & Wi-Fi Defense",
+        "desc": "Laboratorio operativo sulle reti in 5 missioni: Traffico in Chiaro vs Crittografato con terminale Wireshark sniffer, analisi HTTP vs HTTPS e certificati SSL/TLS, simulatore attacco Man-in-the-Middle ed Evil Twin, protocolli di difesa con VPN e caso forense di studio Sara; con report operativo in PDF A4.",
+        "url": `/informatica/sicurezza/laboratorio-netguard.html?classe=${classe}`
+      },
+      {
+        "title": "Slide 5: Resilienza Digitale (Backup e Aggiornamenti)",
+        "desc": "Modulo 5 con simulatori: sincronizzazione vs backup effettivo, la regola 3-2-1, allarme vulnerabilità Zero-Day e patch di sicurezza.",
+        "url": `/informatica/sicurezza/sicurezza-informatica-5.html?classe=${classe}`
+      },
+      {
+        "title": "💾 Laboratorio 5: Data Defense — Sincronizzazione, Backup 3-2-1 & Zero-Day",
+        "desc": "Laboratorio operativo sulla resilienza dei dati e incident response: trappola del sync, backup immutabile, simulatore interattivo Regola 3-2-1, sequenza Zero-Day e caso studio Ransomware da 800.000 €; con report operativo in PDF A4.",
+        "url": `/informatica/sicurezza/laboratorio-data-defense.html?classe=${classe}`
+      }
+    ]
+  };
+}
+
+export function createWebDesignChapter(classe) {
+  return {
+    "title": "Web Design & Digital Marketing (Google Sites)",
+    "defaultOpen": true,
+    "topics": [
+      {
+        "title": "🌐 Lezione 1: Teoria & Strategia — Dalla Presenza Online a Google Sites",
+        "desc": "1ª Ora Teoria LIM: Obiettivi di business, le 4 tappe evolutive dell'E-Commerce, B2B vs B2C, hosting e cloud SaaS 'sotto il cofano', e alberatura logica (sitemap a 4 pagine). Con lavagna LIM e checkpoint quiz.",
+        "url": `/informatica/web/lezione-1-google-sites-marketing.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 1: Costruzione Sito Aziendale — Caso EcoPack S.p.A.",
+        "desc": "2ª Ora Laboratorio al PC: Creazione guidata a 5 step del sito aziendale (Home, Chi Siamo, Prodotti, Contatti), tema coordinato, blocchi di layout, link interni, test mobile e consegna Google Drive su Classroom.",
+        "url": `/informatica/web/laboratorio-1-google-sites.html?classe=${classe}`
+      },
+      {
+        "title": "🌐 Lezione 2: Teoria LIM — Storytelling ESG, Catalogo B2B & Lead Generation",
+        "desc": "1ª Ora Teoria LIM: Strutturare le pagine interne 'Chi Siamo' (Mission, ESG, ISO 14001), catalogo prodotti orientato ai benefici commerciali, integrazione Google Moduli & Maps per la lead generation aziendale.",
+        "url": `/informatica/web/lezione-2-google-sites-marketing.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 2: Costruzione Pagine Interne — Caso EcoPack S.p.A.",
+        "desc": "2ª Ora Laboratorio al PC: Creazione delle 3 pagine interne (Chi Siamo ESG, Catalogo Prodotti B2B, Contatti con Google Moduli e Maps), verifica dei collegamenti interni e consegna Google Drive su Classroom.",
+        "url": `/informatica/web/laboratorio-2-google-sites.html?classe=${classe}`
+      },
+      {
+        "title": "🌐 Lezione 3: Teoria LIM — Avviare un E-Commerce: Normativa, Pagamenti & Sicurezza",
+        "desc": "1ª Ora Teoria LIM (Libro Unità 5, L1 pag. 222–230): Vantaggi/svantaggi B2C, iter burocratico (SCIA e Comunicazione Unica), contratto telematico, DSA/DMA, sistemi di pagamento online e sicurezza delle transazioni (SET, PSP, 2FA).",
+        "url": `/informatica/web/lezione-3-ecommerce-normativa-pagamenti.html?classe=${classe}`
+      },
+      {
+        "title": "✨ Lezione 3.1: Teoria LIM — Avviare un E-Commerce (Edizione Interattiva Taste Design)",
+        "desc": "Versione interattiva ridisegnata con stile Soft Structuralism (Plus Jakarta Sans & Instrument Serif, card Double-Bezel, roadmap 8 passi cliccabile, selettore B2C, pagamenti, 2FA, scenari LIM e gioco 6 fasi).",
+        "url": `/informatica/web/lezione-3-1-ecommerce-taste.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 3: E-Commerce a Norma — Pagamenti, Recesso, Accessibilità & Registro Ordini",
+        "desc": "2ª Ora Laboratorio al PC (60 min): Footer legale globale, Alt Text (Accessibilità UE 2025), pagina 'Come Acquistare', sottopagina 'Condizioni & Recesso' con gruppi comprimibili, upgrade Google Moduli e collegamento a Google Fogli con 2 ordini di test.",
+        "url": `/informatica/web/laboratorio-3-google-sites.html?classe=${classe}`
+      },
+      {
+        "title": "🌐 Lezione 4: Teoria LIM — Social Network, Web 1.0–3.0 & Social Media Advertising",
+        "desc": "1ª Ora Teoria LIM (Libro Unità 5, L2 pag. 231–238): Social network vs social media, SNA, evoluzione Web 1.0–3.0 (CMS, Wiki, Feed RSS, Web semantico), studio Alkemy, prosumer, marketing collaborativo e Social Media Advertising con simulatore ROI.",
+        "url": `/informatica/web/lezione-4-social-web-advertising.html?classe=${classe}`
+      },
+      {
+        "title": "✨ Lezione 4.1: Teoria LIM — Social Network, Web 1.0–3.0 & Ads (Taste Design)",
+        "desc": "Versione interattiva ridisegnata con stile Editorial Warm Cream (Plus Jakarta Sans & Instrument Serif, card Double-Bezel, selettore Web 1.0–3.0, simulatore ROI Social Ads, Vero/Falso e Quiz dal manuale).",
+        "url": `/informatica/web/lezione-4-1-social-taste.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 4: EcoPack Full Digital — Community & Social, Dashboard Marketing & ROI Ads",
+        "desc": "2ª Ora Laboratorio al PC (70 min): Pagina 'Community & Social' (3 recensioni Prosumer, Link ai social, video YouTube e pulsante Campione Gratuito), Mini-CRM su Google Fogli, Dashboard Marketing (CONTA.SE, SOMMA.SE, 2 Grafici), Simulatore Social Ads ROI (=SE + colori condizionali), grafico live sul sito e collaudo in anteprima.",
+        "url": `/informatica/web/laboratorio-4-google-sites.html?classe=${classe}`
+      },
+      {
+        "title": "🌐 Lezione 5: Teoria LIM — SEO, Motori di Ricerca, Web Analytics & AI nel Marketing",
+        "desc": "1ª Ora Teoria LIM: Come funziona Google (Crawling, Indicizzazione, Ranking), SEO vs SEM e anatomia SERP, SEO On-Page & Mobile-First, Web Analytics con simulatore Funnel EcoPack e uso critico dell'AI nel Digital Marketing.",
+        "url": `/informatica/web/lezione-5-seo-analytics-ai.html?classe=${classe}`
+      },
+      {
+        "title": "✨ Lezione 5.1: Teoria LIM — SEO, Web Analytics & AI (Taste Design)",
+        "desc": "Versione interattiva ridisegnata con stile Mineral Ivory (Plus Jakarta Sans & Instrument Serif, card Double-Bezel, pipeline Crawling/Indicizzazione/Ranking, SERP interattiva, sfida SEO, simulatore Funnel, Vero/Falso e Quiz).",
+        "url": `/informatica/web/lezione-5-1-seo-taste.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 5: Blog SEO, Mobile-First, Audit UX & Funnel Analytics",
+        "desc": "2ª Ora Laboratorio al PC (70 min): Pagina 'Blog & Guide Eco' (SEO H1/H2, 2 FAQ comprimibili, pulsante CTA), Audit Mobile-First in Anteprima Smartphone, 3ª scheda 'Funnel & Audit SEO' su Google Fogli (CONTA.SE, SE, Grafico a barre), sfida Fact-Checking AI e consegna finale via Drive.",
+        "url": `/informatica/web/laboratorio-5-google-sites.html?classe=${classe}`
+      }
+    ]
+  };
+}
