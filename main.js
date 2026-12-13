@@ -62,7 +62,7 @@ function resetRisorseState() {
 // ── DOM Elements ──
 // ══════════════════════════════════════════
 
-const navBtns = document.querySelectorAll('.nav-btn');
+const navBtns = document.querySelectorAll('.nav-btn[data-section]');
 const sections = document.querySelectorAll('.section');
 const ctaBtn = document.getElementById('cta-explore');
 const risorseContainer = document.getElementById('risorse-content');
