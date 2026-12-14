@@ -16,7 +16,7 @@ export const fisicaMateria = {
           "id": "giordano-bruno-prime",
           "title": "1° classi",
           "icon": "🧪",
-          "desc": "Attività sperimentali e misure lineari dirette con il calibro a nonio per le classi prime.",
+          "desc": "Attività sperimentali per le classi prime: Calibro a Nonio e L'Equilibrio dei Solidi (Cap. 4).",
           "chapters": [
             {
               "title": "📏 01. Il Calibro a Nonio (1/20 mm) — Lezione, Pre-Lab e Relazione",
@@ -40,6 +40,26 @@ export const fisicaMateria = {
                   "title": "📄 Relazione di Laboratorio Compilabile: Calibro a Nonio (PDF A4)",
                   "desc": "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema del calibro, strumenti di misura, tabella delle 20 misure (importabile direttamente dal Pre-Lab al calibro), calcoli guidati, grafico automatico e 4 quesiti conclusivi.",
                   "url": "/fisica/giordano-bruno/relazione-calibro.html"
+                }
+              ]
+            },
+            {
+              "title": "⚖️ 02. Laboratorio Virtuale: L'Equilibrio dei Solidi (Cap. 4)",
+              "topics": [
+                {
+                  "title": "📋 Istruzioni Passo-Passo: Come svolgere il Laboratorio sull'Equilibrio (Leggi prima di iniziare)",
+                  "desc": "Guida chiara in 5 fasi per le classi prime: demo guidata Esercizio 0, svolgimento e verifica delle 10 prove (Piano Inclinato e Leve), salvataggio dati grezzi, compilazione Relazione PDF e consegna su Google Classroom.",
+                  "url": "/fisica/giordano-bruno/istruzioni-lab-equilibrio.html"
+                },
+                {
+                  "title": "🔬 Simulatore & Raccolta Dati: L'Equilibrio dei Solidi (Cap. 4)",
+                  "desc": "Laboratorio interattivo guidato per PC basato su L'Amaldi.verde (Cap. 4): piano inclinato con scomposizione della forza-peso (F∥, F⊥, Fe) e leve di 1°, 2° e 3° genere (M = ±F·b, FR·bR = FM·bM), verifica attiva e salvataggio dati in PDF.",
+                  "url": "/fisica/giordano-bruno/laboratorio-equilibrio-simulatore.html"
+                },
+                {
+                  "title": "📄 Relazione di Laboratorio Compilabile: L'Equilibrio dei Solidi (PDF A4)",
+                  "desc": "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema apparato, materiale e strumenti, tabella delle 10 prove (importabile dal simulatore), calcoli guidati, grafici automatici e 4 quesiti conclusivi.",
+                  "url": "/fisica/giordano-bruno/relazione-equilibrio.html"
                 }
               ]
             }

@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio Virtuale: L'Equilibrio dei Solidi — ISS Giordano Bruno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  --bg-page: #f1f5f9;
+  --bg-panel: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-canvas: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-ui: #cbd5e1;
+  --border-light: #e2e8f0;
+  --accent: #0284c7;
+  --accent-bg: #e0f2fe;
+
+  --c-ok: #16a34a;
+  --c-ok-bg: #f0fdf4;
+  --c-kin: #7c3aed;
+  --c-kin-bg: #f5f3ff;
+  --c-warn: #dc2626;
+  --c-warn-bg: #fef2f2;
+  --c-amber: #d97706;
+  --c-amber-bg: #fffbeb;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.16);
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+body.dark-mode {
+  --bg-page: #090d16;
+  --bg-panel: #111827;
+  --bg-subtle: #1e293b;
+  --bg-canvas: #0f172a;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-ui: #334155;
+  --border-light: #1f2937;
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.14);
+
+  --c-ok: #4ade80;
+  --c-ok-bg: rgba(34, 197, 94, 0.14);
+  --c-kin: #a78bfa;
+  --c-kin-bg: rgba(139, 92, 246, 0.14);
+  --c-warn: #f87171;
+  --c-warn-bg: rgba(239, 68, 68, 0.14);
+  --c-amber: #fbbf24;
+  --c-amber-bg: rgba(245, 158, 11, 0.14);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.4;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (min-width: 960px) and (min-height: 640px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+
+/* ── TOPBAR ── */
+.app-header {
+  position: relative;
+  z-index: 60;
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-ui);
+  box-shadow: var(--shadow-sm);
+  padding: 5px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--accent); }
+
+.header-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.tablist {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-ui);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+[role="tab"] {
+  position: relative;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+[role="tab"][aria-selected="true"] {
+  background: var(--bg-panel);
+  color: var(--accent);
+}
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 1px 8px;
+  border-block-end: 2.5px solid var(--accent);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--c-ok-bg);
+  border: 1px solid var(--c-ok);
+  color: var(--c-ok);
+  font-size: 0.77rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn.unlocked {
+  border-color: var(--c-ok);
+  background: var(--c-ok-bg);
+  color: var(--c-ok);
+}
+
+/* ── FLOATING THEORY DRAWER ── */
+.theory-drawer { position: static; }
+.theory-drawer > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.theory-drawer > summary::-webkit-details-marker { display: none; }
+.theory-drawer > summary::before {
+  content: "";
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+.theory-drawer[open] > summary::before { rotate: 0deg; }
+
+.theory-panel {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1160px, calc(100vw - 32px));
+  max-height: calc(100dvh - 66px);
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1.5px solid var(--accent);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-md);
+  z-index: 90;
+}
+.theory-drawer:not([open]) .theory-panel { display: none; }
+
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.theory-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-ui);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  min-width: 0;
+  overflow-x: auto;
+}
+.theory-card .katex-display {
+  margin: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.theory-card h3 {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+.theory-card p { margin: 4px 0; color: var(--text-secondary); }
+
+/* ── MAIN WORKSPACE ── */
+.main-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 959px) {
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.left-col, .right-col {
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-ui);
+  border-radius: 12px;
+  padding: 7px 10px;
+  min-width: 0;
+  max-width: 100%;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── MISSION BAR ── */
+.mission-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mission-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mission-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.m-pill {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.m-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.m-pill.done {
+  border-color: var(--c-ok);
+  background: var(--c-ok-bg);
+  color: var(--c-ok);
+}
+.m-pill.demo-pill {
+  border-color: var(--c-kin);
+  color: var(--c-kin);
+  background: var(--c-kin-bg);
+}
+.m-pill.demo-pill.active {
+  background: var(--c-kin);
+  color: #ffffff;
+}
+
+.mission-desc {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.demo-banner {
+  background: var(--c-kin-bg);
+  border: 1px solid var(--c-kin);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.77rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ── CANVAS CARD ── */
+.canvas-card {
+  flex: 1 1 auto;
+  min-height: 195px;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 9px;
+}
+.canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 180px;
+  border: 1px solid var(--border-light);
+  border-radius: 9px;
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+#eqCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  justify-content: space-between;
+  align-items: center;
+}
+.hud-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hud-chip {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-ui);
+}
+
+/* ── VERIFICATION CARD ── */
+.verify-card {
+  border-left: 4px solid var(--accent);
+}
+.verify-title {
+  font-size: 0.83rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.verify-formula-bar {
+  background: var(--accent-bg);
+  border: 1px solid var(--border-ui);
+  border-radius: 7px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.verify-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  align-items: end;
+}
+@media (max-width: 720px) {
+  .verify-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.v-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+.v-field input, .v-field select {
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.v-field select { font-family: var(--font-main); font-size: 0.75rem; }
+
+.verify-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.verify-feedback {
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex: 1;
+}
+.verify-feedback.ok { color: var(--c-ok); }
+.verify-feedback.err { color: var(--c-warn); }
+
+/* ── RIGHT CONTROLS ── */
+.ctrl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  min-width: 0;
+}
+.sec-lbl {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.sys-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.sys-btn {
+  min-width: 0;
+  padding: 5px 3px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.sys-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.setup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.s-chip {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+.s-chip.ok {
+  border-color: var(--c-ok);
+  background: var(--c-ok-bg);
+  color: var(--c-ok);
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+}
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.slider-val {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+.slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.btn-primary {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-ok {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--c-ok);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-ok:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── TEACHER HINT DRAWER ── */
+.hint-drawer {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-ui);
+  border-radius: 8px;
+}
+.hint-drawer > summary {
+  list-style: none;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hint-drawer > summary::-webkit-details-marker { display: none; }
+.hint-body {
+  padding: 7px 10px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* ── DATA TAB ── */
+.data-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  justify-content: space-between;
+}
+.meta-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.meta-inputs label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.meta-inputs input {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-ui);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.data-table-wrap { overflow-x: auto; }
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.79rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border-ui);
+  padding: 5px 7px;
+  text-align: center;
+}
+table.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 800;
+}
+table.data-table td.mono { font-family: var(--font-mono); }
+
+.classroom-guide-card { border-left: 4px solid var(--c-ok); }
+.classroom-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 900px) { .classroom-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .classroom-grid { grid-template-columns: 1fr; } }
+.classroom-step-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+/* ── SIMULATED CURSOR (ESERCIZIO 0) ── */
+.sim-cursor {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: left 0.45s ease, top 0.45s ease, opacity 0.2s ease, transform 0.12s ease;
+  filter: drop-shadow(0 2px 6px rgba(124, 58, 237, 0.55));
+}
+.sim-cursor.visible { opacity: 1; }
+.sim-cursor.clicking { transform: scale(0.82); }
+
+/* ── DIALOG ── */
+dialog.complete-dialog {
+  border: 1.5px solid var(--c-ok);
+  border-radius: 16px;
+  padding: 20px 22px;
+  max-width: 560px;
+  width: calc(100vw - 32px);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+dialog.complete-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+.classroom-steps {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+.classroom-steps li { margin-bottom: 5px; }
+
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+  .no-print, .app-header { display: none !important; }
+  #panel-lab { display: none !important; }
+  #panel-dati { display: flex !important; }
+  .classroom-guide-card { display: none !important; }
+  .card { box-shadow: none !important; border-color: #94a3b8 !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div class="header-left">
+    <a href="/fisica/giordano-bruno/istruzioni-lab-equilibrio.html" class="btn-back">← Istruzioni</a>
+    <h1 class="header-title">⚖️ Lab: L'Equilibrio dei Solidi (Cap. 4)</h1>
+    <div class="tablist" role="tablist" aria-label="Viste laboratorio">
+      <button type="button" role="tab" id="tab-lab" aria-selected="true" tabindex="0">🔬 Laboratorio</button>
+      <button type="button" role="tab" id="tab-dati" aria-selected="false" tabindex="-1">📊 Tabella Dati (<span id="tabTrialCount">0</span>)</button>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <span class="progress-pill" id="progressPill">Prove: 0 / 10</span>
+    <details class="theory-drawer" id="theoryDrawer">
+      <summary>📖 Teoria &amp; Formule</summary>
+      <div class="theory-panel">
+        <div class="theory-grid">
+          <div class="theory-card">
+            <h3>1. Equilibrio sul Piano Inclinato (p. 124)</h3>
+            <p>Piano di lunghezza $l$ e altezza $h$ (pendenza $h/l$):</p>
+            <p>$$F_\parallel = F_p \frac{h}{l} \qquad F_\perp = \sqrt{F_p^2 - F_\parallel^2}$$</p>
+            <p>Equilibrante: $\vec{F}_E = -\vec{F}_\parallel$, reazione $\vec{F}_V = -\vec{F}_\perp$.</p>
+          </div>
+          <div class="theory-card">
+            <h3>2. Momento di una Forza (p. 129)</h3>
+            <p>Rispetto al fulcro $O$ con braccio $b$ (in $\text{N}\cdot\text{m}$):</p>
+            <p>$$M = \pm F \cdot b$$</p>
+            <p><strong>Segno:</strong> `$+$` rotazione antioraria, `$-$` rotazione oraria.</p>
+          </div>
+          <div class="theory-card">
+            <h3>3. Equilibrio del Corpo Rigido (p. 131)</h3>
+            <p>Un corpo rigido è in equilibrio quando valgono entrambe:</p>
+            <p>$$\vec{F}_{\text{tot}} = 0 \qquad M_{\text{tot}} = 0$$</p>
+          </div>
+          <div class="theory-card">
+            <h3>4. Le Leve (1°, 2°, 3° genere — p. 133)</h3>
+            <p>Condizione di equilibrio e forza motrice:</p>
+            <p>$$F_R b_R = F_M b_M \implies F_M = \frac{F_R b_R}{b_M}$$</p>
+            <p>Vantaggio: $V = \frac{F_R}{F_M} = \frac{b_M}{b_R}$ ($V > 1$ vantaggiosa).</p>
+          </div>
+        </div>
+      </div>
+    </details>
+    <button type="button" class="icon-btn" id="btnTeacherMode">🔒 Aiuti Docente</button>
+    <button type="button" class="icon-btn" id="btnThemeToggle" title="Cambia tema">🌙 Scuro</button>
+  </div>
+</header>
+
+<main class="main-shell">
+  <!-- ═══════════════ TAB 1: LABORATORIO ═══════════════ -->
+  <section class="tab-panel" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
+    <div class="lab-grid">
+      <!-- COLONNA SINISTRA -->
+      <div class="left-col">
+        <div class="card mission-bar">
+          <div class="mission-top">
+            <strong id="missionTitle" style="font-size:0.85rem;">🎬 Esercizio 0 · Dimostrazione Animata</strong>
+            <div class="mission-pills" id="missionPills"></div>
+          </div>
+          <div class="mission-desc">
+            <span id="missionText">Guarda il cursore viola impostare il piano inclinato, verificare l'equilibrio e completare i calcoli.</span>
+            <button type="button" class="btn-ok" id="btnStartDemo" style="background:var(--c-kin);">▶ Avvia Demo Animata</button>
+          </div>
+          <div class="demo-banner" id="demoBanner" hidden>
+            <span id="demoStatusText">Dimostrazione in corso…</span>
+            <button type="button" class="icon-btn" id="btnStopDemo">⏹ Ferma Demo</button>
+          </div>
+        </div>
+
+        <div class="card canvas-card">
+          <div class="canvas-wrap">
+            <canvas id="eqCanvas"></canvas>
+          </div>
+          <div class="canvas-hud">
+            <div class="hud-badges">
+              <span class="hud-chip" id="hud1">F_p = 50 N</span>
+              <span class="hud-chip" id="hud2">l = 100 cm · h = 60 cm</span>
+              <span class="hud-chip" id="hud3">F_∥ = 30,0 N · F_⊥ = 40,0 N</span>
+            </div>
+            <span class="hud-chip" id="hudPhase" style="color:var(--accent);">Pronto</span>
+          </div>
+        </div>
+
+        <div class="card verify-card">
+          <div class="verify-title">
+            <span>✏️ Tocca a te! Verifica i calcoli prima di registrare la prova</span>
+            <span id="verifyFormulaHint" style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Prima premi Verifica Equilibrio →</span>
+          </div>
+          <div class="verify-formula-bar" id="verifyFormulaBar"></div>
+          <div class="verify-grid">
+            <div class="v-field">
+              <label for="inpA" id="lblA">$F_\parallel$ (N)</label>
+              <input type="text" id="inpA" placeholder="…" inputmode="decimal">
+            </div>
+            <div class="v-field">
+              <label for="inpB" id="lblB">$F_\perp$ (N)</label>
+              <input type="text" id="inpB" placeholder="…" inputmode="decimal">
+            </div>
+            <div class="v-field">
+              <label for="inpC" id="lblC">Pendenza $h/l$</label>
+              <input type="text" id="inpC" placeholder="…" inputmode="decimal">
+            </div>
+            <div class="v-field">
+              <label for="selClass" id="lblSel">Classificazione</label>
+              <select id="selClass">
+                <option value="">-- Scegli --</option>
+                <option value="eq_piano">Equilibrante F_E = F_∥</option>
+                <option value="vant">Leva Vantaggiosa (V &gt; 1)</option>
+                <option value="svant">Leva Svantaggiosa (V &lt; 1)</option>
+                <option value="indiff">Leva Indifferente (V = 1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="verify-actions">
+            <button type="button" class="btn-ok" id="btnVerifySave" disabled>✔ Verifica e Salva Prova</button>
+            <span class="verify-feedback" id="verifyFeedback"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNA DESTRA -->
+      <div class="right-col">
+        <div class="card ctrl-card" style="flex:1 1 auto;">
+          <div>
+            <div class="sec-lbl">1. Sistema Sperimentale</div>
+            <div class="sys-tabs">
+              <button type="button" class="sys-btn active" data-sys="piano">Piano Inclinato<br><small>$F_\parallel, F_\perp$</small></button>
+              <button type="button" class="sys-btn" data-sys="leva1">Leva 1° Gen.<br><small>Fulcro al centro</small></button>
+              <button type="button" class="sys-btn" data-sys="leva2">Leva 2° Gen.<br><small>Resistente al centro</small></button>
+              <button type="button" class="sys-btn" data-sys="leva3">Leva 3° Gen.<br><small>Motrice al centro</small></button>
+            </div>
+          </div>
+
+          <div id="setupChecklistWrap">
+            <div class="sec-lbl">Controllo Impostazione Prova</div>
+            <div class="setup-chips" id="setupChips"></div>
+          </div>
+
+          <!-- Controlli Piano Inclinato -->
+          <div id="pianoControls">
+            <div class="sec-lbl">2. Parametri Piano Inclinato ($l = 100\text{ cm}$)</div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Forza-peso <i>F</i><sub>p</sub></span><span class="slider-val" id="valFp">50 N</span></div>
+              <input type="range" id="rngFp" min="20" max="120" step="10" value="50">
+            </div>
+            <div class="slider-row" style="margin-top:5px;">
+              <div class="slider-head"><span>Altezza piano <i>h</i></span><span class="slider-val" id="valH">60 cm</span></div>
+              <input type="range" id="rngH" min="10" max="90" step="5" value="60">
+            </div>
+          </div>
+
+          <!-- Controlli Leva -->
+          <div id="levaControls" hidden>
+            <div class="sec-lbl">2. Parametri Leva</div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Forza resistente <i>F</i><sub>R</sub></span><span class="slider-val" id="valFr">40 N</span></div>
+              <input type="range" id="rngFr" min="10" max="100" step="5" value="40">
+            </div>
+            <div class="slider-row" style="margin-top:5px;">
+              <div class="slider-head"><span>Braccio resistente <i>b</i><sub>R</sub></span><span class="slider-val" id="valBr">0,50 m</span></div>
+              <input type="range" id="rngBr" min="0.10" max="1.00" step="0.05" value="0.50">
+            </div>
+            <div class="slider-row" style="margin-top:5px;">
+              <div class="slider-head"><span>Braccio motore <i>b</i><sub>M</sub></span><span class="slider-val" id="valBm">0,50 m</span></div>
+              <input type="range" id="rngBm" min="0.10" max="1.00" step="0.05" value="0.50">
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="btnRunSim">▶ Verifica Equilibrio</button>
+            <button type="button" class="icon-btn" id="btnResetSim">↺ Reset</button>
+          </div>
+
+          <details class="hint-drawer" id="teacherHintDrawer">
+            <summary>
+              <span>🧑‍🏫 Aiuto Calcoli (Solo Docente)</span>
+              <span id="teacherLockBadge">🔒 Bloccato</span>
+            </summary>
+            <div class="hint-body" id="teacherHintBody">
+              Inserisci la password docente dal pulsante <strong>🔒 Aiuti Docente</strong> in alto per sbloccare i suggerimenti guidati di calcolo.
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TAB 2: TABELLA DATI ═══════════════ -->
+  <section class="tab-panel" id="panel-dati" role="tabpanel" aria-labelledby="tab-dati" hidden>
+    <div class="data-panel">
+      <div class="card meta-bar no-print">
+        <div class="meta-inputs">
+          <label>Alunno/a (Nome e Cognome)
+            <input type="text" id="metaName" placeholder="Cognome Nome">
+          </label>
+          <label>Classe
+            <input type="text" id="metaClass" placeholder="1ª ..." style="width:90px;">
+          </label>
+          <label>Data
+            <input type="date" id="metaDate">
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="icon-btn" id="btnPrintData">🖨️ Salva come PDF</button>
+          <a href="/fisica/giordano-bruno/relazione-equilibrio.html" target="_blank" rel="noopener noreferrer" class="btn-ok" style="text-decoration:none; display:inline-flex; align-items:center;">📄 Apri Relazione 2 Pagine A4</a>
+          <button type="button" class="icon-btn" id="btnClearData" style="color:var(--c-warn);">🗑️ Svuota Tabella</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.95rem;">📊 Dati Grezzi Raccolti — L'Equilibrio dei Solidi (Cap. 4)</strong>
+          <span id="printMetaSummary" style="font-size:0.8rem; color:var(--text-muted);"></span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Prova</th>
+                <th>Sistema</th>
+                <th>$F_p$ / $F_R$ (N)</th>
+                <th>$h$ (cm) / $b_R$ (m)</th>
+                <th>$l$ (cm) / $b_M$ (m)</th>
+                <th>$F_\parallel$ / $M_R$</th>
+                <th>$F_\perp$ / $F_M$ (N)</th>
+                <th>Pendenza / Vantaggio $V$</th>
+                <th>Esito</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <section class="card classroom-guide-card no-print" aria-label="Istruzioni per salvare e consegnare su Google Classroom">
+        <strong style="font-size:0.85rem;">📤 Cosa fare ora: salva i dati e consegna su Google Classroom (passo passo)</strong>
+        <div class="classroom-grid">
+          <div class="classroom-step-box">
+            <strong>1. Inserisci i tuoi dati</strong><br>
+            Compila Nome, Cognome, Classe e Data qui sopra prima di stampare.
+          </div>
+          <div class="classroom-step-box">
+            <strong>2. Salva come PDF</strong><br>
+            Clicca <strong>🖨️ Salva come PDF</strong> e scegli «Salva come PDF» nella cartella <em>Download</em>.
+          </div>
+          <div class="classroom-step-box">
+            <strong>3. Carica su Classroom</strong><br>
+            Apri <strong>Google Classroom → Fisica → Compito Dati Equilibrio</strong>, clicca <strong>+ Aggiungi o crea → File</strong> e scegli il PDF.
+          </div>
+          <div class="classroom-step-box">
+            <strong>4. Passa alla Relazione</strong><br>
+            Apri la <strong>📄 Relazione 2 Pagine A4</strong> e clicca <em>Importa Dati dal Simulatore</em>.
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- CURSORE SIMULATO VIOLA PER ESERCIZIO 0 -->
+<svg class="sim-cursor" id="simCursor" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M4 2 L4 20 L9 15 L13 22 L15.5 20.8 L11.5 14 L18 14 Z" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/>
+</svg>
+
+<!-- DIALOG COMPLETAMENTO 10 PROVE -->
+<dialog class="complete-dialog" id="completeDialog">
+  <h2 style="margin:0 0 8px; font-size:1.15rem; color:var(--c-ok);">🎉 Ottimo lavoro! Hai completato tutte e 10 le prove!</h2>
+  <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">
+    Ora devi <strong>salvare i tuoi dati grezzi in PDF</strong> e <strong>consegnarli su Google Classroom</strong> seguendo questi 4 passaggi:
+  </p>
+  <ol class="classroom-steps">
+    <li>Clicca <strong>📊 Vai alla Tabella Dati</strong> qui sotto e inserisci Nome, Cognome e Classe.</li>
+    <li>Premi <strong>🖨️ Salva come PDF</strong> e salva il file nella cartella <em>Download</em>.</li>
+    <li>Apri <strong>Google Classroom → Corso di Fisica → Compito Dati Equilibrio dei Solidi</strong> e allega il PDF.</li>
+    <li>Infine apri la <strong>📄 Relazione di Laboratorio (2 Pagine A4)</strong> per completare calcoli e conclusioni.</li>
+  </ol>
+  <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+    <button type="button" class="icon-btn" id="btnDlgClose">Continua in Modalità Libera</button>
+    <button type="button" class="btn-primary" id="btnDlgGoData">📊 Vai alla Tabella Dati</button>
+    <a href="/fisica/giordano-bruno/relazione-equilibrio.html" target="_blank" rel="noopener noreferrer" class="btn-ok" style="text-decoration:none; display:inline-flex; align-items:center;">📄 Apri Relazione A4</a>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'gb_lab_eq_trials_v1';
+  const META_KEY = 'gb_lab_eq_meta_v1';
+  const TEACHER_PASS = 'Thomas';
+  const L_PIANO = 100; // cm
+
+  const fmt = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    return val.toFixed(dec).replace('.', ',');
+  };
+  const parseIt = (s) => {
+    if (typeof s !== 'string') return NaN;
+    const c = s.trim().replace(',', '.');
+    return c ? Number(c) : NaN;
+  };
+
+  /* ── 10 PROVE GUIDATE + DEMO + LIBERA ── */
+  const MISSIONS = [
+    {
+      id: 'demo', pill: '🎬 Es. 0',
+      title: '🎬 Esercizio 0 · Dimostrazione Animata (Piano Inclinato)',
+      desc: 'Guarda il cursore viola impostare il piano inclinato (F_p = 50 N, h = 60 cm, l = 100 cm), verificare l\'equilibrio e registrare i calcoli.',
+      sys: 'piano', Fp: 50, h: 60
+    },
+    {
+      id: 'p1', pill: 'Prova 1',
+      title: 'Prova 1 · Piano Inclinato (Pendenza dolce)',
+      desc: 'Imposta Piano Inclinato con F_p = 50 N e altezza h = 20 cm (su l = 100 cm).',
+      sys: 'piano', Fp: 50, h: 20
+    },
+    {
+      id: 'p2', pill: 'Prova 2',
+      title: 'Prova 2 · Piano Inclinato (Triangolo 3-4-5)',
+      desc: 'Imposta Piano Inclinato con F_p = 50 N e altezza h = 60 cm (su l = 100 cm).',
+      sys: 'piano', Fp: 50, h: 60
+    },
+    {
+      id: 'p3', pill: 'Prova 3',
+      title: 'Prova 3 · Piano Inclinato (Peso doppio)',
+      desc: 'Imposta Piano Inclinato con F_p = 100 N e altezza h = 60 cm (su l = 100 cm).',
+      sys: 'piano', Fp: 100, h: 60
+    },
+    {
+      id: 'p4', pill: 'Prova 4',
+      title: 'Prova 4 · Piano Inclinato (Pendenza 50%)',
+      desc: 'Imposta Piano Inclinato con F_p = 80 N e altezza h = 50 cm (su l = 100 cm).',
+      sys: 'piano', Fp: 80, h: 50
+    },
+    {
+      id: 'p5', pill: 'Prova 5',
+      title: 'Prova 5 · Piano Inclinato (Pendenza ripida)',
+      desc: 'Imposta Piano Inclinato con F_p = 50 N e altezza h = 80 cm (su l = 100 cm).',
+      sys: 'piano', Fp: 50, h: 80
+    },
+    {
+      id: 'p6', pill: 'Prova 6',
+      title: 'Prova 6 · Leva di 1° Genere (Bracci uguali)',
+      desc: 'Imposta Leva 1° Genere con F_R = 40 N, b_R = 0,50 m e b_M = 0,50 m.',
+      sys: 'leva1', Fr: 40, br: 0.50, bm: 0.50
+    },
+    {
+      id: 'p7', pill: 'Prova 7',
+      title: 'Prova 7 · Leva di 1° Genere (Vantaggiosa)',
+      desc: 'Imposta Leva 1° Genere con F_R = 60 N, b_R = 0,30 m e b_M = 0,60 m.',
+      sys: 'leva1', Fr: 60, br: 0.30, bm: 0.60
+    },
+    {
+      id: 'p8', pill: 'Prova 8',
+      title: 'Prova 8 · Leva di 1° Genere (Svantaggiosa)',
+      desc: 'Imposta Leva 1° Genere con F_R = 30 N, b_R = 0,80 m e b_M = 0,40 m.',
+      sys: 'leva1', Fr: 30, br: 0.80, bm: 0.40
+    },
+    {
+      id: 'p9', pill: 'Prova 9',
+      title: 'Prova 9 · Leva di 2° Genere (Sempre vantaggiosa)',
+      desc: 'Imposta Leva 2° Genere con F_R = 80 N, b_R = 0,20 m e b_M = 0,80 m.',
+      sys: 'leva2', Fr: 80, br: 0.20, bm: 0.80
+    },
+    {
+      id: 'p10', pill: 'Prova 10',
+      title: 'Prova 10 · Leva di 3° Genere (Sempre svantaggiosa)',
+      desc: 'Imposta Leva 3° Genere con F_R = 20 N, b_R = 0,90 m e b_M = 0,30 m.',
+      sys: 'leva3', Fr: 20, br: 0.90, bm: 0.30
+    },
+    {
+      id: 'free', pill: '🔓 Libera',
+      title: 'Modalità Libera — Esplorazione Equilibrio dei Solidi',
+      desc: 'Scegli liberamente Piano Inclinato o Leva di 1°/2°/3° genere per verificare le leggi di equilibrio.',
+      sys: null
+    }
+  ];
+
+  /* ── STATE ── */
+  let state = {
+    missionIdx: 0,
+    sys: 'piano',
+    Fp: 50, h: 60,
+    Fr: 40, br: 0.50, bm: 0.50,
+    running: false,
+    finished: false,
+    animT: 0,
+    teacherUnlocked: false,
+    demoRunning: false,
+    trials: []
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) state.trials = saved;
+  } catch (_) {}
+
+  /* ── DOM REFS ── */
+  const canvas = document.getElementById('eqCanvas');
+  const ctx = canvas.getContext('2d');
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panelLab = document.getElementById('panel-lab');
+  const panelDati = document.getElementById('panel-dati');
+
+  const rngFp = document.getElementById('rngFp');
+  const rngH = document.getElementById('rngH');
+  const rngFr = document.getElementById('rngFr');
+  const rngBr = document.getElementById('rngBr');
+  const rngBm = document.getElementById('rngBm');
+
+  const inpA = document.getElementById('inpA');
+  const inpB = document.getElementById('inpB');
+  const inpC = document.getElementById('inpC');
+  const selClass = document.getElementById('selClass');
+  const btnVerifySave = document.getElementById('btnVerifySave');
+  const verifyFeedback = document.getElementById('verifyFeedback');
+
+  function switchTab(tabId) {
+    tabs.forEach(t => {
+      const active = t.id === tabId;
+      t.setAttribute('aria-selected', String(active));
+      t.tabIndex = active ? 0 : -1;
+    });
+    panelLab.hidden = tabId !== 'tab-lab';
+    panelDati.hidden = tabId !== 'tab-dati';
+    if (tabId === 'tab-lab') resizeCanvas();
+  }
+  tabs.forEach(t => t.addEventListener('click', () => switchTab(t.id)));
+
+  document.getElementById('btnThemeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    document.getElementById('btnThemeToggle').textContent =
+      document.body.classList.contains('dark-mode') ? '☀️ Chiaro' : '🌙 Scuro';
+  });
+
+  /* ── PHYSICS MODEL ── */
+  function computePhysics() {
+    if (state.sys === 'piano') {
+      const slope = state.h / L_PIANO;
+      const Fpar = state.Fp * slope;
+      const Fperp = Math.sqrt(Math.max(0, state.Fp * state.Fp - Fpar * Fpar));
+      return { isPiano: true, Fpar, Fperp, slope };
+    }
+    const Mr = state.Fr * state.br;
+    const Fm = Mr / state.bm;
+    const V = state.bm / state.br;
+    const cls = Math.abs(V - 1) < 0.02 ? 'indiff' : (V > 1 ? 'vant' : 'svant');
+    return { isPiano: false, Mr, Fm, V, cls };
+  }
+
+  /* ── TEACHER PASSWORD ── */
+  const btnTeacher = document.getElementById('btnTeacherMode');
+  const teacherBadge = document.getElementById('teacherLockBadge');
+  const teacherBody = document.getElementById('teacherHintBody');
+
+  function updateTeacherHint() {
+    if (!state.teacherUnlocked) {
+      teacherBadge.textContent = '🔒 Bloccato';
+      btnTeacher.textContent = '🔒 Aiuti Docente';
+      btnTeacher.classList.remove('unlocked');
+      teacherBody.innerHTML = 'Inserisci la password docente dal pulsante <strong>🔒 Aiuti Docente</strong> in alto per sbloccare i suggerimenti guidati di calcolo.';
+      return;
+    }
+    teacherBadge.textContent = '🔓 Sbloccato';
+    btnTeacher.textContent = '🔓 Docente Attivo';
+    btnTeacher.classList.add('unlocked');
+
+    const res = computePhysics();
+    if (res.isPiano) {
+      teacherBody.innerHTML = `
+        <div><strong>Soluzione attesa (solo docente):</strong></div>
+        <div>• $F_\\parallel = ${fmt(res.Fpar, 1)}$ N · $F_\\perp = ${fmt(res.Fperp, 1)}$ N · $h/l = ${fmt(res.slope, 2)}$</div>
+        <button type="button" class="icon-btn" id="btnAutoFillTeacher" style="margin-top:5px;">⚡ Compila Verifica</button>
+      `;
+    } else {
+      teacherBody.innerHTML = `
+        <div><strong>Soluzione attesa (solo docente):</strong></div>
+        <div>• $M_R = ${fmt(res.Mr, 1)}\\text{ N}\\cdot\\text{m}$ · $F_M = ${fmt(res.Fm, 1)}$ N · $V = ${fmt(res.V, 2)}$</div>
+        <button type="button" class="icon-btn" id="btnAutoFillTeacher" style="margin-top:5px;">⚡ Compila Verifica</button>
+      `;
+    }
+    if (typeof renderMathInElement === 'function') renderMathInElement(teacherBody, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+    document.getElementById('btnAutoFillTeacher').addEventListener('click', () => {
+      if (res.isPiano) {
+        inpA.value = fmt(res.Fpar, 1);
+        inpB.value = fmt(res.Fperp, 1);
+        inpC.value = fmt(res.slope, 2);
+        selClass.value = 'eq_piano';
+      } else {
+        inpA.value = fmt(res.Mr, 1);
+        inpB.value = fmt(res.Fm, 1);
+        inpC.value = fmt(res.V, 2);
+        selClass.value = res.cls;
+      }
+    });
+  }
+
+  btnTeacher.addEventListener('click', () => {
+    if (state.teacherUnlocked) { state.teacherUnlocked = false; updateTeacherHint(); return; }
+    const pwd = prompt('Inserisci la password docente:');
+    if (pwd === TEACHER_PASS) { state.teacherUnlocked = true; updateTeacherHint(); }
+    else if (pwd !== null) alert('Password errata.');
+  });
+
+  /* ── UI SYNC ── */
+  function syncSlidersFromState() {
+    rngFp.value = state.Fp;
+    rngH.value = state.h;
+    rngFr.value = state.Fr;
+    rngBr.value = state.br;
+    rngBm.value = state.bm;
+
+    document.getElementById('valFp').textContent = `${state.Fp} N`;
+    document.getElementById('valH').textContent = `${state.h} cm`;
+    document.getElementById('valFr').textContent = `${state.Fr} N`;
+    document.getElementById('valBr').textContent = `${fmt(state.br, 2)} m`;
+    document.getElementById('valBm').textContent = `${fmt(state.bm, 2)} m`;
+
+    document.querySelectorAll('.sys-btn').forEach(b => b.classList.toggle('active', b.dataset.sys === state.sys));
+    const isPiano = state.sys === 'piano';
+    document.getElementById('pianoControls').hidden = !isPiano;
+    document.getElementById('levaControls').hidden = isPiano;
+
+    // Labels & symbolic formulas (formulas only, no numbers)
+    const formulaBar = document.getElementById('verifyFormulaBar');
+    if (isPiano) {
+      document.getElementById('lblA').innerHTML = '<i>F</i><sub>∥</sub> (N)';
+      document.getElementById('lblB').innerHTML = '<i>F</i><sub>⊥</sub> (N)';
+      document.getElementById('lblC').innerHTML = 'Pendenza <i>h</i>/<i>l</i>';
+      formulaBar.innerHTML = '<strong>📐 Formule:</strong> <span>$F_\\parallel = F_p \\cdot \\dfrac{h}{l}$</span> <span>$F_\\perp = \\sqrt{F_p^2 - F_\\parallel^2}$</span> <span>$\\text{Pendenza} = \\dfrac{h}{l}$</span>';
+    } else {
+      document.getElementById('lblA').innerHTML = '<i>M</i><sub>R</sub> = <i>F</i><sub>R</sub>·<i>b</i><sub>R</sub> (N·m)';
+      document.getElementById('lblB').innerHTML = '<i>F</i><sub>M</sub> (N)';
+      document.getElementById('lblC').innerHTML = 'Vantaggio <i>V</i>';
+      formulaBar.innerHTML = '<strong>📐 Formule:</strong> <span>$M_R = F_R \\cdot b_R$</span> <span>$F_M = \\dfrac{F_R \\cdot b_R}{b_M}$</span> <span>$V = \\dfrac{b_M}{b_R}$</span>';
+    }
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(formulaBar, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+    }
+
+    updateSetupChips();
+    updateHud();
+    if (state.teacherUnlocked) updateTeacherHint();
+  }
+
+  function updateSetupChips() {
+    const m = MISSIONS[state.missionIdx];
+    const wrap = document.getElementById('setupChecklistWrap');
+    const chips = document.getElementById('setupChips');
+    if (!m || !m.sys) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+
+    const sysNames = { piano: 'Piano Inclinato', leva1: 'Leva 1° Gen.', leva2: 'Leva 2° Gen.', leva3: 'Leva 3° Gen.' };
+    const checks = [{ label: `Sistema: ${sysNames[m.sys]}`, ok: state.sys === m.sys }];
+    if (m.sys === 'piano') {
+      checks.push({ label: `<i>F</i><sub>p</sub> = ${m.Fp} N`, ok: state.Fp === m.Fp });
+      checks.push({ label: `<i>h</i> = ${m.h} cm`, ok: state.h === m.h });
+    } else {
+      checks.push({ label: `<i>F</i><sub>R</sub> = ${m.Fr} N`, ok: state.Fr === m.Fr });
+      checks.push({ label: `<i>b</i><sub>R</sub> = ${fmt(m.br, 2)} m`, ok: Math.abs(state.br - m.br) < 0.01 });
+      checks.push({ label: `<i>b</i><sub>M</sub> = ${fmt(m.bm, 2)} m`, ok: Math.abs(state.bm - m.bm) < 0.01 });
+    }
+    chips.innerHTML = checks.map(c => `<span class="s-chip ${c.ok ? 'ok' : ''}">${c.ok ? '✓' : '•'} ${c.label}</span>`).join('');
+  }
+
+  function updateHud() {
+    const res = computePhysics();
+    if (res.isPiano) {
+      document.getElementById('hud1').textContent = `F_p = ${state.Fp} N`;
+      document.getElementById('hud2').textContent = `l = 100 cm · h = ${state.h} cm`;
+      document.getElementById('hud3').textContent = state.finished
+        ? `F_∥ = ${fmt(res.Fpar, 1)} N · F_⊥ = ${fmt(res.Fperp, 1)} N`
+        : 'Premi ▶ Verifica Equilibrio';
+    } else {
+      document.getElementById('hud1').textContent = `F_R = ${state.Fr} N · b_R = ${fmt(state.br, 2)} m`;
+      document.getElementById('hud2').textContent = `b_M = ${fmt(state.bm, 2)} m`;
+      document.getElementById('hud3').textContent = state.finished
+        ? `F_M = ${fmt(res.Fm, 1)} N · M_tot = 0 N·m`
+        : 'Premi ▶ Verifica Equilibrio';
+    }
+  }
+
+  function resetSimulationState() {
+    state.running = false;
+    state.finished = false;
+    state.animT = 0;
+    btnVerifySave.disabled = true;
+    verifyFeedback.textContent = '';
+    verifyFeedback.className = 'verify-feedback';
+    document.getElementById('hudPhase').textContent = 'Pronto';
+    document.getElementById('verifyFormulaHint').textContent = 'Prima premi Verifica Equilibrio →';
+    updateHud();
+  }
+
+  /* ── MISSIONS ── */
+  function renderMissionPills() {
+    const container = document.getElementById('missionPills');
+    const doneIds = new Set(state.trials.map(t => t.missionId));
+    container.innerHTML = MISSIONS.map((m, idx) => {
+      const isDemo = m.id === 'demo';
+      const isDone = doneIds.has(m.id);
+      const cls = ['m-pill', idx === state.missionIdx ? 'active' : '', isDone ? 'done' : '', isDemo ? 'demo-pill' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-idx="${idx}">${isDone ? '✓ ' : ''}${m.pill}</button>`;
+    }).join('');
+    container.querySelectorAll('.m-pill').forEach(b => {
+      b.addEventListener('click', () => selectMission(Number(b.dataset.idx)));
+    });
+    const completedCount = MISSIONS.filter(m => m.id.startsWith('p') && doneIds.has(m.id)).length;
+    document.getElementById('progressPill').textContent = `Prove: ${completedCount} / 10`;
+    document.getElementById('tabTrialCount').textContent = String(state.trials.length);
+  }
+
+  function selectMission(idx) {
+    if (state.demoRunning) stopDemo();
+    state.missionIdx = idx;
+    const m = MISSIONS[idx];
+    document.getElementById('missionTitle').textContent = m.title;
+    document.getElementById('missionText').textContent = m.desc;
+    document.getElementById('btnStartDemo').hidden = m.id !== 'demo';
+
+    if (m.id.startsWith('p')) {
+      // Valori neutri non corrispondenti così gli studenti impostano tutto da zero
+      state.sys = m.sys === 'piano' ? 'leva1' : 'piano';
+      state.Fp = 30; state.h = 35;
+      state.Fr = 25; state.br = 0.45; state.bm = 0.75;
+    }
+
+    inpA.value = ''; inpB.value = ''; inpC.value = ''; selClass.value = '';
+    resetSimulationState();
+    syncSlidersFromState();
+    renderMissionPills();
+  }
+
+  /* ── CONTROLS ── */
+  document.querySelectorAll('.sys-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.sys = b.dataset.sys;
+      resetSimulationState();
+      syncSlidersFromState();
+    });
+  });
+
+  rngFp.addEventListener('input', () => { state.Fp = Number(rngFp.value); resetSimulationState(); syncSlidersFromState(); });
+  rngH.addEventListener('input', () => { state.h = Number(rngH.value); resetSimulationState(); syncSlidersFromState(); });
+  rngFr.addEventListener('input', () => { state.Fr = Number(rngFr.value); resetSimulationState(); syncSlidersFromState(); });
+  rngBr.addEventListener('input', () => { state.br = Number(rngBr.value); resetSimulationState(); syncSlidersFromState(); });
+  rngBm.addEventListener('input', () => { state.bm = Number(rngBm.value); resetSimulationState(); syncSlidersFromState(); });
+
+  document.getElementById('btnResetSim').addEventListener('click', resetSimulationState);
+
+  function startEquilibrium() {
+    resetSimulationState();
+    state.running = true;
+    document.getElementById('hudPhase').textContent = 'Analisi equilibrio…';
+  }
+  document.getElementById('btnRunSim').addEventListener('click', startEquilibrium);
+
+  /* ── VERIFICATION & RECORDING ── */
+  btnVerifySave.addEventListener('click', () => {
+    const res = computePhysics();
+    const uA = parseIt(inpA.value);
+    const uB = parseIt(inpB.value);
+    const uC = parseIt(inpC.value);
+    const uSel = selClass.value;
+
+    if ([uA, uB, uC].some(Number.isNaN) || !uSel) {
+      verifyFeedback.textContent = '⚠️ Compila tutti e 4 i campi di verifica!';
+      verifyFeedback.className = 'verify-feedback err';
+      return;
+    }
+
+    let okA, okB, okC, okSel;
+    if (res.isPiano) {
+      okA = Math.abs(uA - res.Fpar) <= Math.max(0.6, res.Fpar * 0.03);
+      okB = Math.abs(uB - res.Fperp) <= Math.max(0.8, res.Fperp * 0.03);
+      okC = Math.abs(uC - res.slope) <= 0.02;
+      okSel = uSel === 'eq_piano';
+    } else {
+      okA = Math.abs(uA - res.Mr) <= Math.max(0.5, res.Mr * 0.03);
+      okB = Math.abs(uB - res.Fm) <= Math.max(0.8, res.Fm * 0.03);
+      okC = Math.abs(uC - res.V) <= 0.05;
+      okSel = uSel === res.cls;
+    }
+
+    if (!okA || !okB || !okC || !okSel) {
+      const errs = [];
+      if (!okA) errs.push(res.isPiano ? 'F_∥' : 'M_R');
+      if (!okB) errs.push(res.isPiano ? 'F_⊥' : 'F_M');
+      if (!okC) errs.push(res.isPiano ? 'pendenza h/l' : 'vantaggio V');
+      if (!okSel) errs.push('classificazione');
+      verifyFeedback.textContent = `❌ Controlla: ${errs.join(', ')}.`;
+      verifyFeedback.className = 'verify-feedback err';
+      return;
+    }
+
+    const m = MISSIONS[state.missionIdx];
+    if (m.id === 'demo') {
+      verifyFeedback.textContent = '✅ Demo verificata! Ora seleziona la Prova 1 in alto.';
+      verifyFeedback.className = 'verify-feedback ok';
+      return;
+    }
+
+    if (m.id.startsWith('p')) {
+      const setupOk = state.sys === m.sys && (m.sys === 'piano'
+        ? (state.Fp === m.Fp && state.h === m.h)
+        : (state.Fr === m.Fr && Math.abs(state.br - m.br) < 0.01 && Math.abs(state.bm - m.bm) < 0.01));
+      if (!setupOk) {
+        verifyFeedback.textContent = '⚠️ I parametri impostati non corrispondono a questa Prova! Controlla i chip verdi.';
+        verifyFeedback.className = 'verify-feedback err';
+        return;
+      }
+    }
+
+    const sysLabels = { piano: 'Piano Inclinato', leva1: 'Leva 1° Gen.', leva2: 'Leva 2° Gen.', leva3: 'Leva 3° Gen.' };
+    const clsLabels = { eq_piano: 'Equilibrio (F_E = F_∥)', vant: 'Vantaggiosa', svant: 'Svantaggiosa', indiff: 'Indifferente' };
+
+    const trialObj = res.isPiano ? {
+      missionId: m.id,
+      label: m.id.startsWith('p') ? m.pill : 'Libera',
+      sys: state.sys,
+      sysLabel: sysLabels[state.sys],
+      col1: `${state.Fp} N`,
+      col2: `${state.h} cm`,
+      col3: `${L_PIANO} cm`,
+      col4: `${fmt(res.Fpar, 1)} N`,
+      col5: `${fmt(res.Fperp, 1)} N`,
+      col6: fmt(res.slope, 2),
+      outcome: clsLabels.eq_piano,
+      numFpar: res.Fpar, numSlope: res.slope,
+      numFm: null, numBm: null
+    } : {
+      missionId: m.id,
+      label: m.id.startsWith('p') ? m.pill : 'Libera',
+      sys: state.sys,
+      sysLabel: sysLabels[state.sys],
+      col1: `${state.Fr} N`,
+      col2: `${fmt(state.br, 2)} m`,
+      col3: `${fmt(state.bm, 2)} m`,
+      col4: `${fmt(res.Mr, 1)} N·m`,
+      col5: `${fmt(res.Fm, 1)} N`,
+      col6: fmt(res.V, 2),
+      outcome: clsLabels[res.cls],
+      numFpar: null, numSlope: null,
+      numFm: res.Fm, numBm: state.bm
+    };
+
+    const existingIdx = m.id.startsWith('p') ? state.trials.findIndex(t => t.missionId === m.id) : -1;
+    if (existingIdx >= 0) state.trials[existingIdx] = trialObj;
+    else state.trials.push(trialObj);
+
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.trials)); } catch (_) {}
+    renderDataTable();
+    renderMissionPills();
+    verifyFeedback.textContent = `✅ ${trialObj.label} verificata e salvata nella Tabella Dati!`;
+    verifyFeedback.className = 'verify-feedback ok';
+
+    const doneIds = new Set(state.trials.map(t => t.missionId));
+    const allTenDone = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'].every(id => doneIds.has(id));
+    if (allTenDone && m.id === 'p10') document.getElementById('completeDialog').showModal();
+  });
+
+  /* ── DATA TABLE & META ── */
+  const metaName = document.getElementById('metaName');
+  const metaClass = document.getElementById('metaClass');
+  const metaDate = document.getElementById('metaDate');
+
+  function loadMeta() {
+    try {
+      const m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+      if (m.name) metaName.value = m.name;
+      if (m.cls) metaClass.value = m.cls;
+      metaDate.value = m.date || new Date().toISOString().slice(0, 10);
+    } catch (_) {
+      metaDate.value = new Date().toISOString().slice(0, 10);
+    }
+    updateMetaSummary();
+  }
+  function saveMeta() {
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify({ name: metaName.value, cls: metaClass.value, date: metaDate.value }));
+    } catch (_) {}
+    updateMetaSummary();
+  }
+  function updateMetaSummary() {
+    document.getElementById('printMetaSummary').textContent = [metaName.value.trim(), metaClass.value.trim(), metaDate.value].filter(Boolean).join(' • ');
+  }
+  [metaName, metaClass, metaDate].forEach(el => el.addEventListener('input', saveMeta));
+
+  function renderDataTable() {
+    const tbody = document.getElementById('dataTableBody');
+    if (!state.trials.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="color:var(--text-muted); padding:14px;">Nessuna prova registrata. Completa le prove nel tab Laboratorio.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.trials.map(t => `
+      <tr>
+        <td><strong>${t.label}</strong></td>
+        <td>${t.sysLabel}</td>
+        <td class="mono">${t.col1}</td>
+        <td class="mono">${t.col2}</td>
+        <td class="mono">${t.col3}</td>
+        <td class="mono">${t.col4}</td>
+        <td class="mono">${t.col5}</td>
+        <td class="mono">${t.col6}</td>
+        <td>${t.outcome}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('btnPrintData').addEventListener('click', () => window.print());
+  document.getElementById('btnClearData').addEventListener('click', () => {
+    if (!confirm('Vuoi cancellare tutte le prove salvate nella tabella?')) return;
+    state.trials = [];
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    renderDataTable();
+    renderMissionPills();
+  });
+
+  document.getElementById('btnDlgClose').addEventListener('click', () => {
+    document.getElementById('completeDialog').close();
+    selectMission(MISSIONS.length - 1);
+  });
+  document.getElementById('btnDlgGoData').addEventListener('click', () => {
+    document.getElementById('completeDialog').close();
+    switchTab('tab-dati');
+  });
+
+  /* ── ESERCIZIO 0: DEMO ANIMATA CON CURSORE VIOLA ── */
+  const simCursor = document.getElementById('simCursor');
+  let demoTimers = [];
+
+  function stopDemo() {
+    state.demoRunning = false;
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    simCursor.classList.remove('visible', 'clicking');
+    document.getElementById('demoBanner').hidden = true;
+  }
+
+  function moveCursorTo(el, delay, cb) {
+    const id = setTimeout(() => {
+      if (!state.demoRunning || !el) return;
+      const r = el.getBoundingClientRect();
+      simCursor.style.left = (r.left + r.width / 2) + 'px';
+      simCursor.style.top = (r.top + r.height / 2) + 'px';
+      simCursor.classList.add('visible');
+      const id2 = setTimeout(() => {
+        if (!state.demoRunning) return;
+        simCursor.classList.add('clicking');
+        setTimeout(() => simCursor.classList.remove('clicking'), 150);
+        if (cb) cb();
+      }, 480);
+      demoTimers.push(id2);
+    }, delay);
+    demoTimers.push(id);
+  }
+
+  document.getElementById('btnStartDemo').addEventListener('click', () => {
+    selectMission(0);
+    state.sys = 'leva1';
+    state.Fp = 30;
+    state.h = 30;
+    resetSimulationState();
+    syncSlidersFromState();
+
+    state.demoRunning = true;
+    document.getElementById('demoBanner').hidden = false;
+    const statusEl = document.getElementById('demoStatusText');
+    statusEl.textContent = 'Demo (1/3): selezione Piano Inclinato…';
+
+    const btnPiano = document.querySelector('.sys-btn[data-sys="piano"]');
+    moveCursorTo(btnPiano, 300, () => {
+      state.sys = 'piano';
+      resetSimulationState();
+      syncSlidersFromState();
+      statusEl.textContent = 'Demo (1/3): impostazione F_p = 50 N e h = 60 cm…';
+    });
+    moveCursorTo(rngFp, 1150, () => {
+      state.Fp = 50;
+      resetSimulationState();
+      syncSlidersFromState();
+    });
+    moveCursorTo(rngH, 2000, () => {
+      state.h = 60;
+      resetSimulationState();
+      syncSlidersFromState();
+      statusEl.textContent = 'Demo (2/3): verifica equilibrio sul piano…';
+    });
+    moveCursorTo(document.getElementById('btnRunSim'), 2850, () => {
+      startEquilibrium();
+    });
+    moveCursorTo(inpA, 5000, () => {
+      inpA.value = '30,0';
+      statusEl.textContent = 'Demo (3/3): inserimento calcoli e verifica finale…';
+    });
+    moveCursorTo(inpB, 5750, () => { inpB.value = '40,0'; });
+    moveCursorTo(inpC, 6500, () => { inpC.value = '0,60'; });
+    moveCursorTo(selClass, 7250, () => { selClass.value = 'eq_piano'; });
+    moveCursorTo(btnVerifySave, 8050, () => {
+      btnVerifySave.click();
+      statusEl.textContent = 'Demo completata! Ora seleziona Prova 1 in alto.';
+      setTimeout(() => stopDemo(), 1400);
+    });
+  });
+  document.getElementById('btnStopDemo').addEventListener('click', stopDemo);
+
+  /* ── CANVAS RENDERING (HiDPI 60 FPS) ── */
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, label) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 8 * Math.cos(ang - 0.42), y2 - 8 * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - 8 * Math.cos(ang + 0.42), y2 - 8 * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x2 + 12 * Math.cos(ang), y2 + 12 * Math.sin(ang) + 3);
+    }
+    ctx.restore();
+  }
+
+  function drawScene() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const dark = document.body.classList.contains('dark-mode');
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    const textCol = dark ? '#f8fafc' : '#0f172a';
+    const mutedCol = dark ? '#94a3b8' : '#475569';
+    const res = computePhysics();
+    const k = state.finished ? 1 : (state.running ? state.animT : 0);
+
+    // Split left apparatus (58%) & right chart (42%)
+    const leftW = w * 0.56;
+    const gx = leftW + 22;
+    const gw = Math.max(100, w - gx - 16);
+    const gy = 26;
+    const gh = Math.max(100, h - 56);
+
+    if (res.isPiano) {
+      // Inclined plane triangle
+      const basePx = Math.min(leftW - 60, 230);
+      const slope = state.h / L_PIANO;
+      const sinA = slope;
+      const cosA = Math.sqrt(1 - sinA * sinA);
+      const bLen = basePx * cosA;
+      const hLen = basePx * sinA;
+      const ox = 36;
+      const oy = h - 26;
+
+      ctx.fillStyle = dark ? 'rgba(56,189,248,0.12)' : 'rgba(2,132,199,0.10)';
+      ctx.strokeStyle = textCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + bLen, oy);
+      ctx.lineTo(ox + bLen, oy - hLen);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = 'bold 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`h=${state.h}cm`, ox + bLen + 6, oy - hLen / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText(`l=100cm`, ox + bLen / 2 - 14, oy - hLen / 2 - 8);
+
+      // Block on ramp
+      const midX = ox + bLen * 0.52;
+      const midY = oy - hLen * 0.52;
+      const ang = Math.atan2(-hLen, bLen);
+
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(-18, -22, 36, 22);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-18, -22, 36, 22);
+      ctx.restore();
+
+      const cx = midX + 11 * Math.sin(-ang);
+      const cy = midY - 11 * Math.cos(-ang);
+      const scaleF = 0.72;
+      // F_p vertical
+      drawArrow(cx, cy, cx, cy + state.Fp * scaleF, '#dc2626', 'Fp');
+      if (k > 0.05) {
+        // F_par down ramp
+        drawArrow(cx, cy, cx - res.Fpar * scaleF * cosA * k, cy + res.Fpar * scaleF * sinA * k, '#ea580c', 'F∥');
+        // F_perp into ramp
+        drawArrow(cx, cy, cx + res.Fperp * scaleF * sinA * k, cy + res.Fperp * scaleF * cosA * k, '#2563eb', 'F⊥');
+        // F_V normal up
+        drawArrow(cx, cy, cx - res.Fperp * scaleF * sinA * k, cy - res.Fperp * scaleF * cosA * k, '#16a34a', 'Fv');
+        // F_E dynamometer up ramp
+        drawArrow(cx, cy, cx + res.Fpar * scaleF * cosA * k, cy - res.Fpar * scaleF * sinA * k, '#7c3aed', 'Fe');
+      }
+
+      // Right mini-graph: F_par vs h/l
+      if (gw > 90) {
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+        ctx.fillStyle = textCol;
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Grafico F∥ – (h/l)', gx + 4, gy - 6);
+
+        const maxFp = 120;
+        const tEnd = Math.min(1.0, maxFp / state.Fp);
+        ctx.beginPath();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        ctx.moveTo(gx, gy + gh);
+        ctx.lineTo(gx + tEnd * gw, gy + gh - (state.Fp * tEnd / maxFp) * gh);
+        ctx.stroke();
+
+        const px = gx + res.slope * gw;
+        const py = gy + gh - (res.Fpar / maxFp) * gh;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ea580c';
+        ctx.fill();
+      }
+    } else {
+      // Lever drawing
+      const beamY = h * 0.48;
+      const beamX1 = 34;
+      const beamX2 = leftW - 22;
+      const beamLen = beamX2 - beamX1;
+
+      // Map positions (0..1 m) depending on lever genus
+      let posF = 0.5, posR = 0.15, posM = 0.85;
+      if (state.sys === 'leva1') {
+        const tot = state.br + state.bm;
+        posF = state.br / tot;
+        posR = 0.05;
+        posM = 0.95;
+      } else if (state.sys === 'leva2') {
+        posF = 0.08;
+        const maxB = Math.max(state.br, state.bm, 0.2);
+        posR = 0.08 + (state.br / maxB) * 0.82;
+        posM = 0.08 + (state.bm / maxB) * 0.82;
+      } else {
+        posF = 0.08;
+        const maxB = Math.max(state.br, state.bm, 0.2);
+        posM = 0.08 + (state.bm / maxB) * 0.82;
+        posR = 0.08 + (state.br / maxB) * 0.82;
+      }
+
+      const fx = beamX1 + posF * beamLen;
+      const rx = beamX1 + posR * beamLen;
+      const mx = beamX1 + posM * beamLen;
+
+      // Tilt settles to 0 at equilibrium
+      const tilt = state.finished ? 0 : (state.running ? (1 - k) * -0.14 : -0.14);
+
+      ctx.save();
+      ctx.translate(fx, beamY);
+      ctx.rotate(tilt);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(beamX1 - fx, -4, beamLen, 8);
+      ctx.restore();
+
+      // Fulcrum triangle
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(fx, beamY + 4);
+      ctx.lineTo(fx - 12, beamY + 24);
+      ctx.lineTo(fx + 12, beamY + 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = textCol;
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('O', fx, beamY + 36);
+
+      // Forces Fr (down) & Fm (down for leva1, up for leva2/3)
+      const ry = beamY + (rx - fx) * Math.sin(tilt);
+      const my = beamY + (mx - fx) * Math.sin(tilt);
+      drawArrow(rx, ry, rx, ry + Math.min(68, state.Fr * 0.7), '#dc2626', `Fr=${state.Fr}N`);
+
+      if (k > 0.05) {
+        const dirM = state.sys === 'leva1' ? 1 : -1;
+        const lenM = Math.min(68, res.Fm * 0.7) * k;
+        drawArrow(mx, my, mx, my + dirM * lenM, '#16a34a', `Fm=${fmt(res.Fm, 1)}N`);
+      }
+
+      // Right mini-graph: Fm vs bm (hyperbola)
+      if (gw > 90) {
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+        ctx.fillStyle = textCol;
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Grafico Fm – bm (Iperbole)', gx + 4, gy - 6);
+
+        const maxFm = 150;
+        ctx.beginPath();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        let started = false;
+        for (let b = 0.15; b <= 1.0; b += 0.04) {
+          const fVal = res.Mr / b;
+          if (fVal > maxFm) continue;
+          const px = gx + b * gw;
+          const py = gy + gh - (fVal / maxFm) * gh;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const px = gx + state.bm * gw;
+        const py = gy + gh - Math.min(1, res.Fm / maxFm) * gh;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#16a34a';
+        ctx.fill();
+      }
+    }
+  }
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state.running) {
+      state.animT = Math.min(1, state.animT + dt * 0.75);
+      if (state.animT >= 1) {
+        state.running = false;
+        state.finished = true;
+        btnVerifySave.disabled = false;
+        document.getElementById('hudPhase').textContent = 'Equilibrio verificato — Inserisci i calcoli';
+        document.getElementById('verifyFormulaHint').textContent = 'Inserisci i risultati e verifica ✔';
+        updateHud();
+      }
+    }
+    drawScene();
+    requestAnimationFrame(tick);
+  }
+
+  /* ── INIT ── */
+  loadMeta();
+  renderDataTable();
+  selectMission(0);
+  resizeCanvas();
+  requestAnimationFrame(tick);
+
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+})();
+</script>
+</body>
+</html>
