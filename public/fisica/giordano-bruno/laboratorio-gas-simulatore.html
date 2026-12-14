@@ -1076,8 +1076,8 @@ dialog.complete-dialog::backdrop {
 </main>
 
 <!-- CURSORE SIMULATO PER ESERCIZIO 0 -->
-<svg class="sim-cursor" id="simCursor" viewBox="0 0 24 24" aria-hidden="true">
-  <path d="M4 2 L4 20 L9 15 L13 22 L15.5 20.8 L11.5 14 L18 14 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.6"/>
+<svg class="sim-cursor" id="simCursor" viewBox="0 0 24 24" aria-hidden="true" style="width:28px; height:28px; filter:drop-shadow(0 2px 6px rgba(124,58,237,0.55));">
+  <path d="M4 2 L4 20 L9 15 L13 22 L15.5 20.8 L11.5 14 L18 14 Z" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/>
 </svg>
 
 <!-- DIALOG COMPLETAMENTO 6 PROVE -->
@@ -1714,23 +1714,62 @@ dialog.complete-dialog::backdrop {
 
   document.getElementById('btnStartDemo').addEventListener('click', () => {
     selectMission(0);
+    // Parti da valori neutri per mostrare anche la configurazione iniziale passo-passo
+    state.law = 'isobara';
+    state.ti = 0;
+    state.pi = 1.50;
+    state.Vi = 4.00;
+    state.Vf_target = 5.00;
+    resetSimulationState();
+    syncSlidersFromState();
+
     state.demoRunning = true;
     document.getElementById('demoBanner').hidden = false;
-    document.getElementById('demoStatusText').textContent = 'Demo: avvio compressione isoterma (6,00 L → 3,00 L)…';
+    const statusEl = document.getElementById('demoStatusText');
+    statusEl.textContent = 'Demo (1/3): scelta della trasformazione Isoterma…';
 
-    moveCursorTo(document.getElementById('btnRunSim'), 300, () => {
+    const btnIso = document.querySelector('.law-btn[data-law="isoterma"]');
+    moveCursorTo(btnIso, 300, () => {
+      state.law = 'isoterma';
+      resetSimulationState();
+      syncSlidersFromState();
+      statusEl.textContent = 'Demo (1/3): impostazione t_i = 27 °C, p_i = 1,00 atm…';
+    });
+    moveCursorTo(rngTi, 1150, () => {
+      state.ti = 27;
+      resetSimulationState();
+      syncSlidersFromState();
+    });
+    moveCursorTo(rngPi, 1950, () => {
+      state.pi = 1.00;
+      resetSimulationState();
+      syncSlidersFromState();
+      statusEl.textContent = 'Demo (1/3): impostazione V_i = 6,00 L e V_f = 3,00 L…';
+    });
+    moveCursorTo(rngVi, 2750, () => {
+      state.Vi = 6.00;
+      resetSimulationState();
+      syncSlidersFromState();
+    });
+    moveCursorTo(rngVf, 3550, () => {
+      state.Vf_target = 3.00;
+      resetSimulationState();
+      syncSlidersFromState();
+      statusEl.textContent = 'Demo (2/3): avvio trasformazione isoterma…';
+    });
+    moveCursorTo(document.getElementById('btnRunSim'), 4400, () => {
       startTransformation();
     });
-    moveCursorTo(inpTf, 2700, () => {
+    moveCursorTo(inpTf, 6900, () => {
       inpTf.value = '300';
-      document.getElementById('demoStatusText').textContent = 'Demo: inserimento T_f = 300 K, p_f = 2,00 atm, p·V = 6,00…';
+      statusEl.textContent = 'Demo (3/3): inserimento calcoli e verifica finale…';
     });
-    moveCursorTo(inpUnknown, 3500, () => { inpUnknown.value = '2,00'; });
-    moveCursorTo(inpConst, 4200, () => { inpConst.value = '6,00'; });
-    moveCursorTo(selProp, 4900, () => { selProp.value = 'inv_pv'; });
-    moveCursorTo(btnVerifySave, 5700, () => {
+    moveCursorTo(inpUnknown, 7700, () => { inpUnknown.value = '2,00'; });
+    moveCursorTo(inpConst, 8450, () => { inpConst.value = '6,00'; });
+    moveCursorTo(selProp, 9150, () => { selProp.value = 'inv_pv'; });
+    moveCursorTo(btnVerifySave, 9950, () => {
       btnVerifySave.click();
-      document.getElementById('demoStatusText').textContent = 'Demo completata! Ora seleziona Prova 1 in alto.';
+      statusEl.textContent = 'Demo completata! Ora seleziona Prova 1 in alto.';
       setTimeout(() => stopDemo(), 1400);
     });
   });
