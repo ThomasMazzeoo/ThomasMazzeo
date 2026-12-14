@@ -79,6 +79,9 @@ body.dark-mode {
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   font-family: var(--font-main);
   background: var(--bg-page);
   color: var(--text-primary);
@@ -105,12 +108,13 @@ html, body {
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-ui);
   box-shadow: var(--shadow-sm);
-  padding: 6px 14px;
+  padding: 5px 10px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .header-left {
@@ -292,7 +296,9 @@ html, body {
 .main-shell {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
 }
@@ -300,6 +306,8 @@ html, body {
 .tab-panel {
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -307,27 +315,33 @@ html, body {
 .lab-grid {
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 8px;
 }
 
 @media (max-width: 959px) {
-  .lab-grid { grid-template-columns: 1fr; }
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .left-col, .right-col {
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .card {
   background: var(--bg-panel);
   border: 1px solid var(--border-ui);
   border-radius: 12px;
-  padding: 9px 12px;
+  padding: 7px 10px;
+  min-width: 0;
+  max-width: 100%;
   box-shadow: var(--shadow-sm);
 }
 
@@ -406,21 +420,23 @@ html, body {
 /* ── CANVAS CARD ── */
 .canvas-card {
   flex: 1 1 auto;
-  min-height: 240px;
+  min-height: 195px;
   display: flex;
   flex-direction: column;
-  padding: 8px 10px;
+  padding: 7px 9px;
 }
 .canvas-wrap {
   position: relative;
   flex: 1 1 auto;
-  min-height: 210px;
+  min-height: 180px;
   border: 1px solid var(--border-light);
   border-radius: 9px;
   background: var(--bg-canvas);
   overflow: hidden;
 }
 #gasCanvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -510,34 +526,37 @@ html, body {
 .ctrl-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   overflow-y: auto;
+  min-width: 0;
 }
 .sec-lbl {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .law-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
 .law-btn {
-  padding: 6px 6px;
+  min-width: 0;
+  padding: 5px 4px;
   border-radius: 8px;
   border: 1.5px solid var(--border-ui);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
+  overflow-wrap: break-word;
 }
 .law-btn.active {
   border-color: var(--accent);
@@ -577,7 +596,9 @@ html, body {
 .slider-head {
   display: flex;
   justify-content: space-between;
-  font-size: 0.78rem;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.76rem;
   font-weight: 700;
 }
 .slider-val {
@@ -1317,9 +1338,9 @@ dialog.complete-dialog::backdrop {
     document.getElementById('rowTf').classList.toggle('disabled', state.law === 'isoterma');
 
     // Update verify labels
-    document.getElementById('lblUnknown').textContent = state.law === 'isobara' ? 'V_f (L)' : 'p_f (atm)';
-    document.getElementById('lblConst').textContent =
-      state.law === 'isoterma' ? 'Costante p·V' : (state.law === 'isobara' ? 'Costante V/T' : 'Costante p/T');
+    document.getElementById('lblUnknown').innerHTML = state.law === 'isobara' ? '<i>V</i><sub>f</sub> (L)' : '<i>p</i><sub>f</sub> (atm)';
+    document.getElementById('lblConst').innerHTML =
+      state.law === 'isoterma' ? 'Costante <i>p</i>·<i>V</i>' : (state.law === 'isobara' ? 'Costante <i>V</i>/<i>T</i>' : 'Costante <i>p</i>/<i>T</i>');
 
     updateSetupChips();
     updateHud();
@@ -1337,14 +1358,14 @@ dialog.complete-dialog::backdrop {
     wrap.hidden = false;
     const checks = [
       { label: `Legge: ${m.law}`, ok: state.law === m.law },
-      { label: `t_i = ${m.ti} °C`, ok: state.ti === m.ti },
-      { label: `p_i = ${fmt(m.pi, 2)} atm`, ok: Math.abs(state.pi - m.pi) < 0.01 },
-      { label: `V_i = ${fmt(m.Vi, 2)} L`, ok: Math.abs(state.Vi - m.Vi) < 0.01 }
+      { label: `<i>t</i><sub>i</sub> = ${m.ti} °C`, ok: state.ti === m.ti },
+      { label: `<i>p</i><sub>i</sub> = ${fmt(m.pi, 2)} atm`, ok: Math.abs(state.pi - m.pi) < 0.01 },
+      { label: `<i>V</i><sub>i</sub> = ${fmt(m.Vi, 2)} L`, ok: Math.abs(state.Vi - m.Vi) < 0.01 }
     ];
     if (m.law === 'isoterma') {
-      checks.push({ label: `V_f = ${fmt(m.Vf, 2)} L`, ok: Math.abs(state.Vf_target - m.Vf) < 0.01 });
+      checks.push({ label: `<i>V</i><sub>f</sub> = ${fmt(m.Vf, 2)} L`, ok: Math.abs(state.Vf_target - m.Vf) < 0.01 });
     } else {
-      checks.push({ label: `t_f = ${m.tf} °C`, ok: state.tf_target === m.tf });
+      checks.push({ label: `<i>t</i><sub>f</sub> = ${m.tf} °C`, ok: state.tf_target === m.tf });
     }
     chips.innerHTML = checks.map(c => `<span class="s-chip ${c.ok ? 'ok' : ''}">${c.ok ? '✓' : '•'} ${c.label}</span>`).join('');
   }
@@ -1683,10 +1704,13 @@ dialog.complete-dialog::backdrop {
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+    canvas.height = Math.max(180, Math.floor(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+  }
 
   function tempColor(tC) {
     if (tC <= 0) return '#0284c7';
@@ -1699,7 +1723,10 @@ dialog.complete-dialog::backdrop {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     const dark = document.body.classList.contains('dark-mode');
-    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
 
     const textCol = dark ? '#f8fafc' : '#0f172a';
     const mutedCol = dark ? '#94a3b8' : '#475569';
@@ -1708,8 +1735,8 @@ dialog.complete-dialog::backdrop {
     // Left: Cylinder & Piston
     const cylX = Math.max(54, w * 0.12);
     const cylW = Math.min(180, w * 0.28);
-    const cylBottom = h - 34;
-    const cylMaxH = Math.max(120, h - 84);
+    const cylBottom = h - 26;
+    const cylMaxH = Math.max(105, h - 68);
     const cylTop = cylBottom - cylMaxH;
 
     // Volume -> Piston height (10 L = full height)
@@ -1720,13 +1747,14 @@ dialog.complete-dialog::backdrop {
     // Water bath for Isoterma
     if (state.law === 'isoterma') {
       ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
-      ctx.fillRect(cylX - 18, cylBottom - cylMaxH * 0.68, cylW + 36, cylMaxH * 0.68 + 8);
+      ctx.fillRect(cylX - 18, cylBottom - cylMaxH * 0.68, cylW + 36, cylMaxH * 0.68 + 4);
       ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 1.2;
-      ctx.strokeRect(cylX - 18, cylBottom - cylMaxH * 0.68, cylW + 36, cylMaxH * 0.68 + 8);
+      ctx.strokeRect(cylX - 18, cylBottom - cylMaxH * 0.68, cylW + 36, cylMaxH * 0.68 + 4);
       ctx.fillStyle = '#0284c7';
       ctx.font = 'bold 10px Inter, sans-serif';
-      ctx.fillText('Bagnomaria T=cost', cylX - 16, cylBottom + 18);
+      ctx.textAlign = 'left';
+      ctx.fillText('Bagnomaria T=cost', cylX - 16, cylBottom + 16);
     }
 
     // Gas background tint
