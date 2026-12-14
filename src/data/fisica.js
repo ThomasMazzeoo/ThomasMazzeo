@@ -76,7 +76,7 @@ export const fisicaMateria = {
               "topics": [
                 {
                   "title": "📋 Istruzioni Passo-Passo: Come svolgere il Laboratorio sui Gas (Leggi prima di iniziare)",
-                  "desc": "Guida chiara in 5 fasi per le classi seconde: demo guidata Esercizio 0, svolgimento e verifica delle 6 prove (Boyle, 1ª e 2ª Gay-Lussac), salvataggio dati grezzi, compilazione Relazione PDF e consegna su Google Classroom.",
+                  "desc": "Guida chiara in 5 fasi per le classi seconde: demo guidata Esercizio 0, svolgimento e verifica delle 10 prove (Boyle, 1ª e 2ª Gay-Lussac), salvataggio dati grezzi, compilazione Relazione PDF e consegna su Google Classroom.",
                   "url": "/fisica/giordano-bruno/istruzioni-lab-gas.html"
                 },
                 {
@@ -86,7 +86,7 @@ export const fisicaMateria = {
                 },
                 {
                   "title": "📄 Relazione di Laboratorio Compilabile: La Temperatura e i Gas (PDF A4)",
-                  "desc": "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema apparato, materiale e strumenti, tabella delle 6 prove (importabile dal simulatore), calcoli guidati, grafici automatici p–V e V–T/p–T e 4 quesiti conclusivi.",
+                  "desc": "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema apparato, materiale e strumenti, tabella delle 10 prove (importabile dal simulatore), calcoli guidati, grafici automatici p–V e V–T/p–T e 4 quesiti conclusivi.",
                   "url": "/fisica/giordano-bruno/relazione-gas.html"
                 }
               ]

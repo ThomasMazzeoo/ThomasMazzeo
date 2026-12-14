@@ -267,12 +267,12 @@ textarea.lined-area {
 .grid-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.74rem;
-  margin-bottom: 6px;
+  font-size: 0.7rem;
+  margin-bottom: 5px;
 }
 .grid-table th, .grid-table td {
   border: 1px solid var(--border);
-  padding: 3px 4px;
+  padding: 2px 3px;
   vertical-align: middle;
 }
 .grid-table th {
@@ -557,7 +557,7 @@ textarea.lined-area {
 
       <div class="chart-box">
         <div style="font-weight:700; font-size:0.73rem; margin-bottom:4px;">
-          Grafici automatici: $p$–$V$ (Isoterma P1–P2) e $V$–$T$ / $p$–$T$ (P3–P6)
+          Grafici automatici: $p$–$V$ (Isoterme) e $V$–$T$ / $p$–$T$ (Gay-Lussac)
         </div>
         <svg id="gasChartSvg" viewBox="0 0 320 155" width="100%" height="145" role="img" aria-label="Grafici automatici delle trasformazioni isoterma, isobara e isocora"></svg>
       </div>
@@ -617,9 +617,9 @@ textarea.lined-area {
     toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
-  /* ── COSTRUZIONE 6 RIGHE TABELLA DATI ── */
+  /* ── COSTRUZIONE 10 RIGHE TABELLA DATI ── */
   const tbody = document.getElementById('reportDataBody');
-  const ROW_COUNT = 6;
+  const ROW_COUNT = 10;
   const COLS = ['law', 'pi', 'vi', 'ti', 'Ti', 'pf', 'vf', 'tf', 'Tf', 'const'];
 
   for (let i = 1; i <= ROW_COUNT; i++) {
@@ -659,9 +659,9 @@ textarea.lined-area {
       <text x="166" y="24" font-size="8" font-weight="700" fill="#334155">V,p</text>
     `;
 
-    // Plot P1, P2 on p-V
-    const colorsPv = ['#2563eb', '#7c3aed'];
-    [1, 2].forEach((row, idx) => {
+    // Plot P1, P2, P7, P8 on p-V
+    const colorsPv = ['#2563eb', '#7c3aed', '#0891b2', '#4f46e5'];
+    [1, 2, 7, 8].forEach((row, idx) => {
       const pi = parseIt(document.getElementById(`r${row}-pi`).value);
       const vi = parseIt(document.getElementById(`r${row}-vi`).value);
       const pf = parseIt(document.getElementById(`r${row}-pf`).value);
@@ -687,12 +687,12 @@ textarea.lined-area {
       }
     });
 
-    // Plot P3..P6 on V-T / p-T
-    const colorsGl = ['#ea580c', '#d97706', '#16a34a', '#0284c7'];
-    [3, 4, 5, 6].forEach((row, idx) => {
+    // Plot P3..P6, P9..P10 on V-T / p-T
+    const colorsGl = ['#ea580c', '#d97706', '#16a34a', '#0284c7', '#be123c', '#0f766e'];
+    [3, 4, 5, 6, 9, 10].forEach((row, idx) => {
       const Ti = parseIt(document.getElementById(`r${row}-Ti`).value);
       const Tf = parseIt(document.getElementById(`r${row}-Tf`).value);
-      const isIsobara = row <= 4;
+      const isIsobara = row === 3 || row === 4 || row === 9;
       const yiVal = parseIt(document.getElementById(`r${row}-${isIsobara ? 'vi' : 'pi'}`).value);
       const yfVal = parseIt(document.getElementById(`r${row}-${isIsobara ? 'vf' : 'pf'}`).value);
       const yScale = isIsobara ? 10 : 3.0;
@@ -820,7 +820,7 @@ textarea.lined-area {
   document.getElementById('print-area').addEventListener('input', (e) => {
     if (e.target && e.target.tagName === 'TEXTAREA') autoResizeTextarea(e.target);
     saveReportState();
-    if (e.target && e.target.id && /^r[1-6]-/.test(e.target.id)) updateGasChart();
+    if (e.target && e.target.id && /^r(?:10|[1-9])-/.test(e.target.id)) updateGasChart();
   });
 
   /* ── IMPORTAZIONE DATI DAL SIMULATORE ── */
