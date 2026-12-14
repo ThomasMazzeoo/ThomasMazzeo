@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relazione di Laboratorio: La Temperatura e i Gas — ISS Giordano Bruno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --navy: #1e3a8a;
+  --navy-light: #eff6ff;
+  --border: #94a3b8;
+  --border-soft: #cbd5e1;
+  --bg-page: #e2e8f0;
+  --bg-sheet: #ffffff;
+  --accent: #0284c7;
+  --success: #16a34a;
+  --warn: #dc2626;
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: var(--ink);
+  line-height: 1.42;
+}
+
+/* ── TOOLBAR SUPERIORE (NON STAMPABILE) ── */
+.action-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.toolbar-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.toolbar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--border-soft);
+  background: #f8fafc;
+  color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); }
+.btn-success { background: var(--success); color: #ffffff; border-color: var(--success); }
+.btn-accent { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.btn-danger { color: var(--warn); background: #fef2f2; border-color: #fecaca; }
+
+/* ── AREA FOGLIO A4 ── */
+.sheet-container {
+  max-width: 210mm;
+  margin: 18px auto 36px;
+  padding: 0 10px;
+}
+
+.a4-sheet {
+  background: var(--bg-sheet);
+  padding: 11mm 13mm;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  border-radius: 4px;
+}
+
+.page-break {
+  height: 1px;
+  border-top: 2px dashed #cbd5e1;
+  margin: 16px 0;
+  page-break-before: always;
+  break-before: page;
+}
+
+/* ── INTESTAZIONE SCHEDA ── */
+.report-header-box {
+  border: 1.5px solid var(--navy);
+  border-radius: 4px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+}
+
+.report-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--navy);
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.report-main-title {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.report-objective {
+  margin: 0 0 7px;
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+}
+
+.meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.meta-table td {
+  padding: 3px 6px 3px 0;
+}
+.meta-inline-input {
+  width: 65%;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  background: #f8fafc;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 1px 4px;
+}
+.meta-inline-input.required-error {
+  border-bottom: 2px solid var(--warn);
+  background: #fef2f2;
+}
+
+.sec-heading {
+  margin: 10px 0 5px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1.5px solid var(--navy);
+  padding-bottom: 2px;
+}
+
+.theory-recall {
+  background: var(--navy-light);
+  border-left: 3.5px solid var(--navy);
+  padding: 6px 10px;
+  font-size: 0.77rem;
+  margin-bottom: 7px;
+  border-radius: 0 4px 4px 0;
+}
+
+.apparatus-box {
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  padding: 5px 8px;
+  margin-bottom: 7px;
+  text-align: center;
+}
+.apparatus-caption {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 5px 0 3px;
+}
+.sub-hint {
+  font-weight: 400;
+  color: var(--ink-muted);
+  font-size: 0.73rem;
+}
+
+textarea.lined-area {
+  width: 100%;
+  min-height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink);
+  background: #f8fafc;
+  resize: vertical;
+}
+
+.pdf-text-mirror {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink);
+  background: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pdf-input-mirror {
+  display: inline-block;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  padding: 1px 3px;
+  color: var(--ink);
+  background: transparent;
+}
+.print-hidden-source { display: none !important; }
+
+/* ── TABELLE ── */
+.grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  margin-bottom: 6px;
+}
+.grid-table th, .grid-table td {
+  border: 1px solid var(--border);
+  padding: 3px 4px;
+  vertical-align: middle;
+}
+.grid-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+  color: var(--navy);
+}
+.cell-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.73rem;
+  color: var(--ink);
+  padding: 1px 2px;
+}
+.cell-input.mono {
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.legend-line {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin: 2px 0 5px;
+}
+
+/* ── CALCOLI & GRAFICO ── */
+.calc-chart-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 10px;
+  margin-top: 5px;
+}
+@media (max-width: 720px) {
+  .calc-chart-grid { grid-template-columns: 1fr; }
+}
+.calc-box, .chart-box {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 7px 9px;
+  font-size: 0.74rem;
+}
+.calc-step {
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+.calc-step:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+.inline-num {
+  width: 56px;
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  background: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  padding: 1px 2px;
+}
+
+.conclusion-item { margin-bottom: 5px; }
+.conclusion-item textarea.lined-area { min-height: 40px; }
+
+.sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 7px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 200;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media print {
+  body { background: #ffffff !important; }
+  .no-print { display: none !important; }
+  .sheet-container { max-width: 100%; margin: 0; padding: 0; }
+  .a4-sheet { box-shadow: none; padding: 0; }
+  .page-break { border-top: none; margin: 0; }
+  textarea.lined-area, .inline-num, .meta-inline-input, .cell-input { background: transparent !important; }
+  .conclusion-item, .calc-step, .report-header-box, .apparatus-box, .grid-table tr { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="action-toolbar no-print">
+  <div class="toolbar-left">
+    <a href="/#giordano-bruno-seconde" class="btn">← ISS Giordano Bruno</a>
+    <a href="/fisica/giordano-bruno/laboratorio-gas-simulatore.html" class="btn btn-accent">🔬 Simulatore Gas</a>
+    <div>
+      <div class="toolbar-title">📄 Relazione di Laboratorio — La Temperatura e i Gas (Classi 2ª)</div>
+      <div class="toolbar-sub">Compila online, importa i dati dal simulatore e scarica il PDF per Google Classroom</div>
+    </div>
+  </div>
+  <div class="toolbar-buttons">
+    <button type="button" class="btn btn-accent" id="btnImportSim">📥 Importa Dati dal Simulatore</button>
+    <button type="button" class="btn btn-danger" id="btnResetForm">↺ Azzera</button>
+    <button type="button" class="btn" id="btnPrintSheet">🖨️ Stampa</button>
+    <button type="button" class="btn btn-success" id="btnExportPdf">⬇️ Scarica PDF</button>
+  </div>
+</header>
+
+<div class="sheet-container">
+  <div class="a4-sheet" id="print-area">
+    <!-- ═══════════════ PAGINA 1 ═══════════════ -->
+    <div class="report-header-box">
+      <div class="report-header-top">
+        <span>SCHEDA DI RELAZIONE DI LABORATORIO — FISICA</span>
+        <span>Classe Seconda • La Temperatura e i Gas (L'Amaldi.verde, Cap. 13)</span>
+      </div>
+      <h1 class="report-main-title">Le Leggi dei Gas Perfetti: Boyle e Gay-Lussac</h1>
+      <p class="report-objective">
+        <strong>Obiettivo dell'esperienza:</strong> Verificare sperimentalmente le tre leggi fondamentali dei gas perfetti — legge di Boyle ($pV = p_i V_i$ a $T$ costante), prima legge di Gay-Lussac ($\frac{V}{T} = \frac{V_i}{T_i}$ a $p$ costante) e seconda legge di Gay-Lussac ($\frac{p}{T} = \frac{p_i}{T_i}$ a $V$ costante) — confrontando i dati con l'equazione di stato $pV = nRT$.
+      </p>
+
+      <table class="meta-table">
+        <tr>
+          <td style="width:46%;"><strong>Alunno/a (Nome e Cognome):</strong> <input type="text" id="student-name" class="meta-inline-input"></td>
+          <td style="width:24%;"><strong>Classe:</strong> 2ª <input type="text" id="student-class" class="meta-inline-input" style="width:55%;"></td>
+          <td style="width:30%;"><strong>Data:</strong> <input type="date" id="student-date" class="meta-inline-input" style="width:72%;"></td>
+        </tr>
+      </table>
+    </div>
+
+    <h2 class="sec-heading">Descrizione della prova</h2>
+    <div class="theory-recall">
+      <strong>Richiamo teorico:</strong> La temperatura assoluta in kelvin si ottiene dalla temperatura Celsius con $T = \left(\frac{t}{1\text{ °C}} + 273\right)\text{ K}$. Per un gas perfetto: in una trasformazione <strong>isoterma</strong> ($T = \text{cost}$) pressione e volume sono inversamente proporzionali ($pV = p_i V_i$); in una <strong>isobara</strong> ($p = \text{cost}$) il volume cresce linearmente con la temperatura [$V = V_0(1 + \alpha t)$, ovvero $\frac{V}{T} = \frac{V_i}{T_i}$ con $\alpha = \frac{1}{273\text{ °C}}$]; in una <strong>isocora</strong> ($V = \text{cost}$) la pressione è direttamente proporzionale a $T$ [$p = p_0(1 + \alpha t)$, ovvero $\frac{p}{T} = \frac{p_i}{T_i}$]. Le tre leggi si riassumono in $pV = nRT$ ($R = 0{,}0821\ \frac{\text{L}\cdot\text{atm}}{\text{mol}\cdot\text{K}}$).
+    </div>
+
+    <div class="apparatus-box">
+      <svg viewBox="0 0 680 112" width="100%" height="104" role="img" aria-label="Schema apparato sperimentale: cilindro con pistone nelle configurazioni Isoterma, Isobara e Isocora con termometro e manometro">
+        <!-- 1. Isoterma -->
+        <rect x="28" y="34" width="132" height="66" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+        <rect x="58" y="22" width="72" height="72" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="60" y="48" width="68" height="8" fill="#64748b"/>
+        <line x1="94" y1="8" x2="94" y2="48" stroke="#64748b" stroke-width="4"/>
+        <text x="94" y="109" font-size="9" font-weight="700" text-anchor="middle" fill="#0369a1">Isoterma (T = cost)</text>
+        <!-- 2. Isobara -->
+        <rect x="268" y="22" width="72" height="72" fill="#fff7ed" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="270" y="44" width="68" height="8" fill="#64748b"/>
+        <rect x="288" y="34" width="32" height="10" fill="#ea580c"/>
+        <line x1="304" y1="8" x2="304" y2="34" stroke="#64748b" stroke-width="4"/>
+        <text x="304" y="109" font-size="9" font-weight="700" text-anchor="middle" fill="#c2410c">Isobara (p = cost)</text>
+        <!-- 3. Isocora -->
+        <rect x="478" y="22" width="72" height="72" fill="#fef2f2" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="480" y="50" width="68" height="8" fill="#64748b"/>
+        <rect x="471" y="51" width="9" height="6" fill="#dc2626"/>
+        <rect x="548" y="51" width="9" height="6" fill="#dc2626"/>
+        <line x1="514" y1="8" x2="514" y2="50" stroke="#64748b" stroke-width="4"/>
+        <text x="514" y="109" font-size="9" font-weight="700" text-anchor="middle" fill="#b91c1c">Isocora (V = cost)</text>
+        <!-- Strumenti -->
+        <circle cx="614" cy="44" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+        <line x1="614" y1="44" x2="625" y2="34" stroke="#dc2626" stroke-width="2"/>
+        <text x="614" y="73" font-size="8.5" font-weight="700" text-anchor="middle" fill="#334155">Manometro</text>
+        <rect x="646" y="20" width="8" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="648" y="34" width="4" height="28" fill="#ea580c"/>
+        <text x="650" y="73" font-size="8.5" font-weight="700" text-anchor="middle" fill="#334155">Term.</text>
+      </svg>
+      <div class="apparatus-caption">Apparato sperimentale: cilindro graduato con pistone mobile, termometro ($\text{°C}$ / $\text{K}$), manometro ($\text{atm}$), bagnomaria termostatico, pesetti e bulloni di bloccaggio.</div>
+    </div>
+
+    <label class="field-label" for="desc-proc">Descrivi lo scopo della prova, la preparazione dell'apparato sperimentale e il procedimento seguito:</label>
+    <textarea id="desc-proc" class="lined-area"></textarea>
+
+    <h2 class="sec-heading">Materiale e strumenti</h2>
+    <span class="field-label" style="margin-top:3px;">Strumenti di misura utilizzati: <span class="sub-hint">(Indicare tipologia analogico/digitale, portata e sensibilità)</span></span>
+    <table class="grid-table">
+      <thead>
+        <tr>
+          <th style="width:36%;">Strumento di misura</th>
+          <th style="width:24%;">Tipologia (Analogico / Digitale)</th>
+          <th style="width:20%;">Portata</th>
+          <th style="width:20%;">Sensibilità</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" id="inst-1-name" class="cell-input"></td>
+          <td><input type="text" id="inst-1-type" class="cell-input"></td>
+          <td><input type="text" id="inst-1-range" class="cell-input"></td>
+          <td><input type="text" id="inst-1-sens" class="cell-input"></td>
+        </tr>
+        <tr>
+          <td><input type="text" id="inst-2-name" class="cell-input"></td>
+          <td><input type="text" id="inst-2-type" class="cell-input"></td>
+          <td><input type="text" id="inst-2-range" class="cell-input"></td>
+          <td><input type="text" id="inst-2-sens" class="cell-input"></td>
+        </tr>
+        <tr>
+          <td><input type="text" id="inst-3-name" class="cell-input"></td>
+          <td><input type="text" id="inst-3-type" class="cell-input"></td>
+          <td><input type="text" id="inst-3-range" class="cell-input"></td>
+          <td><input type="text" id="inst-3-sens" class="cell-input"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <label class="field-label" for="mat-list">Materiale utilizzato: <span class="sub-hint">(Elenco del materiale che non è uno strumento di misura)</span></label>
+    <textarea id="mat-list" class="lined-area" style="min-height:40px;"></textarea>
+
+    <div class="sheet-footer">
+      <span>Relazione di Laboratorio di Fisica — La Temperatura e i Gas</span>
+      <span>Pagina 1 di 2</span>
+    </div>
+
+    <!-- ═══════════════ PAGINA 2 ═══════════════ -->
+    <div class="page-break"></div>
+
+    <h2 class="sec-heading" style="margin-top:0;">Dati raccolti</h2>
+    <p class="legend-line">
+      <strong>Legenda colonne:</strong> (1) Prova n° • (2) Trasformazione • (3–6) Stato iniziale $p_i, V_i, t_i, T_i$ • (7–10) Stato finale $p_f, V_f, t_f, T_f$ • (11) Costante della legge ($pV$, $V/T$ o $p/T$).
+    </p>
+
+    <table class="grid-table" id="reportDataTable">
+      <thead>
+        <tr>
+          <th>n°</th>
+          <th>Trasformazione</th>
+          <th>$p_i$ (atm)</th>
+          <th>$V_i$ (L)</th>
+          <th>$t_i$ (°C)</th>
+          <th>$T_i$ (K)</th>
+          <th>$p_f$ (atm)</th>
+          <th>$V_f$ (L)</th>
+          <th>$t_f$ (°C)</th>
+          <th>$T_f$ (K)</th>
+          <th>Costante</th>
+        </tr>
+      </thead>
+      <tbody id="reportDataBody"></tbody>
+    </table>
+
+    <h2 class="sec-heading">Calcoli e grafico</h2>
+    <div class="calc-chart-grid">
+      <div class="calc-box">
+        <div class="calc-step">
+          <strong>1. Prova 1 — Boyle ($T = \text{cost}$):</strong><br>
+          $p_i V_i =$ <input type="text" id="c-p1-pvi" class="inline-num" placeholder="…"> $\text{L}\cdot\text{atm}$ &nbsp;|&nbsp;
+          $p_f V_f =$ <input type="text" id="c-p1-pvf" class="inline-num" placeholder="…"> $\text{L}\cdot\text{atm}$<br>
+          Moli di gas: $n = \dfrac{p_i V_i}{R T_i} =$ <input type="text" id="c-p1-n" class="inline-num" placeholder="…"> $\text{mol}$
+        </div>
+
+        <div class="calc-step">
+          <strong>2. Prova 3 — 1ª Gay-Lussac ($p = \text{cost}$):</strong><br>
+          $T_i =$ <input type="text" id="c-p3-ti" class="inline-num" placeholder="…"> $\text{K}$ &nbsp;|&nbsp;
+          $T_f =$ <input type="text" id="c-p3-tf" class="inline-num" placeholder="…"> $\text{K}$<br>
+          $V_i / T_i =$ <input type="text" id="c-p3-r1" class="inline-num" placeholder="…"> $\text{L/K}$ &nbsp;|&nbsp;
+          $V_f / T_f =$ <input type="text" id="c-p3-r2" class="inline-num" placeholder="…"> $\text{L/K}$
+        </div>
+
+        <div class="calc-step">
+          <strong>3. Prova 5 — 2ª Gay-Lussac ($V = \text{cost}$):</strong><br>
+          $T_i =$ <input type="text" id="c-p5-ti" class="inline-num" placeholder="…"> $\text{K}$ &nbsp;|&nbsp;
+          $T_f =$ <input type="text" id="c-p5-tf" class="inline-num" placeholder="…"> $\text{K}$<br>
+          $p_i / T_i =$ <input type="text" id="c-p5-r1" class="inline-num" placeholder="…"> $\text{atm/K}$ &nbsp;|&nbsp;
+          $p_f / T_f =$ <input type="text" id="c-p5-r2" class="inline-num" placeholder="…"> $\text{atm/K}$
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div style="font-weight:700; font-size:0.73rem; margin-bottom:4px;">
+          Grafici automatici: $p$–$V$ (Isoterma P1–P2) e $V$–$T$ / $p$–$T$ (P3–P6)
+        </div>
+        <svg id="gasChartSvg" viewBox="0 0 320 155" width="100%" height="145" role="img" aria-label="Grafici automatici delle trasformazioni isoterma, isobara e isocora"></svg>
+      </div>
+    </div>
+
+    <h2 class="sec-heading">Conclusioni</h2>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-1">1. Nelle Prove 1 e 2 (isoterme), come varia la pressione $p$ al variare del volume $V$? Che forma ha il grafico $p$–$V$ e perché?</label>
+      <textarea id="conc-1" class="lined-area"></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-2">2. Perché nelle leggi di Gay-Lussac (Prove 3–6) è necessario usare la temperatura assoluta $T$ in kelvin invece della temperatura Celsius $t$? Che significato ha lo zero assoluto ($-273\text{ °C}$)?</label>
+      <textarea id="conc-2" class="lined-area"></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-3">3. Dal punto di vista microscopico (agitazione termica), perché nella Prova 5 a volume costante un aumento di temperatura fa aumentare la pressione sul pistone?</label>
+      <textarea id="conc-3" class="lined-area"></textarea>
+    </div>
+    <div class="conclusion-item">
+      <label class="field-label" for="conc-4">4. I dati raccolti verificano le tre leggi dei gas perfetti e l'equazione di stato $pV = nRT$? Riporta un confronto numerico tra i valori sperimentali e quelli attesi.</label>
+      <textarea id="conc-4" class="lined-area"></textarea>
+    </div>
+
+    <div class="sheet-footer">
+      <span>Relazione di Laboratorio di Fisica — La Temperatura e i Gas</span>
+      <span>Pagina 2 di 2</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SIM_DATA_KEY = 'gb_lab_gas_trials_v1';
+  const SIM_META_KEY = 'gb_lab_gas_meta_v1';
+  const REPORT_KEY = 'gb_relazione_gas_v1';
+
+  const fmt = (n, dec = 2) => {
+    const val = Math.abs(n) < 1e-9 ? 0 : n;
+    return val.toFixed(dec).replace('.', ',');
+  };
+  const parseIt = (s) => {
+    if (typeof s !== 'string') return NaN;
+    const c = s.trim().replace(',', '.');
+    return c ? Number(c) : NaN;
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ── COSTRUZIONE 6 RIGHE TABELLA DATI ── */
+  const tbody = document.getElementById('reportDataBody');
+  const ROW_COUNT = 6;
+  const COLS = ['law', 'pi', 'vi', 'ti', 'Ti', 'pf', 'vf', 'tf', 'Tf', 'const'];
+
+  for (let i = 1; i <= ROW_COUNT; i++) {
+    const tr = document.createElement('tr');
+    const tdNum = document.createElement('td');
+    tdNum.style.textAlign = 'center';
+    tdNum.style.fontWeight = '700';
+    tdNum.textContent = i;
+    tr.appendChild(tdNum);
+
+    COLS.forEach((col) => {
+      const td = document.createElement('td');
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = `r${i}-${col}`;
+      inp.className = col === 'law' ? 'cell-input' : 'cell-input mono';
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+
+  /* ── GRAFICO SVG AUTOMATICO ── */
+  function updateGasChart() {
+    const svg = document.getElementById('gasChartSvg');
+    // Left sub-plot: p-V (x: 24..148, y: 18..130)
+    // Right sub-plot: V-T / p-T (x: 184..308, y: 18..130)
+    let markup = `
+      <line x1="24" y1="18" x2="24" y2="130" stroke="#475569" stroke-width="1.2"/>
+      <line x1="24" y1="130" x2="148" y2="130" stroke="#475569" stroke-width="1.2"/>
+      <text x="86" y="144" font-size="8" font-weight="700" text-anchor="middle" fill="#334155">V (L) — Boyle</text>
+      <text x="12" y="24" font-size="8" font-weight="700" fill="#334155">p</text>
+
+      <line x1="184" y1="18" x2="184" y2="130" stroke="#475569" stroke-width="1.2"/>
+      <line x1="184" y1="130" x2="308" y2="130" stroke="#475569" stroke-width="1.2"/>
+      <text x="246" y="144" font-size="8" font-weight="700" text-anchor="middle" fill="#334155">T (K) — Gay-Lussac</text>
+      <text x="166" y="24" font-size="8" font-weight="700" fill="#334155">V,p</text>
+    `;
+
+    // Plot P1, P2 on p-V
+    const colorsPv = ['#2563eb', '#7c3aed'];
+    [1, 2].forEach((row, idx) => {
+      const pi = parseIt(document.getElementById(`r${row}-pi`).value);
+      const vi = parseIt(document.getElementById(`r${row}-vi`).value);
+      const pf = parseIt(document.getElementById(`r${row}-pf`).value);
+      const vf = parseIt(document.getElementById(`r${row}-vf`).value);
+      if (![pi, vi, pf, vf].some(Number.isNaN) && vi > 0 && vf > 0) {
+        const c = pi * vi;
+        const vMin = Math.min(vi, vf);
+        const vMax = Math.max(vi, vf);
+        let d = '';
+        for (let s = 0; s <= 12; s++) {
+          const v = vMin + ((vMax - vMin) * s) / 12;
+          const p = c / v;
+          const px = 24 + Math.min(1, v / 10) * 120;
+          const py = 130 - Math.min(1, p / 3.0) * 106;
+          d += `${s === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)} `;
+        }
+        markup += `<path d="${d}" fill="none" stroke="${colorsPv[idx]}" stroke-width="1.8"/>`;
+        const x1 = 24 + Math.min(1, vi / 10) * 120;
+        const y1 = 130 - Math.min(1, pi / 3.0) * 106;
+        const x2 = 24 + Math.min(1, vf / 10) * 120;
+        const y2 = 130 - Math.min(1, pf / 3.0) * 106;
+        markup += `<circle cx="${x1}" cy="${y1}" r="3" fill="${colorsPv[idx]}"/><circle cx="${x2}" cy="${y2}" r="3" fill="${colorsPv[idx]}"/>`;
+      }
+    });
+
+    // Plot P3..P6 on V-T / p-T
+    const colorsGl = ['#ea580c', '#d97706', '#16a34a', '#0284c7'];
+    [3, 4, 5, 6].forEach((row, idx) => {
+      const Ti = parseIt(document.getElementById(`r${row}-Ti`).value);
+      const Tf = parseIt(document.getElementById(`r${row}-Tf`).value);
+      const isIsobara = row <= 4;
+      const yiVal = parseIt(document.getElementById(`r${row}-${isIsobara ? 'vi' : 'pi'}`).value);
+      const yfVal = parseIt(document.getElementById(`r${row}-${isIsobara ? 'vf' : 'pf'}`).value);
+      const yScale = isIsobara ? 10 : 3.0;
+
+      if (![Ti, Tf, yiVal, yfVal].some(Number.isNaN)) {
+        const x1 = 184 + Math.min(1, Ti / 620) * 120;
+        const y1 = 130 - Math.min(1, yiVal / yScale) * 106;
+        const x2 = 184 + Math.min(1, Tf / 620) * 120;
+        const y2 = 130 - Math.min(1, yfVal / yScale) * 106;
+        markup += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colorsGl[idx]}" stroke-width="1.8"/>
+          <circle cx="${x1}" cy="${y1}" r="2.8" fill="${colorsGl[idx]}"/>
+          <circle cx="${x2}" cy="${y2}" r="2.8" fill="${colorsGl[idx]}"/>
+        `;
+      }
+    });
+
+    svg.innerHTML = markup;
+  }
+
+  /* ── AUTO-ESPANSIONE TEXTAREA & MIRRORING PDF/STAMPA ── */
+  function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.max(el.scrollHeight, 40) + 'px';
+  }
+  function autoResizeAllTextareas() {
+    document.querySelectorAll('#print-area textarea').forEach(autoResizeTextarea);
+  }
+
+  function replaceFieldsWithMirrors(targetRoot, sourceRoot) {
+    const srcTextareas = Array.from(sourceRoot.querySelectorAll('textarea'));
+    const tgtTextareas = Array.from(targetRoot.querySelectorAll('textarea'));
+    tgtTextareas.forEach((ta, idx) => {
+      const orig = srcTextareas[idx] || ta;
+      const cs = window.getComputedStyle(orig);
+      const mirror = targetRoot.ownerDocument.createElement('div');
+      mirror.className = 'pdf-text-mirror';
+      mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '40px';
+      mirror.style.fontSize = cs.fontSize;
+      mirror.style.lineHeight = cs.lineHeight;
+      mirror.style.padding = cs.padding;
+      mirror.textContent = orig.value ? orig.value : '\u00A0';
+      ta.parentNode.replaceChild(mirror, ta);
+    });
+
+    const srcInputs = Array.from(sourceRoot.querySelectorAll('input'));
+    const tgtInputs = Array.from(targetRoot.querySelectorAll('input'));
+    tgtInputs.forEach((inp, idx) => {
+      if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
+      const orig = srcInputs[idx] || inp;
+      const cs = window.getComputedStyle(orig);
+      const mirror = targetRoot.ownerDocument.createElement('span');
+      mirror.className = (orig.className || '') + ' pdf-input-mirror';
+      mirror.style.fontFamily = cs.fontFamily;
+      mirror.style.fontSize = cs.fontSize;
+      mirror.style.fontWeight = cs.fontWeight;
+      mirror.style.textAlign = cs.textAlign;
+      mirror.style.minWidth = cs.width;
+      mirror.style.width = orig.classList.contains('cell-input') ? '100%' : 'auto';
+      if (orig.classList.contains('meta-inline-input')) mirror.style.minWidth = '65%';
+      mirror.style.background = 'transparent';
+      mirror.textContent = orig.value ? orig.value : '\u00A0';
+      inp.parentNode.replaceChild(mirror, inp);
+    });
+  }
+
+  let activePrintMirrors = [];
+  window.addEventListener('beforeprint', () => {
+    autoResizeAllTextareas();
+    activePrintMirrors = [];
+    document.querySelectorAll('#print-area textarea').forEach(ta => {
+      const cs = window.getComputedStyle(ta);
+      const mirror = document.createElement('div');
+      mirror.className = 'pdf-text-mirror';
+      mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '40px';
+      mirror.style.fontSize = cs.fontSize;
+      mirror.style.lineHeight = cs.lineHeight;
+      mirror.style.padding = cs.padding;
+      mirror.textContent = ta.value ? ta.value : '\u00A0';
+      ta.classList.add('print-hidden-source');
+      ta.parentNode.insertBefore(mirror, ta.nextSibling);
+      activePrintMirrors.push({ ta, mirror });
+    });
+  });
+  window.addEventListener('afterprint', () => {
+    activePrintMirrors.forEach(({ ta, mirror }) => {
+      ta.classList.remove('print-hidden-source');
+      if (mirror.parentNode) mirror.parentNode.removeChild(mirror);
+    });
+    activePrintMirrors = [];
+  });
+
+  /* ── LOCALSTORAGE STATE ── */
+  function getAllFieldIds() {
+    return Array.from(document.querySelectorAll('#print-area input, #print-area textarea')).map(el => el.id).filter(Boolean);
+  }
+  function saveReportState() {
+    const data = {};
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    try { localStorage.setItem(REPORT_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+  function loadReportState() {
+    let loaded = false;
+    try {
+      const raw = localStorage.getItem(REPORT_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        Object.entries(data).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && typeof val === 'string') el.value = val;
+        });
+        loaded = true;
+      }
+    } catch (_) {}
+    if (!document.getElementById('student-date').value) {
+      document.getElementById('student-date').value = new Date().toISOString().slice(0, 10);
+    }
+    return loaded;
+  }
+
+  document.getElementById('print-area').addEventListener('input', (e) => {
+    if (e.target && e.target.tagName === 'TEXTAREA') autoResizeTextarea(e.target);
+    saveReportState();
+    if (e.target && e.target.id && /^r[1-6]-/.test(e.target.id)) updateGasChart();
+  });
+
+  /* ── IMPORTAZIONE DATI DAL SIMULATORE ── */
+  function importFromSimulator(silent = false) {
+    let trials = [];
+    let meta = {};
+    try {
+      trials = JSON.parse(localStorage.getItem(SIM_DATA_KEY) || '[]');
+      meta = JSON.parse(localStorage.getItem(SIM_META_KEY) || '{}');
+    } catch (_) {}
+
+    if (meta.name && !document.getElementById('student-name').value) {
+      document.getElementById('student-name').value = meta.name;
+    }
+    if (meta.cls && !document.getElementById('student-class').value) {
+      document.getElementById('student-class').value = meta.cls.replace(/^2[ª°]?\s*/i, '');
+    }
+    if (meta.date) document.getElementById('student-date').value = meta.date;
+
+    if (!trials.length) {
+      if (!silent) showToast('⚠️ Nessuna prova salvata trovata nel Simulatore su questo PC.');
+      return;
+    }
+
+    const slice = trials.slice(0, ROW_COUNT);
+    slice.forEach((r, idx) => {
+      const n = idx + 1;
+      document.getElementById(`r${n}-law`).value = r.lawLabel || '';
+      document.getElementById(`r${n}-pi`).value = fmt(r.pi, 2);
+      document.getElementById(`r${n}-vi`).value = fmt(r.Vi, 2);
+      document.getElementById(`r${n}-ti`).value = String(r.ti);
+      document.getElementById(`r${n}-Ti`).value = String(r.Ti);
+      document.getElementById(`r${n}-pf`).value = fmt(r.pf, 2);
+      document.getElementById(`r${n}-vf`).value = fmt(r.Vf, 2);
+      document.getElementById(`r${n}-tf`).value = String(r.tf);
+      document.getElementById(`r${n}-Tf`).value = String(r.Tf);
+      document.getElementById(`r${n}-const`).value = r.constStr || '';
+    });
+
+    updateGasChart();
+    saveReportState();
+    if (!silent) showToast(`📥 Importate ${slice.length} prove dal Simulatore! Ora completa calcoli e conclusioni.`);
+  }
+
+  document.getElementById('btnImportSim').addEventListener('click', () => importFromSimulator(false));
+
+  document.getElementById('btnResetForm').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutti i campi compilati della relazione?')) return;
+    getAllFieldIds().forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('student-date').value = new Date().toISOString().slice(0, 10);
+    autoResizeAllTextareas();
+    updateGasChart();
+    saveReportState();
+    showToast('↺ Scheda azzerata.');
+  });
+
+  document.getElementById('btnPrintSheet').addEventListener('click', () => window.print());
+
+  document.getElementById('btnExportPdf').addEventListener('click', () => {
+    const nameInput = document.getElementById('student-name');
+    const classInput = document.getElementById('student-class');
+    nameInput.classList.remove('required-error');
+    classInput.classList.remove('required-error');
+
+    const nameVal = nameInput.value.trim();
+    const classVal = classInput.value.trim();
+    if (!nameVal) {
+      nameInput.classList.add('required-error');
+      nameInput.focus();
+      showToast('⚠️ Inserisci Nome e Cognome prima di scaricare il PDF!');
+      return;
+    }
+    if (!classVal) {
+      classInput.classList.add('required-error');
+      classInput.focus();
+      showToast('⚠️ Inserisci la tua Classe prima di scaricare il PDF!');
+      return;
+    }
+
+    showToast('⏳ Generazione PDF in corso...');
+    const safeName = nameVal.replace(/[^a-zA-Z0-9]/g, '_');
+    const filename = `Relazione_Gas_Perfetti_${safeName}.pdf`;
+
+    const element = document.getElementById('print-area');
+    autoResizeAllTextareas();
+    const opt = {
+      margin: [6, 8, 6, 8],
+      filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        scrollY: 0,
+        onclone: (clonedDoc) => {
+          const clonedRoot = clonedDoc.getElementById('print-area');
+          if (clonedRoot) replaceFieldsWithMirrors(clonedRoot, element);
+        }
+      },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.conclusion-item', '.calc-step', '.report-header-box', '.apparatus-box', 'tr'] },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    if (window.html2pdf) {
+      setTimeout(() => {
+        window.html2pdf().set(opt).from(element).save()
+          .then(() => showToast('✅ PDF scaricato! Ora consegnalo su Google Classroom.'))
+          .catch(() => window.print());
+      }, 120);
+    } else {
+      window.print();
+    }
+  });
+
+  /* ── AVVIO ── */
+  const hadSaved = loadReportState();
+  if (!hadSaved) importFromSimulator(true);
+  autoResizeAllTextareas();
+  updateGasChart();
+
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+})();
+</script>
+</body>
+</html>

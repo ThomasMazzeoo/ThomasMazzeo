@@ -49,7 +49,7 @@ export const fisicaMateria = {
           "id": "giordano-bruno-seconde",
           "title": "2° classi",
           "icon": "📐",
-          "desc": "Laboratorio virtuale sugli urti, conservazione della quantità di moto e relazione A4 per le classi seconde.",
+          "desc": "Laboratori virtuali e relazioni A4 per le classi seconde: Urti (Cap. 12) e La Temperatura e i Gas (Cap. 13).",
           "chapters": [
             {
               "title": "💥 01. Laboratorio Virtuale: Gli Urti e la Quantità di Moto",
@@ -68,6 +68,26 @@ export const fisicaMateria = {
                   "title": "📄 Relazione di Laboratorio Compilabile: Gli Urti (PDF A4)",
                   "desc": "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: descrizione e apparato, materiale e strumenti, tabella delle 5 prove (importabile direttamente dal simulatore), calcoli guidati, grafico automatico Ki vs Kf e 4 quesiti conclusivi.",
                   "url": "/fisica/giordano-bruno/relazione-urti.html"
+                }
+              ]
+            },
+            {
+              "title": "🌡️ 02. Laboratorio Virtuale: La Temperatura e i Gas (Cap. 13)",
+              "topics": [
+                {
+                  "title": "📋 Istruzioni Passo-Passo: Come svolgere il Laboratorio sui Gas (Leggi prima di iniziare)",
+                  "desc": "Guida chiara in 5 fasi per le classi seconde: demo guidata Esercizio 0, svolgimento e verifica delle 6 prove (Boyle, 1ª e 2ª Gay-Lussac), salvataggio dati grezzi, compilazione Relazione PDF e consegna su Google Classroom.",
+                  "url": "/fisica/giordano-bruno/istruzioni-lab-gas.html"
+                },
+                {
+                  "title": "🔬 Simulatore & Raccolta Dati: La Temperatura e i Gas (Cap. 13)",
+                  "desc": "Laboratorio interattivo guidato per PC basato su L'Amaldi.verde (Cap. 13): cilindro graduato con pistone e agitazione termica molecolare, trasformazioni isoterme (Boyle), isobare e isocore (Gay-Lussac), verifica attiva dei calcoli e salvataggio scheda dati in PDF.",
+                  "url": "/fisica/giordano-bruno/laboratorio-gas-simulatore.html"
+                },
+                {
+                  "title": "📄 Relazione di Laboratorio Compilabile: La Temperatura e i Gas (PDF A4)",
+                  "desc": "Scheda di relazione online su 2 pagine A4 compilabile al PC e scaricabile in PDF: schema apparato, materiale e strumenti, tabella delle 6 prove (importabile dal simulatore), calcoli guidati, grafici automatici p–V e V–T/p–T e 4 quesiti conclusivi.",
+                  "url": "/fisica/giordano-bruno/relazione-gas.html"
                 }
               ]
             }
