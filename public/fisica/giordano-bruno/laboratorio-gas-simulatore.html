@@ -283,7 +283,14 @@ html, body {
   border: 1px solid var(--border-ui);
   border-radius: 10px;
   padding: 10px 12px;
-  font-size: 0.81rem;
+  font-size: 0.8rem;
+  min-width: 0;
+  overflow-x: auto;
+}
+.theory-card .katex-display {
+  margin: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .theory-card h3 {
   margin: 0 0 6px;
@@ -472,11 +479,24 @@ html, body {
 .verify-title {
   font-size: 0.84rem;
   font-weight: 800;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+.verify-formula-bar {
+  background: var(--accent-bg);
+  border: 1px solid var(--border-ui);
+  border-radius: 7px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  font-size: 0.77rem;
+  color: var(--text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
 }
 .verify-grid {
   display: grid;
@@ -814,24 +834,27 @@ dialog.complete-dialog::backdrop {
           <div class="theory-card">
             <h3>1. Scale di Temperatura (p. 396)</h3>
             <p>Il testo <em>L'Amaldi.verde</em> usa 3 cifre significative ($273\text{ K}$):</p>
-            <p>$$T = \left(\frac{t}{1\text{ °C}} + 273\right)\text{ K} \qquad t = \left(\frac{T}{1\text{ K}} - 273\right)\text{ °C}$$</p>
-            <p>Energia cinetica media molecolare: $K_m = \frac{3}{2} k_B T$</p>
+            <p>$$T = \left(\frac{t}{1\text{ °C}} + 273\right)\text{ K}$$</p>
+            <p>$$t = \left(\frac{T}{1\text{ K}} - 273\right)\text{ °C}$$</p>
+            <p>Agitazione termica: $K_m = \frac{3}{2} k_B T$</p>
           </div>
           <div class="theory-card">
             <h3>2. Legge di Boyle — Isoterma ($T = \text{cost}$)</h3>
-            <p>A temperatura costante, pressione e volume sono <strong>inversamente proporzionali</strong>:</p>
-            <p>$$p V = p_i V_i \quad (\text{ramo di iperbole equilatera})$$</p>
+            <p>Pressione e volume sono <strong>inversamente proporzionali</strong> (ramo di iperbole equilatera):</p>
+            <p>$$p V = p_i V_i \implies p_f = \frac{p_i V_i}{V_f}$$</p>
           </div>
           <div class="theory-card">
             <h3>3. 1ª Legge di Gay-Lussac — Isobara ($p = \text{cost}$)</h3>
             <p>Con $\alpha = \frac{1}{273\text{ °C}} = 3{,}66 \times 10^{-3}\text{ °C}^{-1}$:</p>
-            <p>$$V = V_0 (1 + \alpha t) \qquad \frac{V}{T} = \frac{V_i}{T_i}$$</p>
+            <p>$$V = V_0 (1 + \alpha t)$$</p>
+            <p>$$\frac{V}{T} = \frac{V_i}{T_i} \implies V_f = V_i \frac{T_f}{T_i}$$</p>
           </div>
           <div class="theory-card">
             <h3>4. 2ª Legge di Gay-Lussac &amp; Gas Perfetto</h3>
             <p>A volume costante (Isocora):</p>
-            <p>$$p = p_0 (1 + \alpha t) \qquad \frac{p}{T} = \frac{p_i}{T_i}$$</p>
-            <p>Equazione di stato: $pV = nRT$ con $R = 0{,}0821\ \frac{\text{L}\cdot\text{atm}}{\text{mol}\cdot\text{K}}$</p>
+            <p>$$p = p_0 (1 + \alpha t)$$</p>
+            <p>$$\frac{p}{T} = \frac{p_i}{T_i} \implies p_f = p_i \frac{T_f}{T_i}$$</p>
+            <p>Gas perfetto: $pV = nRT$ ($R = 0{,}0821\ \frac{\text{L}\cdot\text{atm}}{\text{mol}\cdot\text{K}}$)</p>
           </div>
         </div>
       </div>
@@ -882,6 +905,7 @@ dialog.complete-dialog::backdrop {
             <span>✏️ Tocca a te! Verifica i calcoli prima di registrare la prova</span>
             <span id="verifyFormulaHint" style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Prima avvia la trasformazione →</span>
           </div>
+          <div class="verify-formula-bar" id="verifyFormulaBar"></div>
           <div class="verify-grid">
             <div class="v-field">
               <label for="inpTf">$T_f$ (K)</label>
@@ -1337,10 +1361,22 @@ dialog.complete-dialog::backdrop {
     document.getElementById('rowVf').classList.toggle('disabled', state.law !== 'isoterma');
     document.getElementById('rowTf').classList.toggle('disabled', state.law === 'isoterma');
 
-    // Update verify labels
+    // Update verify labels & formula bar (formulas only, no numbers)
     document.getElementById('lblUnknown').innerHTML = state.law === 'isobara' ? '<i>V</i><sub>f</sub> (L)' : '<i>p</i><sub>f</sub> (atm)';
     document.getElementById('lblConst').innerHTML =
       state.law === 'isoterma' ? 'Costante <i>p</i>·<i>V</i>' : (state.law === 'isobara' ? 'Costante <i>V</i>/<i>T</i>' : 'Costante <i>p</i>/<i>T</i>');
+
+    const formulaBar = document.getElementById('verifyFormulaBar');
+    if (state.law === 'isoterma') {
+      formulaBar.innerHTML = '<strong>📐 Formule:</strong> <span>$T_f = t_f + 273$</span> <span>$p_f = \\dfrac{p_i \\cdot V_i}{V_f}$</span> <span>$\\text{Costante} = p_f \\cdot V_f$</span>';
+    } else if (state.law === 'isobara') {
+      formulaBar.innerHTML = '<strong>📐 Formule:</strong> <span>$T_f = t_f + 273$</span> <span>$V_f = V_i \\cdot \\dfrac{T_f}{T_i}$</span> <span>$\\text{Costante} = \\dfrac{V_f}{T_f}$</span>';
+    } else {
+      formulaBar.innerHTML = '<strong>📐 Formule:</strong> <span>$T_f = t_f + 273$</span> <span>$p_f = p_i \\cdot \\dfrac{T_f}{T_i}$</span> <span>$\\text{Costante} = \\dfrac{p_f}{T_f}$</span>';
+    }
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(formulaBar, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+    }
 
     updateSetupChips();
     updateHud();
