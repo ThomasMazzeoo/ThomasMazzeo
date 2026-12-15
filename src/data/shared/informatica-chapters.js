@@ -127,6 +127,11 @@ export function createWebDesignChapter(classe) {
         "title": "🧪 Laboratorio 5: Blog SEO, Mobile-First, Audit UX & Funnel Analytics",
         "desc": "2ª Ora Laboratorio al PC (70 min): Pagina 'Blog & Guide Eco' (SEO H1/H2, 2 FAQ comprimibili, pulsante CTA), Audit Mobile-First in Anteprima Smartphone, 3ª scheda 'Funnel & Audit SEO' su Google Fogli (CONTA.SE, SE, Grafico a barre), sfida Fact-Checking AI e consegna finale via Drive.",
         "url": `/informatica/web/laboratorio-5-google-sites.html?classe=${classe}`
+      },
+      {
+        "title": "🎄 Progetto Natalizio Valutato (Scadenza 7 Gennaio): Sito Personale su Google Sites",
+        "desc": "Presentazione LIM ad alta leggibilità (Taste Design): 3 tracce personali (P.IVA, Azienda o Progetto Libero), integrazione completa Google Sites + Fogli (CONTA.SE, SOMMA.SE, SE, grafici live) + strategia L1–L5, griglia di valutazione e regole tassative (zero ritardi = 2 scritto e debito automatico 1° Q.).",
+        "url": `/informatica/web/progetto-natalizio-google-sites.html?classe=${classe}`
       }
     ]
   };

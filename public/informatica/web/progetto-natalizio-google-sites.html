@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progetto Natalizio Google Sites &amp; Digital Strategy — Scadenza 7 Gennaio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #F6F7F5;
+    --bg-shell: rgba(18, 22, 25, 0.038);
+    --bg-core: #FFFFFF;
+    --bg-tint: #EFF2F0;
+    --hairline: rgba(18, 22, 25, 0.09);
+    --hairline-strong: rgba(18, 22, 25, 0.16);
+    --ink: #121619;
+    --ink-muted: #454E54;
+    --ink-subtle: #6E7880;
+    --cobalt: #0369A1;
+    --cobalt-soft: rgba(3, 105, 161, 0.09);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.09);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.10);
+    --rose: #BE123C;
+    --rose-soft: rgba(190, 18, 60, 0.09);
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.09);
+    --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --shadow-ambient: 0 22px 48px -20px rgba(18, 22, 25, 0.11), 0 4px 14px -6px rgba(18, 22, 25, 0.05);
+    --shadow-island: 0 18px 42px -12px rgba(18, 22, 25, 0.18), 0 2px 10px -4px rgba(18, 22, 25, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100dvh; overflow: hidden;
+    background:
+      radial-gradient(1050px 580px at 88% -8%, rgba(190, 18, 60, 0.055), transparent 65%),
+      radial-gradient(950px 560px at 10% 105%, rgba(4, 120, 87, 0.065), transparent 65%),
+      var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: clamp(16px, 1.18vw, 21px);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Laser & LIM */
+  #laser-dot {
+    position: fixed; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 16%, #e11d48 48%, rgba(225,29,72,0) 74%);
+    box-shadow: 0 0 24px 8px rgba(225, 29, 72, 0.55);
+    pointer-events: none; z-index: 900; transform: translate(-50%, -50%); display: none;
+  }
+  body.laser-on { cursor: crosshair; }
+  body.laser-on #laser-dot { display: block; }
+
+  #limCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 600; pointer-events: none; display: none; touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  .lim-toolbar {
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(20px);
+    border: 1px solid var(--hairline-strong); box-shadow: var(--shadow-island);
+    border-radius: 9999px; padding: 8px 14px;
+    display: none; align-items: center; gap: 8px;
+    z-index: 700; flex-wrap: wrap; max-width: 94vw;
+  }
+  .lim-toolbar.show { display: flex; }
+  .lim-drag-handle { cursor: grab; color: var(--amber); padding: 4px 10px; font-size: 0.85rem; font-weight: 800; touch-action: none; }
+  .lim-drag-handle:active { cursor: grabbing; }
+  .lim-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 36px; padding: 0 13px; border-radius: 9999px;
+    background: var(--bg-shell); border: 1px solid var(--hairline);
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.84rem; font-weight: 700;
+    cursor: pointer; transition: transform 0.35s var(--spring), background-color 0.35s var(--spring);
+  }
+  .lim-btn:hover { background: rgba(18, 22, 25, 0.08); transform: translateY(-1px); }
+  .lim-btn:active { transform: scale(0.97); }
+  .lim-btn.active { background: var(--ink); color: #fff; }
+  .lim-color-dot {
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+    border: 2px solid rgba(18, 22, 25, 0.2); transition: transform 0.35s var(--spring);
+  }
+  .lim-color-dot:hover { transform: scale(1.16); }
+  .lim-color-dot.active { transform: scale(1.24); border-color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+
+  /* Deck Layout */
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
+  .progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(18, 22, 25, 0.06); z-index: 400; }
+  .progress-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--cobalt), var(--emerald));
+    transition: transform 0.6s var(--spring); transform-origin: left center;
+  }
+
+  .deck { flex: 1; position: relative; overflow: hidden; min-height: 0; padding-bottom: 84px; }
+  .slide {
+    position: absolute; inset: 0 0 84px 0;
+    padding: clamp(18px, 2.4vh, 30px) clamp(22px, 3.6vw, 58px);
+    display: flex; flex-direction: column; gap: clamp(12px, 1.6vh, 20px);
+    opacity: 0; pointer-events: none; transform: translateY(20px) scale(0.992);
+    transition: opacity 0.55s var(--spring), transform 0.6s var(--spring);
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); z-index: 2; }
+
+  .slide .stagger {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 0.6s var(--spring), transform 0.6s var(--spring);
+  }
+  .slide.active .stagger { opacity: 1; transform: translateY(0); }
+  .slide.active .stagger:nth-child(1) { transition-delay: 40ms; }
+  .slide.active .stagger:nth-child(2) { transition-delay: 100ms; }
+  .slide.active .stagger:nth-child(3) { transition-delay: 160ms; }
+  .slide.active .stagger:nth-child(4) { transition-delay: 220ms; }
+
+  /* Typography & Badges */
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 13px; border-radius: 9999px;
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em;
+    background: var(--bg-shell); color: var(--ink-muted); border: 1px solid var(--hairline);
+  }
+  .eyebrow--cobalt { background: var(--cobalt-soft); color: var(--cobalt); border-color: rgba(3, 105, 161, 0.22); }
+  .eyebrow--emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(4, 120, 87, 0.22); }
+  .eyebrow--amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180, 83, 9, 0.24); }
+  .eyebrow--rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(190, 18, 60, 0.26); }
+  .eyebrow--teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(15, 118, 110, 0.22); }
+
+  h1.hero-title {
+    font-size: clamp(2.15rem, 3.5vw, 3.55rem);
+    font-weight: 800; letter-spacing: -0.035em; line-height: 1.07; color: var(--ink);
+  }
+  .serif-italic { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--rose); }
+  h2.slide-title {
+    font-size: clamp(1.55rem, 2.4vw, 2.45rem);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.14; color: var(--ink);
+  }
+  .lead-text { font-size: clamp(1rem, 1.25vw, 1.28rem); color: var(--ink-muted); line-height: 1.5; }
+  .mono-tag {
+    font-family: var(--font-mono); font-size: 0.85em; font-weight: 700;
+    background: var(--bg-tint); padding: 2px 8px; border-radius: 7px;
+    border: 1px solid var(--hairline); color: var(--ink);
+  }
+
+  .slide-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); flex-shrink: 0;
+  }
+
+  /* Double-Bezel Cards */
+  .bezel-shell {
+    background: var(--bg-shell); border: 1px solid var(--hairline); border-radius: 26px; padding: 6px;
+    display: flex; flex-direction: column;
+    transition: transform 0.5s var(--spring), border-color 0.4s var(--spring);
+  }
+  .bezel-core {
+    background: var(--bg-core); border-radius: 20px;
+    padding: clamp(16px, 2vh, 24px) clamp(18px, 2vw, 26px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), var(--shadow-ambient);
+    flex: 1; display: flex; flex-direction: column;
+  }
+  .bezel-interactive { cursor: pointer; }
+  .bezel-interactive:hover { transform: translateY(-3px); border-color: var(--hairline-strong); }
+  .bezel-interactive.selected { border-color: var(--cobalt); background: rgba(3, 105, 161, 0.06); }
+  .bezel-interactive.selected .bezel-core { box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 16px 36px -14px rgba(3, 105, 161, 0.24); }
+
+  .bezel-danger { border-color: rgba(190, 18, 60, 0.35); background: rgba(190, 18, 60, 0.06); }
+  .bezel-danger .bezel-core { background: #FFFDFD; border: 1px solid rgba(190, 18, 60, 0.14); }
+
+  /* Grids */
+  .bento-hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(16px, 2vw, 26px); flex: 1; min-height: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 1.8vw, 24px); flex: 1; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.6vw, 22px); }
+
+  /* Button-in-Button */
+  .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 9px 10px 9px 20px; border-radius: 9999px;
+    border: 1px solid var(--hairline-strong); background: var(--ink); color: #fff;
+    font-family: var(--font-sans); font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.45s var(--spring), background-color 0.45s var(--spring), box-shadow 0.45s var(--spring);
+  }
+  .pill-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(18, 22, 25, 0.35); }
+  .pill-btn:active { transform: scale(0.98); }
+  .pill-btn--cobalt { background: var(--cobalt); border-color: transparent; }
+  .pill-btn--rose { background: var(--rose); border-color: transparent; }
+  .pill-btn--ghost { background: var(--bg-core); color: var(--ink); padding: 9px 18px; border: 1px solid var(--hairline-strong); }
+  .pill-btn--ghost:hover { background: var(--bg-tint); }
+  .pill-icon {
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.2);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;
+    transition: transform 0.45s var(--spring);
+  }
+  .pill-btn:hover .pill-icon { transform: translate(2px, -1px) scale(1.06); }
+
+  /* Step chips & Lists */
+  .step-chip {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--bg-tint); border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 12px 14px; font-size: 0.95rem;
+  }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
+    background: var(--cobalt); color: #fff; margin-top: 2px;
+  }
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .bullet-list li {
+    position: relative; padding-left: 22px; font-size: 0.96rem; color: var(--ink-muted); line-height: 1.45;
+  }
+  .bullet-list li::before {
+    content: '→'; position: absolute; left: 0; top: 0;
+    color: var(--cobalt); font-weight: 800;
+  }
+  .bullet-list li strong { color: var(--ink); }
+
+  /* Checklist interactive */
+  .check-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: var(--bg-tint); border: 1px solid var(--hairline); border-radius: 16px;
+    padding: 12px 16px; cursor: pointer; font-family: var(--font-sans); font-size: 0.96rem; font-weight: 600;
+    color: var(--ink); transition: transform 0.35s var(--spring), background-color 0.35s var(--spring), border-color 0.35s var(--spring);
+  }
+  .check-item:hover { transform: translateY(-2px); background: #fff; border-color: var(--hairline-strong); }
+  .check-item.checked { background: var(--emerald-soft); border-color: rgba(4, 120, 87, 0.35); color: var(--emerald); }
+  .check-box {
+    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+    border: 2px solid var(--hairline-strong); background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: 800; color: #fff;
+    transition: background-color 0.3s var(--spring), border-color 0.3s var(--spring);
+  }
+  .check-item.checked .check-box { background: var(--emerald); border-color: var(--emerald); }
+
+  /* Island Dock */
+  .island-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px);
+    border: 1px solid var(--hairline-strong); box-shadow: var(--shadow-island);
+    border-radius: 9999px; padding: 7px 12px;
+    display: flex; align-items: center; gap: 8px; z-index: 500;
+    max-width: 96vw; overflow-x: auto;
+  }
+  .dock-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 38px; padding: 0 14px; border-radius: 9999px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--ink); font-family: var(--font-sans); font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: transform 0.35s var(--spring), background-color 0.35s var(--spring), border-color 0.35s var(--spring);
+  }
+  .dock-btn:hover { background: var(--bg-shell); transform: translateY(-1px); }
+  .dock-btn:active { transform: scale(0.97); }
+  .dock-btn.primary { background: var(--ink); color: #fff; }
+  .dock-btn.primary:hover { background: #262D33; }
+  .dock-btn.active { background: var(--cobalt-soft); color: var(--cobalt); border-color: rgba(3, 105, 161, 0.28); }
+  .dock-sep { width: 1px; height: 22px; background: var(--hairline-strong); flex-shrink: 0; }
+  .slide-counter {
+    font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700;
+    color: var(--ink-muted); padding: 0 8px; white-space: nowrap;
+  }
+
+  @media (max-width: 960px) {
+    .bento-hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .slide { padding: 16px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide .stagger, .bezel-shell, .pill-btn, .dock-btn, .progress-fill { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div id="laser-dot" aria-hidden="true"></div>
+  <canvas id="limCanvas" aria-hidden="true"></canvas>
+
+  <div class="lim-toolbar" id="limToolbar" role="toolbar" aria-label="Strumenti lavagna LIM">
+    <span class="lim-drag-handle" title="Trascina barra">⠿ LIM</span>
+    <button class="lim-btn active" id="btnToolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+    <button class="lim-btn" id="btnToolHighlighter" onclick="setLimTool('highlighter')">🖍️ Evidenzia</button>
+    <button class="lim-btn" id="btnToolEraser" onclick="setLimTool('eraser')">🧽 Gomma</button>
+    <span class="lim-color-dot active" style="background:#BE123C" onclick="setLimColor('#BE123C', this)" title="Rosso"></span>
+    <span class="lim-color-dot" style="background:#0369A1" onclick="setLimColor('#0369A1', this)" title="Blu"></span>
+    <span class="lim-color-dot" style="background:#047857" onclick="setLimColor('#047857', this)" title="Verde"></span>
+    <span class="lim-color-dot" style="background:#121619" onclick="setLimColor('#121619', this)" title="Nero"></span>
+    <button class="lim-btn" id="btnLimPassThrough" onclick="toggleLimPassThrough()">👆 Interagisci</button>
+    <button class="lim-btn" onclick="undoLimDraw()">↩️ Annulla</button>
+    <button class="lim-btn" onclick="clearLimCanvas()">🗑️ Pulisci</button>
+    <button class="lim-btn" onclick="toggleLimMode()">✕ Chiudi</button>
+  </div>
+
+  <div class="app">
+    <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+    <main class="deck" id="deck">
+
+      <!-- ===== SLIDE 1: HERO & REGOLA TASSATIVA ===== -->
+      <section class="slide active" data-title="Progetto Natalizio">
+        <div class="bento-hero">
+          <div class="bezel-shell stagger">
+            <div class="bezel-core" style="justify-content: space-between; gap: 16px;">
+              <div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                  <span class="eyebrow eyebrow--emerald">🎄 Progetto delle Vacanze</span>
+                  <span class="eyebrow eyebrow--cobalt">Google Sites + Fogli + Strategia</span>
+                </div>
+                <h1 class="hero-title">
+                  Il Tuo Progetto<br>
+                  <span class="serif-italic">Personale</span> sul Web
+                </h1>
+                <p class="lead-text" style="margin-top: 14px;">
+                  Durante le ferie natalizie dovrai progettare e pubblicare un <strong>sito web reale e personale</strong> su <strong>Google Sites</strong>, integrando <strong>tutte le tecnologie e strategie</strong> viste nelle slide di teoria e nei 5 laboratori.
+                </p>
+              </div>
+              <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+                <button class="pill-btn pill-btn--cobalt" onclick="goToSlide(1)">
+                  Scegli tra le 3 Tracce
+                  <span class="pill-icon">→</span>
+                </button>
+                <button class="pill-btn pill-btn--rose" onclick="goToSlide(6)">
+                  Regole di Consegna
+                  <span class="pill-icon">!</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="bezel-shell bezel-danger stagger" style="flex:1;">
+              <div class="bezel-core" style="justify-content:center; gap:12px;">
+                <span class="eyebrow eyebrow--rose" style="align-self:flex-start;">🚨 Scadenza Tassativa &amp; Valutazione</span>
+                <div style="font-size: clamp(2rem, 3vw, 3rem); font-weight: 800; color: var(--rose); letter-spacing: -0.03em; line-height:1.05;">
+                  7 GENNAIO
+                </div>
+                <p style="font-size: 1.02rem; font-weight: 700; color: var(--ink);">
+                  ⛔ ZERO RITARDI AMMESSI. La mancata consegna entro la scadenza equivale a:
+                </p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                  <div style="background:var(--rose-soft); border:1px solid rgba(190,18,60,0.22); border-radius:14px; padding:12px;">
+                    <div style="font-size:1.4rem; font-weight:800; color:var(--rose);">2 SCRITTO</div>
+                    <div style="font-size:0.86rem; color:var(--ink-muted); font-weight:600;">Voto immediato sul registro</div>
+                  </div>
+                  <div style="background:var(--rose-soft); border:1px solid rgba(190,18,60,0.22); border-radius:14px; padding:12px;">
+                    <div style="font-size:1.15rem; font-weight:800; color:var(--rose);">DEBITO 1° Q.</div>
+                    <div style="font-size:0.86rem; color:var(--ink-muted); font-weight:600;">Media NON aritmetica</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bezel-shell stagger">
+              <div class="bezel-core" style="flex-direction:row; align-items:center; justify-content:space-between; gap:14px;">
+                <div>
+                  <span class="eyebrow eyebrow--amber">🎯 Regola Fondamentale</span>
+                  <p style="margin-top:6px; font-weight:700; font-size:0.98rem;">
+                    Ogni studente deve consegnare un <strong>lavoro personale e diverso</strong>. Vietati cloni di EcoPack o lavori fotocopia.
+                  </p>
+                </div>
+                <span style="font-size:2rem;">🧠</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 2: LE 3 TRACCE ===== -->
+      <section class="slide" data-title="Le 3 Tracce">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--cobalt">01 • Scegli la Tua Identità Digitale</span>
+            <h2 class="slide-title" style="margin-top:6px;">3 Tracce: Scegline Una e Rendila Tua</h2>
+          </div>
+          <span class="eyebrow eyebrow--amber">Clicca una traccia per vedere gli esempi</span>
+        </div>
+
+        <div class="grid-3 stagger" style="flex:1; min-height:0;">
+          <div class="bezel-shell bezel-interactive selected" onclick="selectTrack(0, this)">
+            <div class="bezel-core" style="gap:10px;">
+              <span class="eyebrow eyebrow--cobalt" style="align-self:flex-start;">Traccia 1</span>
+              <h3 style="font-size:1.3rem; font-weight:800;">💼 Attività Personale con Partita IVA</h3>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Progetta il sito della <strong>tua futura attività autonoma</strong> come libero professionista, consulente, artigiano digitale o servizio locale.
+              </p>
+              <ul class="bullet-list" style="margin-top:auto;">
+                <li><strong>Esempi:</strong> Social Media Manager, fotografo, personal trainer, tecnico PC, designer, ripetizioni.</li>
+                <li><strong>Focus:</strong> listino servizi, moduli di preventivo e P.IVA nel footer legale.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell bezel-interactive" onclick="selectTrack(1, this)">
+            <div class="bezel-core" style="gap:10px;">
+              <span class="eyebrow eyebrow--emerald" style="align-self:flex-start;">Traccia 2</span>
+              <h3 style="font-size:1.3rem; font-weight:800;">🏢 Sito per un'Azienda</h3>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Realizza il portale completo per <strong>un'azienda reale</strong> (es. attività di famiglia/territorio) o una <strong>tua impresa originale</strong> inventata da zero.
+              </p>
+              <ul class="bullet-list" style="margin-top:auto;">
+                <li><strong>Esempi:</strong> pizzeria/bakery, officina, negozio streetwear, agenzia viaggi, brand locale.</li>
+                <li><strong>Focus:</strong> catalogo B2B/B2C, storytelling ESG, Google Maps e registro ordini.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell bezel-interactive" onclick="selectTrack(2, this)">
+            <div class="bezel-core" style="gap:10px;">
+              <span class="eyebrow eyebrow--amber" style="align-self:flex-start;">Traccia 3</span>
+              <h3 style="font-size:1.3rem; font-weight:800;">🚀 Progetto Personale Libero</h3>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Qualcosa di <strong>100% tuo</strong> legato a una tua passione, hobby o idea originale, strutturato però con <strong>logica professionale</strong>.
+              </p>
+              <ul class="bullet-list" style="margin-top:auto;">
+                <li><strong>Esempi:</strong> community gaming/sport, hub recensioni tech/libri, portfolio creativo, evento benefico.</li>
+                <li><strong>Focus:</strong> blog SEO, community prosumer, raccolta iscrizioni/feedback su Fogli.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-shell stagger" style="flex-shrink:0;">
+          <div class="bezel-core" style="flex-direction:row; align-items:center; justify-content:space-between; gap:14px; padding:14px 22px;">
+            <p id="trackDetailText" style="font-size:0.98rem; font-weight:600; color:var(--ink);">
+              <strong>Traccia 1 selezionata:</strong> Costruisci il tuo brand personale con P.IVA (simulata), listino servizi chiaro, modulo di contatto/preventivo collegato a Google Fogli e dashboard clienti.
+            </p>
+            <span class="eyebrow eyebrow--rose" style="flex-shrink:0;">Ognuno un lavoro diverso</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 3: ARCHITETTURA GOOGLE SITES ===== -->
+      <section class="slide" data-title="Struttura Google Sites">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--emerald">02 • Cosa Deve Contenere il Sito</span>
+            <h2 class="slide-title" style="margin-top:6px;">Tutte le Pagine &amp; Funzioni (Lab 1 → Lab 5)</h2>
+          </div>
+          <span class="eyebrow eyebrow--cobalt">Google Sites</span>
+        </div>
+
+        <div class="grid-2 stagger">
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:10px;">
+              <div class="step-chip">
+                <span class="step-num">1</span>
+                <div><strong>Home Page (Lab 1):</strong> Titolo chiaro, proposta di valore, blocchi di layout ordinati, pulsanti CTA e link interni funzionanti.</div>
+              </div>
+              <div class="step-chip">
+                <span class="step-num">2</span>
+                <div><strong>Chi Siamo &amp; Valori (Lab 2):</strong> La tua storia/mission, identità del brand, valori o sostenibilità (ESG) e punti di forza.</div>
+              </div>
+              <div class="step-chip">
+                <span class="step-num">3</span>
+                <div><strong>Prodotti / Servizi + "Come Acquistare" (Lab 2–3):</strong> Catalogo orientato ai benefici, prezzi/pacchetti e sottopagina <em>Condizioni &amp; Recesso</em> con <strong>gruppi comprimibili</strong>.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:10px;">
+              <div class="step-chip">
+                <span class="step-num" style="background:var(--emerald);">4</span>
+                <div><strong>Community &amp; Social (Lab 4):</strong> Recensioni in stile Prosumer, link ai social, video YouTube incorporato e CTA (es. campione/consulenza gratuita).</div>
+              </div>
+              <div class="step-chip">
+                <span class="step-num" style="background:var(--emerald);">5</span>
+                <div><strong>Blog / Guide SEO (Lab 5):</strong> Almeno 1 articolo/guida con gerarchia <span class="mono-tag">H1</span> / <span class="mono-tag">H2</span>, parole chiave reali e almeno 2 FAQ comprimibili.</div>
+              </div>
+              <div class="step-chip">
+                <span class="step-num" style="background:var(--rose);">6</span>
+                <div><strong>Contatti + Footer Legale Globale (Lab 2–3):</strong> <strong>Google Moduli</strong> + <strong>Google Maps</strong>, footer fisso con dati titolare/P.IVA e <strong>Alt Text</strong> su tutte le immagini (Accessibilità).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 4: GOOGLE FOGLI & TECNOLOGIE ===== -->
+      <section class="slide" data-title="Google Fogli & Tecnologie">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--amber">03 • Il Motore Dati del Progetto</span>
+            <h2 class="slide-title" style="margin-top:6px;">Google Fogli, Formule &amp; Grafici Live</h2>
+          </div>
+          <span class="eyebrow eyebrow--emerald">Obbligatorio su tutti i progetti</span>
+        </div>
+
+        <div class="grid-3 stagger" style="flex:1; min-height:0;">
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:12px;">
+              <span class="eyebrow eyebrow--cobalt" style="align-self:flex-start;">Scheda 1 • Mini-CRM</span>
+              <h3 style="font-size:1.22rem; font-weight:800;">📥 Moduli → Fogli</h3>
+              <p style="color:var(--ink-muted); font-size:0.95rem;">
+                Il <strong>Google Moduli</strong> incorporato nel sito (ordini, preventivi o iscrizioni) deve salvare le risposte in automatico su <strong>Google Fogli</strong>.
+              </p>
+              <div style="margin-top:auto; background:var(--bg-tint); padding:10px 12px; border-radius:12px; font-size:0.88rem; font-weight:600;">
+                ✅ Inserisci almeno <strong>3–5 righe di test</strong> realistiche per far funzionare i calcoli.
+              </div>
+            </div>
+          </div>
+
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:12px;">
+              <span class="eyebrow eyebrow--emerald" style="align-self:flex-start;">Scheda 2 • Dashboard</span>
+              <h3 style="font-size:1.22rem; font-weight:800;">📊 Formule &amp; Grafici</h3>
+              <p style="color:var(--ink-muted); font-size:0.95rem;">
+                Crea una scheda di riepilogo automatico con le formule spiegate in laboratorio:
+              </p>
+              <ul class="bullet-list">
+                <li><span class="mono-tag">=CONTA.SE(...)</span> per contare richieste/categorie</li>
+                <li><span class="mono-tag">=SOMMA.SE(...)</span> per totali economici o quantità</li>
+                <li>Almeno <strong>2 grafici</strong> (almeno 1 incorporato live su Google Sites!).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:12px;">
+              <span class="eyebrow eyebrow--amber" style="align-self:flex-start;">Scheda 3 • ROI &amp; Funnel</span>
+              <h3 style="font-size:1.22rem; font-weight:800;">🧮 Logica =SE &amp; Audit</h3>
+              <p style="color:var(--ink-muted); font-size:0.95rem;">
+                Simula l'andamento delle tue campagne Social Ads e del Funnel SEO:
+              </p>
+              <ul class="bullet-list">
+                <li>Usa <span class="mono-tag">=SE(...)</span> per valutare ROI o stato obiettivi</li>
+                <li>Applica <strong>formattazione condizionale</strong> (verde/rosso)</li>
+                <li>Tabella <strong>Audit SEO / Funnel</strong> con conversioni.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 5: STRATEGIA DIGITALE & NORMATIVA ===== -->
+      <section class="slide" data-title="Strategia & Normativa">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--teal">04 • La Teoria Applicata alla Pratica</span>
+            <h2 class="slide-title" style="margin-top:6px;">Strategia Web, Normativa, SEO &amp; AI</h2>
+          </div>
+          <span class="eyebrow eyebrow--cobalt">Lezioni 1 → 5</span>
+        </div>
+
+        <div class="grid-2 stagger">
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:12px;">
+              <h3 style="font-size:1.25rem; font-weight:800; color:var(--cobalt);">⚖️ Normativa, E-Commerce &amp; Accessibilità</h3>
+              <ul class="bullet-list">
+                <li><strong>Trasparenza (L3):</strong> chiarisci come funziona il servizio/acquisto, i metodi di pagamento sicuri (2FA/PSP) e il diritto di recesso.</li>
+                <li><strong>Identità Legale:</strong> footer globale presente in tutte le pagine con titolare, sede/zona e P.IVA (anche simulata per fini didattici).</li>
+                <li><strong>Accessibilità UE (Lab 3):</strong> ogni immagine significativa deve avere il testo alternativo (<strong>Alt Text</strong>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:12px;">
+              <h3 style="font-size:1.25rem; font-weight:800; color:var(--emerald);">🔍 SEO, Mobile-First &amp; Uso Critico dell'AI</h3>
+              <ul class="bullet-list">
+                <li><strong>Mobile-First (Lab 5):</strong> testa il sito in <em>Anteprima Smartphone</em>. Nessun testo tagliato o pulsante illeggibile.</li>
+                <li><strong>SEO On-Page (L5):</strong> titoli chiari (<span class="mono-tag">H1</span>/<span class="mono-tag">H2</span>), URL leggibili e contenuti scritti per rispondere alle ricerche degli utenti.</li>
+                <li><strong>AI con Cervello (L5):</strong> puoi usare l'AI come supporto, ma fai sempre <strong>Fact-Checking</strong> e personalizza tutto. Testi generici copia-incolla penalizzano il voto.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 6: GRIGLIA DI VALUTAZIONE ===== -->
+      <section class="slide" data-title="Valutazione">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--emerald">05 • Come Verrai Valutato</span>
+            <h2 class="slide-title" style="margin-top:6px;">Criteri di Valutazione del Progetto</h2>
+          </div>
+          <span class="eyebrow eyebrow--rose">Voto Valido per il 1° Quadrimestre</span>
+        </div>
+
+        <div class="grid-2 stagger">
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="eyebrow eyebrow--cobalt">30% • Struttura &amp; Completezza</span>
+                <strong style="font-family:var(--font-mono); color:var(--cobalt);">3.0 pt</strong>
+              </div>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Presenza di tutte le pagine richieste, navigazione interna pulita, Google Moduli + Maps, footer legale globale, Alt Text e resa Mobile-First.
+              </p>
+              <hr style="border:none; border-top:1px solid var(--hairline);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="eyebrow eyebrow--amber">30% • Google Fogli &amp; Formule</span>
+                <strong style="font-family:var(--font-mono); color:var(--amber);">3.0 pt</strong>
+              </div>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Collegamento reale Modulo → Fogli, uso corretto di <span class="mono-tag">CONTA.SE</span>, <span class="mono-tag">SOMMA.SE</span>, <span class="mono-tag">SE</span>, formattazione condizionale e grafici incorporati.
+              </p>
+            </div>
+          </div>
+
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="eyebrow eyebrow--emerald">25% • Originalità &amp; Lavoro Personale</span>
+                <strong style="font-family:var(--font-mono); color:var(--emerald);">2.5 pt</strong>
+              </div>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Progetto autentico su una delle 3 tracce, distinto da quello dei compagni, senza testi placeholder o copie di EcoPack.
+              </p>
+              <hr style="border:none; border-top:1px solid var(--hairline);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="eyebrow eyebrow--teal">15% • Strategia, SEO &amp; Cura Visiva</span>
+                <strong style="font-family:var(--font-mono); color:var(--teal);">1.5 pt</strong>
+              </div>
+              <p style="color:var(--ink-muted); font-size:0.96rem;">
+                Coerenza grafica, qualità dei testi SEO (<span class="mono-tag">H1</span>/<span class="mono-tag">H2</span>), efficacia delle CTA e ordine complessivo della consegna.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 7: SCADENZA & REGOLE FERREE ===== -->
+      <section class="slide" data-title="Scadenza 7 Gennaio">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--rose">06 • Regole Tassative di Consegna</span>
+            <h2 class="slide-title" style="margin-top:6px;">Scadenza 7 Gennaio: Nessuna Eccezione</h2>
+          </div>
+          <span class="eyebrow eyebrow--rose">Attenzione Massima</span>
+        </div>
+
+        <div class="grid-2 stagger">
+          <div class="bezel-shell bezel-danger">
+            <div class="bezel-core" style="gap:14px; justify-content:center;">
+              <div style="font-size: clamp(2.1rem, 3.2vw, 3.2rem); font-weight: 800; color: var(--rose); line-height:1;">
+                ⛔ 7 GENNAIO
+              </div>
+              <ul class="bullet-list">
+                <li><strong>ZERO RITARDI ACCETTATI:</strong> dopo la mezzanotte del 7 gennaio la consegna è considerata <strong>non effettuata</strong>.</li>
+                <li><strong>MANCATA CONSEGNA = 2 SCRITTO:</strong> chi non consegna riceve immediatamente <strong>2</strong> sul registro.</li>
+                <li><strong>DEBITO AUTOMATICO 1° QUADRIMESTRE:</strong> la media dei voti <strong>NON è aritmetica</strong>. Non rispettare questa consegna comporta il <strong>debito automatico</strong> in Informatica.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bezel-shell">
+            <div class="bezel-core" style="gap:14px; justify-content:center;">
+              <span class="eyebrow eyebrow--cobalt" style="align-self:flex-start;">📤 Come Consegnare Bene</span>
+              <div class="step-chip">
+                <span class="step-num">1</span>
+                <div><strong>Pubblica il sito Google Sites</strong> (pulsante <em>Pubblica</em> in alto a destra) e copia il link pubblico del sito.</div>
+              </div>
+              <div class="step-chip">
+                <span class="step-num">2</span>
+                <div><strong>Imposta i permessi corretti</strong> su Google Fogli, Moduli e Drive (accesso garantito al docente, altrimenti risultano vuoti!).</div>
+              </div>
+              <div class="step-chip">
+                <span class="step-num" style="background:var(--emerald);">3</span>
+                <div><strong>Consegna su Classroom / Drive</strong> sia il link al sito pubblicato sia il file Google Fogli collegato prima del <strong>7 gennaio</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SLIDE 8: CHECKLIST INTERATTIVA ===== -->
+      <section class="slide" data-title="Checklist Finale">
+        <div class="slide-head stagger">
+          <div>
+            <span class="eyebrow eyebrow--emerald">07 • Controllo Qualità Prima di Consegnare</span>
+            <h2 class="slide-title" style="margin-top:6px;">Checklist Pre-Consegna (7 Gennaio)</h2>
+          </div>
+          <span class="eyebrow eyebrow--cobalt" id="checkProgressBadge">0 / 8 Completati</span>
+        </div>
+
+        <div class="bezel-shell stagger" style="flex:1; min-height:0;">
+          <div class="bezel-core" style="gap:12px;">
+            <div class="grid-2" style="gap:10px;">
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Ho scelto una delle 3 tracce con un'idea 100% personale (no copie)</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Tutte le pagine (Home, Chi Siamo, Prodotti/Servizi, Blog SEO, Contatti) ci sono</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Ho inserito il footer legale globale e l'Alt Text su tutte le immagini</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Ho collegato Google Moduli a Google Fogli con almeno 3–5 test reali</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Ho usato CONTA.SE, SOMMA.SE, SE + formattazione condizionale su Fogli</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Almeno 1 grafico di Google Fogli è incorporato e visibile sul sito</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Ho testato il sito in Anteprima Smartphone (Mobile-First OK)</button>
+              <button class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Sito pubblicato, permessi aperti al docente e consegna entro il 7 gennaio</button>
+            </div>
+            <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--hairline);">
+              <p style="font-size:0.95rem; font-weight:700; color:var(--ink-muted);">
+                🎄 Buone feste e buon lavoro: organizzatevi per tempo, non riducetevi al 6 gennaio!
+              </p>
+              <a class="pill-btn pill-btn--cobalt" id="btn-back-class" href="/#informatica">
+                Torna all'Archivio
+                <span class="pill-icon">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Island Dock -->
+  <footer class="island-dock" aria-label="Controlli presentazione">
+    <a class="dock-btn" id="back-to-index-dock" href="/#informatica" title="Torna al portale">🏠 Indice</a>
+    <span class="dock-sep"></span>
+    <button class="dock-btn" onclick="prevSlide()" title="Slide precedente (←)">← Prec</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="dock-btn primary" onclick="nextSlide()" title="Slide successiva (→)">Succ →</button>
+    <span class="dock-sep"></span>
+    <button class="dock-btn" id="btnLaser" onclick="toggleLaser()" title="Puntatore Laser (L)">🔴 Laser</button>
+    <button class="dock-btn" id="btnLimToggle" onclick="toggleLimMode()" title="Lavagna LIM">✏️ LIM</button>
+    <button class="dock-btn" id="btnSnowToggle" onclick="toggleLimSnow()" aria-pressed="false" title="Attiva/Disattiva neve">❄️ Neve</button>
+  </footer>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const progressFill = document.getElementById('progressFill');
+const slideCounter = document.getElementById('slideCounter');
+let currentSlide = 0;
+
+function updateDeck() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+  const ratio = (currentSlide + 1) / slides.length;
+  if (progressFill) progressFill.style.transform = `scaleX(${ratio})`;
+  if (slideCounter) slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+}
+
+function goToSlide(index) {
+  currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+  updateDeck();
+}
+function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateDeck(); } }
+function prevSlide() { if (currentSlide > 0) { currentSlide--; updateDeck(); } }
+
+document.addEventListener('keydown', (e) => {
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  else if (e.key.toLowerCase() === 'l') { toggleLaser(); }
+});
+
+/* Track selector on Slide 2 */
+const trackDescriptions = [
+  '<strong>Traccia 1 selezionata:</strong> Costruisci il tuo brand personale con P.IVA (simulata), listino servizi chiaro, modulo di contatto/preventivo collegato a Google Fogli e dashboard clienti.',
+  '<strong>Traccia 2 selezionata:</strong> Sito completo per un\'azienda reale o inventata da te, con catalogo prodotti/servizi, valori ESG, Google Maps, Moduli e dashboard vendite/ROI su Fogli.',
+  '<strong>Traccia 3 selezionata:</strong> Sviluppa una tua passione o progetto originale (community, portfolio, blog tematico, hub risorse) applicando SEO, Moduli, Fogli e statistiche reali.'
+];
+function selectTrack(idx, el) {
+  document.querySelectorAll('.slide:nth-child(2) .bezel-interactive').forEach(c => c.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  const out = document.getElementById('trackDetailText');
+  if (out) out.innerHTML = trackDescriptions[idx] || '';
+}
+
+/* Interactive checklist on Slide 8 */
+function toggleCheck(btn) {
+  btn.classList.toggle('checked');
+  const box = btn.querySelector('.check-box');
+  box.textContent = btn.classList.contains('checked') ? '✓' : '';
+  const total = document.querySelectorAll('.check-item').length;
+  const done = document.querySelectorAll('.check-item.checked').length;
+  const badge = document.getElementById('checkProgressBadge');
+  if (badge) badge.textContent = `${done} / ${total} Completati`;
+}
+
+/* Laser pointer */
+let laserOn = false;
+const laserDot = document.getElementById('laser-dot');
+function toggleLaser() {
+  laserOn = !laserOn;
+  document.body.classList.toggle('laser-on', laserOn);
+  document.getElementById('btnLaser')?.classList.toggle('active', laserOn);
+}
+window.addEventListener('mousemove', (e) => {
+  if (!laserOn || !laserDot) return;
+  laserDot.style.left = e.clientX + 'px';
+  laserDot.style.top = e.clientY + 'px';
+});
+
+/* LIM Whiteboard */
+const limCanvas = document.getElementById('limCanvas');
+const limCtx = limCanvas.getContext('2d');
+const limToolbar = document.getElementById('limToolbar');
+let limActive = false, limDrawing = false, limPassThrough = false;
+let limTool = 'pen', limColor = '#BE123C', limDrawHistory = [], curStroke = [];
+
+function resizeLimCanvas() { limCanvas.width = window.innerWidth; limCanvas.height = window.innerHeight; redrawLimCanvas(); }
+window.addEventListener('resize', resizeLimCanvas); resizeLimCanvas();
+function toggleLimMode() {
+  limActive = !limActive;
+  limCanvas.classList.toggle('active', limActive);
+  limToolbar.classList.toggle('show', limActive);
+  document.getElementById('btnLimToggle')?.classList.toggle('active', limActive);
+  if (limActive) resizeLimCanvas();
+}
+function setLimTool(tool) {
+  limTool = tool;
+  document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+  document.getElementById('btnToolHighlighter').classList.toggle('active', tool === 'highlighter');
+  document.getElementById('btnToolEraser').classList.toggle('active', tool === 'eraser');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function setLimColor(color, el) {
+  limColor = color;
+  document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (limTool === 'eraser') setLimTool('pen');
+  if (limPassThrough) toggleLimPassThrough();
+}
+function toggleLimPassThrough() {
+  limPassThrough = !limPassThrough;
+  limCanvas.classList.toggle('pass-through', limPassThrough);
+  const b = document.getElementById('btnLimPassThrough');
+  b.classList.toggle('active', limPassThrough);
+  b.textContent = limPassThrough ? '✏️ Torna a Scrivere' : '👆 Interagisci';
+}
+function getLimCanvasPos(cx, cy) { const r = limCanvas.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
+function startLimDraw(x, y) {
+  if (limPassThrough) return; limDrawing = true;
+  curStroke = [{ x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) }];
+  drawLimSegment(x, y, x, y, curStroke[0]);
+}
+function moveLimDraw(x, y) {
+  if (!limDrawing || limPassThrough) return;
+  const last = curStroke[curStroke.length - 1];
+  const pt = { x, y, tool: limTool, color: limColor, width: limTool === 'highlighter' ? 22 : (limTool === 'eraser' ? 36 : 4) };
+  curStroke.push(pt); drawLimSegment(last.x, last.y, x, y, pt);
+}
+function stopLimDraw() { if (limDrawing && curStroke.length > 0) limDrawHistory.push([...curStroke]); limDrawing = false; curStroke = []; }
+function drawLimSegment(x1, y1, x2, y2, s) {
+  limCtx.save(); limCtx.lineCap = 'round'; limCtx.lineJoin = 'round'; limCtx.lineWidth = s.width;
+  if (s.tool === 'eraser') limCtx.globalCompositeOperation = 'destination-out';
+  else { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = s.tool === 'highlighter' ? (s.color + '55') : s.color; }
+  limCtx.beginPath(); limCtx.moveTo(x1, y1); limCtx.lineTo(x2, y2); limCtx.stroke(); limCtx.restore();
+}
+function redrawLimCanvas() {
+  limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+  for (const stroke of limDrawHistory) for (let i = 1; i < stroke.length; i++) drawLimSegment(stroke[i-1].x, stroke[i-1].y, stroke[i].x, stroke[i].y, stroke[i]);
+}
+function undoLimDraw() { if (limDrawHistory.length > 0) { limDrawHistory.pop(); redrawLimCanvas(); } }
+function clearLimCanvas() { limDrawHistory = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); }
+limCanvas.addEventListener('mousedown', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); startLimDraw(p.x, p.y); });
+limCanvas.addEventListener('mousemove', (e) => { const p = getLimCanvasPos(e.clientX, e.clientY); moveLimDraw(p.x, p.y); });
+window.addEventListener('mouseup', stopLimDraw);
+limCanvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); startLimDraw(p.x, p.y); } }, { passive: false });
+limCanvas.addEventListener('touchmove', (e) => { if (e.touches.length === 1) { const p = getLimCanvasPos(e.touches[0].clientX, e.touches[0].clientY); moveLimDraw(p.x, p.y); e.preventDefault(); } }, { passive: false });
+limCanvas.addEventListener('touchend', stopLimDraw);
+
+let isDraggingToolbar = false, tbStartX = 0, tbStartY = 0, tbInitLeft = 0, tbInitTop = 0;
+const dragHandle = document.querySelector('.lim-drag-handle');
+if (dragHandle) {
+  dragHandle.addEventListener('pointerdown', (e) => {
+    isDraggingToolbar = true; try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    const rect = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none'; limToolbar.style.left = rect.left + 'px'; limToolbar.style.top = rect.top + 'px'; limToolbar.style.bottom = 'auto';
+    tbStartX = e.clientX; tbStartY = e.clientY; tbInitLeft = rect.left; tbInitTop = rect.top; e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingToolbar) return;
+    limToolbar.style.left = Math.max(10, Math.min(window.innerWidth - limToolbar.offsetWidth - 10, tbInitLeft + (e.clientX - tbStartX))) + 'px';
+    limToolbar.style.top = Math.max(10, Math.min(window.innerHeight - limToolbar.offsetHeight - 10, tbInitTop + (e.clientY - tbStartY))) + 'px';
+  });
+  window.addEventListener('pointerup', (e) => { if (isDraggingToolbar) { isDraggingToolbar = false; try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {} } });
+}
+
+(function initClasseBackLinks() {
+  const classe = new URLSearchParams(window.location.search).get('classe');
+  const dockBack = document.getElementById('back-to-index-dock');
+  const btnBackClass = document.getElementById('btn-back-class');
+  if (!classe) return;
+  let target = '/#informatica', label = 'Torna alla Classe';
+  if (classe === '3l') { target = '/#3l-relazioni-internazionali'; label = 'Torna a 3°L RIM'; }
+  else if (classe === '2h') { target = '/#2h-finanza-marketing'; label = 'Torna a 2H AFM'; }
+  else if (classe === '2g') { target = '/#2g-finanza-marketing'; label = 'Torna a 2G AFM'; }
+  if (dockBack) dockBack.href = target;
+  if (btnBackClass) {
+    btnBackClass.href = target;
+    btnBackClass.childNodes[0].textContent = label + ' ';
+  }
+})();
+
+updateDeck();
+</script>
+<script src="snow-lim.js" defer></script>
+</body>
+</html>
