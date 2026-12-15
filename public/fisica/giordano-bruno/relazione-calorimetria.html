@@ -970,6 +970,11 @@ body {
           mirror.style.fontSize = cs.fontSize;
           mirror.style.lineHeight = cs.lineHeight;
           mirror.style.padding = cs.padding;
+          mirror.style.width = '100%';
+          mirror.style.boxSizing = 'border-box';
+          mirror.style.height = 'auto';
+          mirror.style.maxHeight = 'none';
+          mirror.style.overflow = 'visible';
           mirror.textContent = orig.value ? orig.value : '\u00A0';
           ta.parentNode.replaceChild(mirror, ta);
         });
@@ -985,6 +990,11 @@ body {
           mirror.style.fontWeight = cs.fontWeight;
           mirror.style.textAlign = cs.textAlign;
           mirror.style.width = orig.classList.contains('table-input') || orig.classList.contains('text-input') ? '100%' : (cs.width !== '0px' ? cs.width : 'auto');
+          mirror.style.width = '100%';
+          mirror.style.boxSizing = 'border-box';
+          mirror.style.height = 'auto';
+          mirror.style.maxHeight = 'none';
+          mirror.style.overflow = 'visible';
           mirror.textContent = orig.value ? orig.value : '\u00A0';
           inp.parentNode.replaceChild(mirror, inp);
         });
@@ -993,8 +1003,24 @@ body {
         margin: [6, 8, 6, 8],
         filename: filename,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0, onclone: (clonedDoc) => { const r = clonedDoc.getElementById('print-area'); if (r) replaceFieldsWithMirrors(r, element); } },
-        pagebreak: { mode: ['css', 'legacy'], avoid: [".question-block",".rubric-box","tr"] },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          scrollX: 0,
+          scrollY: 0,
+          onclone: (clonedDoc) => {
+            clonedDoc.documentElement.style.height = 'auto';
+            clonedDoc.documentElement.style.overflow = 'visible';
+            clonedDoc.body.style.height = 'auto';
+            clonedDoc.body.style.overflow = 'visible';
+            const r = clonedDoc.getElementById('print-area');
+            if (r) {
+              r.style.overflow = 'visible';
+              replaceFieldsWithMirrors(r, element);
+            }
+          }
+        },
+        pagebreak: { mode: ['css', 'legacy'], avoid: [".rubric-box","tr"] },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 

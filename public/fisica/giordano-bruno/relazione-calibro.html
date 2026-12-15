@@ -664,6 +664,11 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
       mirror.style.fontSize = cs.fontSize;
       mirror.style.lineHeight = cs.lineHeight;
       mirror.style.padding = cs.padding;
+      mirror.style.width = '100%';
+      mirror.style.boxSizing = 'border-box';
+      mirror.style.height = 'auto';
+      mirror.style.maxHeight = 'none';
+      mirror.style.overflow = 'visible';
       mirror.textContent = orig.value ? orig.value : '\u00A0';
       ta.parentNode.replaceChild(mirror, ta);
     });
@@ -686,6 +691,11 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
         mirror.style.minWidth = '66%';
       }
       mirror.style.background = 'transparent';
+      mirror.style.width = '100%';
+      mirror.style.boxSizing = 'border-box';
+      mirror.style.height = 'auto';
+      mirror.style.maxHeight = 'none';
+      mirror.style.overflow = 'visible';
       mirror.textContent = orig.value ? orig.value : '\u00A0';
       inp.parentNode.replaceChild(mirror, inp);
     });
@@ -854,13 +864,21 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
       html2canvas: {
         scale: 2,
         useCORS: true,
+        scrollX: 0,
         scrollY: 0,
         onclone: (clonedDoc) => {
+          clonedDoc.documentElement.style.height = 'auto';
+          clonedDoc.documentElement.style.overflow = 'visible';
+          clonedDoc.body.style.height = 'auto';
+          clonedDoc.body.style.overflow = 'visible';
           const clonedRoot = clonedDoc.getElementById('print-area');
-          if (clonedRoot) replaceFieldsWithMirrors(clonedRoot, element);
+          if (clonedRoot) {
+            clonedRoot.style.overflow = 'visible';
+            replaceFieldsWithMirrors(clonedRoot, element);
+          }
         }
       },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.conclusion-item', '.calc-step', '.report-header-box', '.apparatus-box', 'tr'] },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.calc-step', '.report-header-box', '.apparatus-box', 'tr'] },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
 
