@@ -190,6 +190,7 @@ textarea.lined-area {
   line-height: 1.42;
 }
 .pdf-text-mirror {
+  display: block;
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -198,15 +199,18 @@ textarea.lined-area {
   font-size: 0.78rem;
   color: var(--ink);
   background: transparent;
-  line-height: 1.42;
+  line-height: 1.48;
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
+  box-sizing: border-box;
   height: auto !important;
+  max-height: none !important;
   overflow: visible !important;
 }
 .pdf-input-mirror {
   display: inline-block;
+  max-width: 100%;
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
@@ -214,9 +218,28 @@ textarea.lined-area {
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
+  box-sizing: border-box;
   height: auto !important;
+  max-height: none !important;
   overflow: visible !important;
   vertical-align: baseline;
+}
+.cell-input.pdf-input-mirror {
+  display: block;
+  width: 100%;
+}
+.meta-inline-input.pdf-input-mirror {
+  display: inline-block;
+  width: auto;
+  min-width: 48%;
+  border-bottom: 1px dashed var(--border);
+}
+.inline-num.pdf-input-mirror {
+  display: inline-block;
+  width: auto;
+  min-width: 44px;
+  padding: 0 3px;
+  border-bottom: 1px solid var(--ink);
 }
 .print-hidden-source { display: none !important; }
 textarea.lined-area:focus { outline: 2px solid var(--accent); background: #ffffff; }
@@ -644,33 +667,86 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
   /* ── AUTO-ESPANSIONE TEXTAREA & MIRRORING PDF/STAMPA ── */
   function autoResizeTextarea(el) {
     if (!el) return;
+    const minH = parseFloat(window.getComputedStyle(el).minHeight) || 40;
     el.style.height = 'auto';
-    el.style.height = Math.max(el.scrollHeight, 40) + 'px';
+    el.style.height = Math.max(el.scrollHeight + 8, minH) + 'px';
   }
 
   function autoResizeAllTextareas() {
     document.querySelectorAll('#print-area textarea').forEach(autoResizeTextarea);
   }
 
+  function createInputMirror(orig, doc) {
+    const cs = window.getComputedStyle(orig);
+    const mirror = doc.createElement('span');
+    mirror.className = (orig.className || '') + ' pdf-input-mirror';
+    mirror.style.fontFamily = cs.fontFamily;
+    mirror.style.fontSize = cs.fontSize;
+    mirror.style.fontWeight = cs.fontWeight;
+    mirror.style.color = cs.color;
+    mirror.style.textAlign = cs.textAlign;
+    mirror.style.background = 'transparent';
+    mirror.style.boxSizing = 'border-box';
+    mirror.style.height = 'auto';
+    mirror.style.maxHeight = 'none';
+    mirror.style.overflow = 'visible';
+    mirror.style.whiteSpace = 'pre-wrap';
+    mirror.style.wordBreak = 'break-word';
+    mirror.style.overflowWrap = 'anywhere';
+    if (orig.classList.contains('cell-input')) {
+      mirror.style.display = 'block';
+      mirror.style.width = '100%';
+    } else if (orig.classList.contains('meta-inline-input')) {
+      mirror.style.display = 'inline-block';
+      mirror.style.width = 'auto';
+      mirror.style.minWidth = '48%';
+      mirror.style.borderBottom = cs.borderBottom;
+      mirror.style.padding = '1px 3px';
+    } else if (orig.classList.contains('inline-num')) {
+      mirror.style.display = 'inline-block';
+      mirror.style.width = 'auto';
+      mirror.style.minWidth = '44px';
+      mirror.style.borderBottom = cs.borderBottom;
+      mirror.style.padding = '0 3px';
+    } else {
+      mirror.style.display = 'inline-block';
+      mirror.style.width = 'auto';
+      mirror.style.minWidth = cs.width;
+    }
+    mirror.textContent = orig.value ? orig.value : '\u00A0';
+    return mirror;
+  }
+
+  function createTextareaMirror(orig, doc) {
+    const cs = window.getComputedStyle(orig);
+    const mirror = doc.createElement('div');
+    mirror.className = 'pdf-text-mirror';
+    mirror.style.display = 'block';
+    mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '40px';
+    mirror.style.fontFamily = cs.fontFamily;
+    mirror.style.fontSize = cs.fontSize;
+    mirror.style.lineHeight = cs.lineHeight;
+    mirror.style.color = cs.color;
+    mirror.style.padding = cs.padding;
+    mirror.style.width = '100%';
+    mirror.style.boxSizing = 'border-box';
+    mirror.style.height = 'auto';
+    mirror.style.maxHeight = 'none';
+    mirror.style.overflow = 'visible';
+    mirror.style.whiteSpace = 'pre-wrap';
+    mirror.style.wordBreak = 'break-word';
+    mirror.style.overflowWrap = 'anywhere';
+    mirror.textContent = orig.value ? orig.value : '\u00A0';
+    return mirror;
+  }
+
   function replaceFieldsWithMirrors(targetRoot, sourceRoot) {
+    const doc = targetRoot.ownerDocument;
     const srcTextareas = Array.from(sourceRoot.querySelectorAll('textarea'));
     const tgtTextareas = Array.from(targetRoot.querySelectorAll('textarea'));
     tgtTextareas.forEach((ta, idx) => {
       const orig = srcTextareas[idx] || ta;
-      const cs = window.getComputedStyle(orig);
-      const mirror = targetRoot.ownerDocument.createElement('div');
-      mirror.className = 'pdf-text-mirror';
-      mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '40px';
-      mirror.style.fontSize = cs.fontSize;
-      mirror.style.lineHeight = cs.lineHeight;
-      mirror.style.padding = cs.padding;
-      mirror.style.width = '100%';
-      mirror.style.boxSizing = 'border-box';
-      mirror.style.height = 'auto';
-      mirror.style.maxHeight = 'none';
-      mirror.style.overflow = 'visible';
-      mirror.textContent = orig.value ? orig.value : '\u00A0';
-      ta.parentNode.replaceChild(mirror, ta);
+      ta.parentNode.replaceChild(createTextareaMirror(orig, doc), ta);
     });
 
     const srcInputs = Array.from(sourceRoot.querySelectorAll('input'));
@@ -678,26 +754,7 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
     tgtInputs.forEach((inp, idx) => {
       if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
       const orig = srcInputs[idx] || inp;
-      const cs = window.getComputedStyle(orig);
-      const mirror = targetRoot.ownerDocument.createElement('span');
-      mirror.className = (orig.className || '') + ' pdf-input-mirror';
-      mirror.style.fontFamily = cs.fontFamily;
-      mirror.style.fontSize = cs.fontSize;
-      mirror.style.fontWeight = cs.fontWeight;
-      mirror.style.textAlign = cs.textAlign;
-      mirror.style.minWidth = cs.width;
-      mirror.style.width = orig.classList.contains('cell-input') ? '100%' : 'auto';
-      if (orig.classList.contains('meta-inline-input')) {
-        mirror.style.minWidth = '66%';
-      }
-      mirror.style.background = 'transparent';
-      mirror.style.width = '100%';
-      mirror.style.boxSizing = 'border-box';
-      mirror.style.height = 'auto';
-      mirror.style.maxHeight = 'none';
-      mirror.style.overflow = 'visible';
-      mirror.textContent = orig.value ? orig.value : '\u00A0';
-      inp.parentNode.replaceChild(mirror, inp);
+      inp.parentNode.replaceChild(createInputMirror(orig, doc), inp);
     });
   }
 
@@ -706,22 +763,22 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
     autoResizeAllTextareas();
     activePrintMirrors = [];
     document.querySelectorAll('#print-area textarea').forEach(ta => {
-      const cs = window.getComputedStyle(ta);
-      const mirror = document.createElement('div');
-      mirror.className = 'pdf-text-mirror';
-      mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '40px';
-      mirror.style.fontSize = cs.fontSize;
-      mirror.style.lineHeight = cs.lineHeight;
-      mirror.style.padding = cs.padding;
-      mirror.textContent = ta.value ? ta.value : '\u00A0';
+      const mirror = createTextareaMirror(ta, document);
       ta.classList.add('print-hidden-source');
       ta.parentNode.insertBefore(mirror, ta.nextSibling);
-      activePrintMirrors.push({ ta, mirror });
+      activePrintMirrors.push({ el: ta, mirror });
+    });
+    document.querySelectorAll('#print-area input').forEach(inp => {
+      if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
+      const mirror = createInputMirror(inp, document);
+      inp.classList.add('print-hidden-source');
+      inp.parentNode.insertBefore(mirror, inp.nextSibling);
+      activePrintMirrors.push({ el: inp, mirror });
     });
   });
   window.addEventListener('afterprint', () => {
-    activePrintMirrors.forEach(({ ta, mirror }) => {
-      ta.classList.remove('print-hidden-source');
+    activePrintMirrors.forEach(({ el, mirror }) => {
+      el.classList.remove('print-hidden-source');
       if (mirror.parentNode) mirror.parentNode.removeChild(mirror);
     });
     activePrintMirrors = [];
@@ -856,14 +913,20 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
     const filename = `Relazione_Calibro_${safeName}_1${safeClass}.pdf`;
 
     const element = document.getElementById('print-area');
+    const prevScrollY = window.scrollY;
     autoResizeAllTextareas();
+    window.scrollTo(0, 0);
     const opt = {
-      margin: [6, 8, 6, 8],
+      margin: [7, 8, 7, 8],
       filename,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: {
         scale: 2,
         useCORS: true,
+        backgroundColor: '#ffffff',
+        windowWidth: 860,
+        x: 0,
+        y: 0,
         scrollX: 0,
         scrollY: 0,
         onclone: (clonedDoc) => {
@@ -871,24 +934,49 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
           clonedDoc.documentElement.style.overflow = 'visible';
           clonedDoc.body.style.height = 'auto';
           clonedDoc.body.style.overflow = 'visible';
+          clonedDoc.body.style.background = '#ffffff';
+          const container = clonedDoc.querySelector('.sheet-container');
+          if (container) {
+            container.style.maxWidth = 'none';
+            container.style.margin = '0';
+            container.style.padding = '0';
+          }
           const clonedRoot = clonedDoc.getElementById('print-area');
           if (clonedRoot) {
             clonedRoot.style.overflow = 'visible';
+            clonedRoot.style.boxShadow = 'none';
+            clonedRoot.style.padding = '0';
+            clonedRoot.style.width = '194mm';
+            clonedRoot.querySelectorAll('.page-break').forEach(pb => {
+              pb.style.borderTop = 'none';
+              pb.style.margin = '0';
+            });
+            clonedRoot.querySelectorAll('td, th').forEach(cell => {
+              cell.style.overflow = 'visible';
+              cell.style.verticalAlign = 'top';
+            });
             replaceFieldsWithMirrors(clonedRoot, element);
           }
         }
       },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.calc-step', '.report-header-box', '.apparatus-box', 'tr'] },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.conclusion-item', '.calc-step', '.report-header-box', '.apparatus-box', 'tr', '.pdf-text-mirror'] },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
 
     if (window.html2pdf) {
       setTimeout(() => {
         window.html2pdf().set(opt).from(element).save()
-          .then(() => showToast('✅ PDF scaricato! Ora consegnalo su Google Classroom.'))
-          .catch(() => window.print());
-      }, 120);
+          .then(() => {
+            window.scrollTo(0, prevScrollY);
+            showToast('✅ PDF scaricato! Ora consegnalo su Google Classroom.');
+          })
+          .catch(() => {
+            window.scrollTo(0, prevScrollY);
+            window.print();
+          });
+      }, 150);
     } else {
+      window.scrollTo(0, prevScrollY);
       window.print();
     }
   });
