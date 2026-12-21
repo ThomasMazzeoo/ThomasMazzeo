@@ -258,10 +258,15 @@ textarea.lined-area {
   resize: vertical;
   overflow-y: hidden;
   line-height: 1.45;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
 }
 .pdf-text-mirror {
   display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 6px 8px;
@@ -271,27 +276,30 @@ textarea.lined-area {
   background: transparent;
   line-height: 1.48;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   word-break: break-word;
-  overflow-wrap: anywhere;
   box-sizing: border-box;
   height: auto !important;
   max-height: none !important;
-  overflow: visible !important;
+  overflow: hidden !important;
 }
 .pdf-input-mirror {
   display: inline-block;
   max-width: 100%;
+  min-width: 0;
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
   color: var(--ink);
   white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   word-break: break-word;
-  overflow-wrap: anywhere;
   box-sizing: border-box;
   height: auto !important;
   max-height: none !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   vertical-align: baseline;
 }
 .cell-input.pdf-input-mirror {
@@ -321,6 +329,7 @@ textarea.lined-area:focus {
 /* ── TABELLE STRUMENTI & DATI ── */
 .grid-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.76rem;
   margin-bottom: 6px;
@@ -329,6 +338,8 @@ textarea.lined-area:focus {
 .grid-table th, .grid-table td {
   border: 1px solid var(--border);
   padding: 4px 5px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .grid-table thead th {
@@ -594,19 +605,19 @@ textarea.lined-area:focus {
     <table class="grid-table" id="reportDataTable">
       <thead>
         <tr>
-          <th>n°</th>
-          <th>Tipo urto</th>
-          <th>$m_1$ (kg)</th>
-          <th>$v_{1,i}$ (m/s)</th>
-          <th>$m_2$ (kg)</th>
-          <th>$v_{2,i}$ (m/s)</th>
-          <th>$v_{1,f}$ (m/s)</th>
-          <th>$v_{2,f}$ (m/s)</th>
-          <th>$p_{\text{tot},i}$</th>
-          <th>$p_{\text{tot},f}$</th>
-          <th>$K_{\text{tot},i}$</th>
-          <th>$K_{\text{tot},f}$</th>
-          <th>$\Delta K$ (J)</th>
+          <th style="width:4%;">n°</th>
+          <th style="width:14%;">Tipo urto</th>
+          <th style="width:7.45%;">$m_1$ (kg)</th>
+          <th style="width:7.45%;">$v_{1,i}$ (m/s)</th>
+          <th style="width:7.45%;">$m_2$ (kg)</th>
+          <th style="width:7.45%;">$v_{2,i}$ (m/s)</th>
+          <th style="width:7.45%;">$v_{1,f}$ (m/s)</th>
+          <th style="width:7.45%;">$v_{2,f}$ (m/s)</th>
+          <th style="width:7.45%;">$p_{\text{tot},i}$</th>
+          <th style="width:7.45%;">$p_{\text{tot},f}$</th>
+          <th style="width:7.45%;">$K_{\text{tot},i}$</th>
+          <th style="width:7.45%;">$K_{\text{tot},f}$</th>
+          <th style="width:7.45%;">$\Delta K$ (J)</th>
         </tr>
       </thead>
       <tbody id="reportDataBody"></tbody>
@@ -792,8 +803,13 @@ textarea.lined-area:focus {
     document.querySelectorAll('#print-area textarea').forEach(autoResizeTextarea);
   }
 
+  function hasLongUnbrokenToken(text, maxLen) {
+    return typeof text === 'string' && new RegExp('\\S{' + maxLen + ',}').test(text);
+  }
+
   function createInputMirror(orig, doc) {
     const cs = window.getComputedStyle(orig);
+    const val = orig.value || '';
     const mirror = doc.createElement('span');
     mirror.className = (orig.className || '') + ' pdf-input-mirror';
     mirror.style.fontFamily = cs.fontFamily;
@@ -803,12 +819,15 @@ textarea.lined-area:focus {
     mirror.style.textAlign = cs.textAlign;
     mirror.style.background = 'transparent';
     mirror.style.boxSizing = 'border-box';
+    mirror.style.maxWidth = '100%';
+    mirror.style.minWidth = '0';
     mirror.style.height = 'auto';
     mirror.style.maxHeight = 'none';
-    mirror.style.overflow = 'visible';
+    mirror.style.overflow = 'hidden';
     mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.wordBreak = 'break-word';
-    mirror.style.overflowWrap = 'anywhere';
+    mirror.style.overflowWrap = 'break-word';
+    mirror.style.wordWrap = 'break-word';
+    mirror.style.wordBreak = hasLongUnbrokenToken(val, 16) ? 'break-all' : 'break-word';
     if (orig.classList.contains('cell-input')) {
       mirror.style.display = 'block';
       mirror.style.width = '100%';
@@ -829,12 +848,13 @@ textarea.lined-area:focus {
       mirror.style.width = 'auto';
       mirror.style.minWidth = cs.width;
     }
-    mirror.textContent = orig.value ? orig.value : '\u00A0';
+    mirror.textContent = val ? val : '\u00A0';
     return mirror;
   }
 
   function createTextareaMirror(orig, doc) {
     const cs = window.getComputedStyle(orig);
+    const val = orig.value || '';
     const mirror = doc.createElement('div');
     mirror.className = 'pdf-text-mirror';
     mirror.style.display = 'block';
@@ -845,14 +865,17 @@ textarea.lined-area:focus {
     mirror.style.color = cs.color;
     mirror.style.padding = cs.padding;
     mirror.style.width = '100%';
+    mirror.style.maxWidth = '100%';
+    mirror.style.minWidth = '0';
     mirror.style.boxSizing = 'border-box';
     mirror.style.height = 'auto';
     mirror.style.maxHeight = 'none';
-    mirror.style.overflow = 'visible';
+    mirror.style.overflow = 'hidden';
     mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.wordBreak = 'break-word';
-    mirror.style.overflowWrap = 'anywhere';
-    mirror.textContent = orig.value ? orig.value : '\u00A0';
+    mirror.style.overflowWrap = 'break-word';
+    mirror.style.wordWrap = 'break-word';
+    mirror.style.wordBreak = hasLongUnbrokenToken(val, 28) ? 'break-all' : 'break-word';
+    mirror.textContent = val ? val : '\u00A0';
     return mirror;
   }
 
@@ -1045,9 +1068,6 @@ textarea.lined-area:focus {
         scale: 2,
         useCORS: true,
         backgroundColor: '#ffffff',
-        windowWidth: 860,
-        x: 0,
-        y: 0,
         scrollX: 0,
         scrollY: 0,
         onclone: (clonedDoc) => {
@@ -1058,22 +1078,31 @@ textarea.lined-area:focus {
           clonedDoc.body.style.background = '#ffffff';
           const container = clonedDoc.querySelector('.sheet-container');
           if (container) {
-            container.style.maxWidth = 'none';
+            container.style.width = '100%';
+            container.style.maxWidth = '100%';
             container.style.margin = '0';
             container.style.padding = '0';
           }
           const clonedRoot = clonedDoc.getElementById('print-area');
           if (clonedRoot) {
-            clonedRoot.style.overflow = 'visible';
+            clonedRoot.style.width = '100%';
+            clonedRoot.style.maxWidth = '100%';
+            clonedRoot.style.boxSizing = 'border-box';
+            clonedRoot.style.overflow = 'hidden';
             clonedRoot.style.boxShadow = 'none';
             clonedRoot.style.padding = '0';
-            clonedRoot.style.width = '194mm';
+            clonedRoot.style.margin = '0';
             clonedRoot.querySelectorAll('.page-break').forEach(pb => {
               pb.style.borderTop = 'none';
               pb.style.margin = '0';
             });
+            clonedRoot.querySelectorAll('table').forEach(tbl => {
+              tbl.style.width = '100%';
+              tbl.style.tableLayout = 'fixed';
+            });
             clonedRoot.querySelectorAll('td, th').forEach(cell => {
-              cell.style.overflow = 'visible';
+              cell.style.overflowWrap = 'break-word';
+              cell.style.wordWrap = 'break-word';
               cell.style.verticalAlign = 'top';
             });
             replaceFieldsWithMirrors(clonedRoot, element);

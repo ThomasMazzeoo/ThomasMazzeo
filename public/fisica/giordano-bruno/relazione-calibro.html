@@ -202,7 +202,8 @@ textarea.lined-area {
   line-height: 1.48;
   white-space: pre-wrap;
   word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   box-sizing: border-box;
   height: auto !important;
   max-height: none !important;
@@ -217,7 +218,8 @@ textarea.lined-area {
   color: var(--ink);
   white-space: pre-wrap;
   word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   box-sizing: border-box;
   height: auto !important;
   max-height: none !important;
@@ -689,10 +691,11 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
     mirror.style.boxSizing = 'border-box';
     mirror.style.height = 'auto';
     mirror.style.maxHeight = 'none';
-    mirror.style.overflow = 'visible';
+    mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
     mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.wordBreak = 'break-word';
-    mirror.style.overflowWrap = 'anywhere';
+    mirror.style.wordBreak = /\S{24,}/.test(orig.value || '') ? 'break-all' : 'break-word';
+    mirror.style.overflowWrap = 'break-word';
+    mirror.style.wordWrap = 'break-word';
     if (orig.classList.contains('cell-input')) {
       mirror.style.display = 'block';
       mirror.style.width = '100%';
@@ -732,10 +735,11 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
     mirror.style.boxSizing = 'border-box';
     mirror.style.height = 'auto';
     mirror.style.maxHeight = 'none';
-    mirror.style.overflow = 'visible';
+    mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
     mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.wordBreak = 'break-word';
-    mirror.style.overflowWrap = 'anywhere';
+    mirror.style.wordBreak = /\S{24,}/.test(orig.value || '') ? 'break-all' : 'break-word';
+    mirror.style.overflowWrap = 'break-word';
+    mirror.style.wordWrap = 'break-word';
     mirror.textContent = orig.value ? orig.value : '\u00A0';
     return mirror;
   }
@@ -924,9 +928,6 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
         scale: 2,
         useCORS: true,
         backgroundColor: '#ffffff',
-        windowWidth: 860,
-        x: 0,
-        y: 0,
         scrollX: 0,
         scrollY: 0,
         onclone: (clonedDoc) => {
@@ -937,22 +938,25 @@ textarea.lined-area:focus { outline: 2px solid var(--accent); background: #fffff
           clonedDoc.body.style.background = '#ffffff';
           const container = clonedDoc.querySelector('.sheet-container');
           if (container) {
-            container.style.maxWidth = 'none';
+            container.style.width = '100%';
+            container.style.maxWidth = '100%';
             container.style.margin = '0';
             container.style.padding = '0';
           }
           const clonedRoot = clonedDoc.getElementById('print-area');
           if (clonedRoot) {
-            clonedRoot.style.overflow = 'visible';
+            clonedRoot.style.overflow = 'hidden';
             clonedRoot.style.boxShadow = 'none';
             clonedRoot.style.padding = '0';
-            clonedRoot.style.width = '194mm';
+            clonedRoot.style.width = '100%';
+            clonedRoot.style.maxWidth = '100%';
+            clonedRoot.style.boxSizing = 'border-box';
             clonedRoot.querySelectorAll('.page-break').forEach(pb => {
               pb.style.borderTop = 'none';
               pb.style.margin = '0';
             });
             clonedRoot.querySelectorAll('td, th').forEach(cell => {
-              cell.style.overflow = 'visible';
+              cell.style.overflowWrap = 'break-word'; cell.style.wordWrap = 'break-word';
               cell.style.verticalAlign = 'top';
             });
             replaceFieldsWithMirrors(clonedRoot, element);

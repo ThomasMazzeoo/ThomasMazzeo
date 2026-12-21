@@ -493,7 +493,8 @@ body {
   background: #ffffff;
   white-space: pre-wrap;
   word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   height: auto !important;
   overflow: visible !important;
 }
@@ -505,7 +506,8 @@ body {
   color: var(--argon-dark);
   white-space: pre-wrap;
   word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   height: auto !important;
   overflow: visible !important;
 }
@@ -974,7 +976,7 @@ body {
           mirror.style.boxSizing = 'border-box';
           mirror.style.height = 'auto';
           mirror.style.maxHeight = 'none';
-          mirror.style.overflow = 'visible';
+          mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
           mirror.textContent = orig.value ? orig.value : '\u00A0';
           ta.parentNode.replaceChild(mirror, ta);
         });
@@ -995,12 +997,13 @@ body {
           mirror.style.maxWidth = '100%';
           if (!isFull && cs.width !== '0px') mirror.style.minWidth = cs.width;
           mirror.style.whiteSpace = 'pre-wrap';
-          mirror.style.wordBreak = 'break-word';
-          mirror.style.overflowWrap = 'anywhere';
+          mirror.style.wordBreak = /\S{24,}/.test(orig.value || '') ? 'break-all' : 'break-word';
+          mirror.style.overflowWrap = 'break-word';
+    mirror.style.wordWrap = 'break-word';
           mirror.style.boxSizing = 'border-box';
           mirror.style.height = 'auto';
           mirror.style.maxHeight = 'none';
-          mirror.style.overflow = 'visible';
+          mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
           mirror.textContent = orig.value ? orig.value : '\u00A0';
           inp.parentNode.replaceChild(mirror, inp);
         });
@@ -1013,10 +1016,7 @@ body {
           scale: 2,
           useCORS: true,
           backgroundColor: '#ffffff',
-          windowWidth: 860,
-          x: 0,
-          y: 0,
-          scrollX: 0,
+        scrollX: 0,
           scrollY: 0,
           onclone: (clonedDoc) => {
             clonedDoc.documentElement.style.height = 'auto';
@@ -1025,9 +1025,9 @@ body {
             clonedDoc.body.style.overflow = 'visible';
             const r = clonedDoc.getElementById('print-area');
             if (r) {
-              r.style.overflow = 'visible';
+              r.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
               r.style.boxShadow = 'none';
-              r.querySelectorAll('td, th').forEach(cell => { cell.style.overflow = 'visible'; cell.style.verticalAlign = 'top'; });
+              r.querySelectorAll('td, th').forEach(cell => { cell.style.overflowWrap = 'break-word'; cell.style.wordWrap = 'break-word'; cell.style.verticalAlign = 'top'; });
               replaceFieldsWithMirrors(r, element);
             }
           }
@@ -1086,8 +1086,9 @@ body {
           m.style.fontWeight = cs.fontWeight;
           m.style.textAlign = cs.textAlign;
           m.style.whiteSpace = 'pre-wrap';
-          m.style.wordBreak = 'break-word';
-          m.style.overflowWrap = 'anywhere';
+          m.style.wordBreak = /\S{24,}/.test(inp.value || '') ? 'break-all' : 'break-word';
+          m.style.overflowWrap = 'break-word';
+          m.style.wordWrap = 'break-word';
           m.textContent = inp.value ? inp.value : '\u00A0';
           inp.classList.add('print-hidden-source');
           inp.parentNode.insertBefore(m, inp.nextSibling);
