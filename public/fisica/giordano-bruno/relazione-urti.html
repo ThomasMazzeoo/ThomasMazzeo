@@ -458,7 +458,7 @@ textarea.lined-area:focus {
 .toast.show { opacity: 1; transform: translateY(0); }
 
 @media print {
-  body { background: #ffffff !important; }
+  body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .no-print { display: none !important; }
   .sheet-container { max-width: 100%; margin: 0; padding: 0; }
   .a4-sheet { box-shadow: none; padding: 0; }
@@ -803,11 +803,80 @@ textarea.lined-area:focus {
     document.querySelectorAll('#print-area textarea').forEach(autoResizeTextarea);
   }
 
+  let measureCanvasCtx = null;
+  function getMeasureCtx() {
+    if (!measureCanvasCtx) {
+      const c = document.createElement('canvas');
+      measureCanvasCtx = c.getContext('2d');
+    }
+    return measureCanvasCtx;
+  }
+
+  function wrapLongTokensForCanvas(text, orig, cs) {
+    if (!text) return '';
+    const ctx = getMeasureCtx();
+    if (!ctx) return text;
+    ctx.font = `${cs.fontStyle || 'normal'} ${cs.fontWeight || '400'} ${cs.fontSize || '12px'} ${cs.fontFamily || 'sans-serif'}`;
+    const rectW = orig.getBoundingClientRect().width || orig.clientWidth || 0;
+    if (!rectW) return text;
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    const brdL = parseFloat(cs.borderLeftWidth) || 0;
+    const brdR = parseFloat(cs.borderRightWidth) || 0;
+    const maxW = Math.max(40, rectW - padL - padR - brdL - brdR - 10);
+
+    const outParas = [];
+    for (const para of text.split('\n')) {
+      if (!para) {
+        outParas.push('');
+        continue;
+      }
+      if (ctx.measureText(para).width <= maxW) {
+        outParas.push(para);
+        continue;
+      }
+      const tokens = para.split(/(\s+)/);
+      let line = '';
+      for (const tok of tokens) {
+        if (!tok) continue;
+        if (ctx.measureText(line + tok).width <= maxW) {
+          line += tok;
+          continue;
+        }
+        if (/^\s+$/.test(tok)) {
+          outParas.push(line);
+          line = '';
+          continue;
+        }
+        if (line.trim()) {
+          outParas.push(line.replace(/\s+$/, ''));
+          line = '';
+        }
+        if (ctx.measureText(tok).width <= maxW) {
+          line = tok;
+        } else {
+          let chunk = '';
+          for (const ch of tok) {
+            if (chunk && ctx.measureText(chunk + ch).width > maxW) {
+              outParas.push(chunk);
+              chunk = ch;
+            } else {
+              chunk += ch;
+            }
+          }
+          line = chunk;
+        }
+      }
+      if (line) outParas.push(line);
+    }
+    return outParas.join('\n');
+  }
+
   function hasLongUnbrokenToken(text, maxLen) {
     return typeof text === 'string' && new RegExp('\\S{' + maxLen + ',}').test(text);
   }
 
-  function createInputMirror(orig, doc) {
+  function createInputMirror(orig, doc, forPdf = false) {
     const cs = window.getComputedStyle(orig);
     const val = orig.value || '';
     const mirror = doc.createElement('span');
@@ -848,11 +917,12 @@ textarea.lined-area:focus {
       mirror.style.width = 'auto';
       mirror.style.minWidth = cs.width;
     }
-    mirror.textContent = val ? val : '\u00A0';
+    const renderedVal = forPdf && val ? wrapLongTokensForCanvas(val, orig, cs) : val;
+    mirror.textContent = renderedVal ? renderedVal : '\u00A0';
     return mirror;
   }
 
-  function createTextareaMirror(orig, doc) {
+  function createTextareaMirror(orig, doc, forPdf = false) {
     const cs = window.getComputedStyle(orig);
     const val = orig.value || '';
     const mirror = doc.createElement('div');
@@ -875,7 +945,8 @@ textarea.lined-area:focus {
     mirror.style.overflowWrap = 'break-word';
     mirror.style.wordWrap = 'break-word';
     mirror.style.wordBreak = hasLongUnbrokenToken(val, 28) ? 'break-all' : 'break-word';
-    mirror.textContent = val ? val : '\u00A0';
+    const renderedVal = forPdf && val ? wrapLongTokensForCanvas(val, orig, cs) : val;
+    mirror.textContent = renderedVal ? renderedVal : '\u00A0';
     return mirror;
   }
 
@@ -885,7 +956,7 @@ textarea.lined-area:focus {
     const tgtTextareas = Array.from(targetRoot.querySelectorAll('textarea'));
     tgtTextareas.forEach((ta, idx) => {
       const orig = srcTextareas[idx] || ta;
-      ta.parentNode.replaceChild(createTextareaMirror(orig, doc), ta);
+      ta.parentNode.replaceChild(createTextareaMirror(orig, doc, true), ta);
     });
 
     const srcInputs = Array.from(sourceRoot.querySelectorAll('input'));
@@ -893,7 +964,7 @@ textarea.lined-area:focus {
     tgtInputs.forEach((inp, idx) => {
       if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
       const orig = srcInputs[idx] || inp;
-      inp.parentNode.replaceChild(createInputMirror(orig, doc), inp);
+      inp.parentNode.replaceChild(createInputMirror(orig, doc, true), inp);
     });
   }
 

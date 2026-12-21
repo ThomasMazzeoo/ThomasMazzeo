@@ -355,7 +355,7 @@ body {
    ══════════════════════════════════════════════ */
 @media print {
   body {
-    background: #ffffff !important;
+    background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
     color: #000000 !important;
   }
   .app-topbar, .no-print {
@@ -852,6 +852,51 @@ body {
 
       const element = document.getElementById('print-area');
       element.querySelectorAll('textarea').forEach(el => { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 64) + 'px'; });
+      let measureCanvasCtx = null;
+      const getMeasureCtx = () => {
+        if (!measureCanvasCtx) {
+          const c = document.createElement('canvas');
+          measureCanvasCtx = c.getContext('2d');
+        }
+        return measureCanvasCtx;
+      };
+      const wrapLongTokensForCanvas = (text, orig, cs) => {
+        if (!text) return '';
+        const ctx = getMeasureCtx();
+        if (!ctx) return text;
+        ctx.font = `${cs.fontStyle || 'normal'} ${cs.fontWeight || '400'} ${cs.fontSize || '12px'} ${cs.fontFamily || 'sans-serif'}`;
+        const rectW = orig.getBoundingClientRect().width || orig.clientWidth || 0;
+        if (!rectW) return text;
+        const padL = parseFloat(cs.paddingLeft) || 0;
+        const padR = parseFloat(cs.paddingRight) || 0;
+        const brdL = parseFloat(cs.borderLeftWidth) || 0;
+        const brdR = parseFloat(cs.borderRightWidth) || 0;
+        const maxW = Math.max(40, rectW - padL - padR - brdL - brdR - 10);
+        const outParas = [];
+        for (const para of text.split('\n')) {
+          if (!para) { outParas.push(''); continue; }
+          if (ctx.measureText(para).width <= maxW) { outParas.push(para); continue; }
+          const tokens = para.split(/(\s+)/);
+          let line = '';
+          for (const tok of tokens) {
+            if (!tok) continue;
+            if (ctx.measureText(line + tok).width <= maxW) { line += tok; continue; }
+            if (/^\s+$/.test(tok)) { outParas.push(line); line = ''; continue; }
+            if (line.trim()) { outParas.push(line.replace(/\s+$/, '')); line = ''; }
+            if (ctx.measureText(tok).width <= maxW) { line = tok; }
+            else {
+              let chunk = '';
+              for (const ch of tok) {
+                if (chunk && ctx.measureText(chunk + ch).width > maxW) { outParas.push(chunk); chunk = ch; }
+                else { chunk += ch; }
+              }
+              line = chunk;
+            }
+          }
+          if (line) outParas.push(line);
+        }
+        return outParas.join('\n');
+      };
       const replaceFieldsWithMirrors = (targetRoot, sourceRoot) => {
         const srcTA = Array.from(sourceRoot.querySelectorAll('textarea'));
         Array.from(targetRoot.querySelectorAll('textarea')).forEach((ta, idx) => {
@@ -863,7 +908,7 @@ body {
           mirror.style.fontSize = cs.fontSize;
           mirror.style.lineHeight = cs.lineHeight;
           mirror.style.padding = cs.padding;
-          mirror.textContent = orig.value ? orig.value : '\u00A0';
+          mirror.textContent = orig.value ? wrapLongTokensForCanvas(orig.value, orig, cs) : '\u00A0';
           ta.parentNode.replaceChild(mirror, ta);
         });
         const srcIn = Array.from(sourceRoot.querySelectorAll('input'));
@@ -890,7 +935,7 @@ body {
           mirror.style.height = 'auto';
           mirror.style.maxHeight = 'none';
           mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
-          mirror.textContent = orig.value ? orig.value : '\u00A0';
+          mirror.textContent = orig.value ? wrapLongTokensForCanvas(orig.value, orig, cs) : '\u00A0';
           inp.parentNode.replaceChild(mirror, inp);
         });
       };
