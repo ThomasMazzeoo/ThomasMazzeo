@@ -13,6 +13,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <!-- html2pdf.js per download diretto PDF -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="/fisica/giordano-bruno/relazione-pdf-export.js"></script>
 
 <style>
 /* ═══════════════════════════════════════════════════════════════════
@@ -482,36 +483,46 @@ body {
   }
 }
 .pdf-text-mirror {
+  display: block;
   width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 8px 10px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 5px 8px;
   font-family: inherit;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: var(--argon-dark);
+  font-size: 0.79rem;
+  color: #0f172a;
   background: #ffffff;
+  line-height: 1.48;
   white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   word-wrap: break-word;
+  word-break: break-word;
+  box-sizing: border-box;
   height: auto !important;
+  max-height: none !important;
   overflow: visible !important;
 }
 .pdf-input-mirror {
   display: inline-block;
+  max-width: 100%;
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
-  color: var(--argon-dark);
+  color: #0f172a;
   white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   word-wrap: break-word;
+  word-break: break-word;
+  box-sizing: border-box;
   height: auto !important;
+  max-height: none !important;
   overflow: visible !important;
+  vertical-align: baseline;
 }
 .print-hidden-source { display: none !important; }
+@media print { .document-container, #print-area { overflow: visible !important; height: auto !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
@@ -959,192 +970,17 @@ body {
       const safeClass = classVal.replace(/[^a-zA-Z0-9]/g, '_');
       const filename = `Relazione2_Calorimetria_${safeName}_${safeClass}.pdf`;
 
-      const element = document.getElementById('print-area');
-      element.querySelectorAll('textarea').forEach(el => { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 52) + 'px'; });
-      let measureCanvasCtx = null;
-      const getMeasureCtx = () => {
-        if (!measureCanvasCtx) {
-          const c = document.createElement('canvas');
-          measureCanvasCtx = c.getContext('2d');
-        }
-        return measureCanvasCtx;
-      };
-      const wrapLongTokensForCanvas = (text, orig, cs) => {
-        if (!text) return '';
-        const ctx = getMeasureCtx();
-        if (!ctx) return text;
-        ctx.font = `${cs.fontStyle || 'normal'} ${cs.fontWeight || '400'} ${cs.fontSize || '12px'} ${cs.fontFamily || 'sans-serif'}`;
-        const rectW = orig.getBoundingClientRect().width || orig.clientWidth || 0;
-        if (!rectW) return text;
-        const padL = parseFloat(cs.paddingLeft) || 0;
-        const padR = parseFloat(cs.paddingRight) || 0;
-        const brdL = parseFloat(cs.borderLeftWidth) || 0;
-        const brdR = parseFloat(cs.borderRightWidth) || 0;
-        const maxW = Math.max(40, rectW - padL - padR - brdL - brdR - 10);
-        const outParas = [];
-        for (const para of text.split('\n')) {
-          if (!para) { outParas.push(''); continue; }
-          if (ctx.measureText(para).width <= maxW) { outParas.push(para); continue; }
-          const tokens = para.split(/(\s+)/);
-          let line = '';
-          for (const tok of tokens) {
-            if (!tok) continue;
-            if (ctx.measureText(line + tok).width <= maxW) { line += tok; continue; }
-            if (/^\s+$/.test(tok)) { outParas.push(line); line = ''; continue; }
-            if (line.trim()) { outParas.push(line.replace(/\s+$/, '')); line = ''; }
-            if (ctx.measureText(tok).width <= maxW) { line = tok; }
-            else {
-              let chunk = '';
-              for (const ch of tok) {
-                if (chunk && ctx.measureText(chunk + ch).width > maxW) { outParas.push(chunk); chunk = ch; }
-                else { chunk += ch; }
-              }
-              line = chunk;
-            }
-          }
-          if (line) outParas.push(line);
-        }
-        return outParas.join('\n');
-      };
-      const replaceFieldsWithMirrors = (targetRoot, sourceRoot) => {
-        const srcTA = Array.from(sourceRoot.querySelectorAll('textarea'));
-        Array.from(targetRoot.querySelectorAll('textarea')).forEach((ta, idx) => {
-          const orig = srcTA[idx] || ta;
-          const cs = window.getComputedStyle(orig);
-          const mirror = targetRoot.ownerDocument.createElement('div');
-          mirror.className = 'pdf-text-mirror';
-          mirror.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '52px';
-          mirror.style.fontSize = cs.fontSize;
-          mirror.style.lineHeight = cs.lineHeight;
-          mirror.style.padding = cs.padding;
-          mirror.style.width = '100%';
-          mirror.style.boxSizing = 'border-box';
-          mirror.style.height = 'auto';
-          mirror.style.maxHeight = 'none';
-          mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
-          mirror.textContent = orig.value ? wrapLongTokensForCanvas(orig.value, orig, cs) : '\u00A0';
-          ta.parentNode.replaceChild(mirror, ta);
-        });
-        const srcIn = Array.from(sourceRoot.querySelectorAll('input'));
-        Array.from(targetRoot.querySelectorAll('input')).forEach((inp, idx) => {
-          if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
-          const orig = srcIn[idx] || inp;
-          const cs = window.getComputedStyle(orig);
-          const mirror = targetRoot.ownerDocument.createElement('span');
-          mirror.className = (orig.className || '') + ' pdf-input-mirror';
-          mirror.style.fontFamily = cs.fontFamily;
-          mirror.style.fontSize = cs.fontSize;
-          mirror.style.fontWeight = cs.fontWeight;
-          mirror.style.textAlign = cs.textAlign;
-          const isFull = orig.classList.contains('table-input') || orig.classList.contains('text-input');
-          mirror.style.display = isFull ? 'block' : 'inline-block';
-          mirror.style.width = isFull ? '100%' : 'auto';
-          mirror.style.maxWidth = '100%';
-          if (!isFull && cs.width !== '0px') mirror.style.minWidth = cs.width;
-          mirror.style.whiteSpace = 'pre-wrap';
-          mirror.style.wordBreak = /\S{24,}/.test(orig.value || '') ? 'break-all' : 'break-word';
-          mirror.style.overflowWrap = 'break-word';
-    mirror.style.wordWrap = 'break-word';
-          mirror.style.boxSizing = 'border-box';
-          mirror.style.height = 'auto';
-          mirror.style.maxHeight = 'none';
-          mirror.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
-          mirror.textContent = orig.value ? wrapLongTokensForCanvas(orig.value, orig, cs) : '\u00A0';
-          inp.parentNode.replaceChild(mirror, inp);
-        });
-      };
-      const opt = {
-        margin: [6, 8, 6, 8],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-        scrollX: 0,
-          scrollY: 0,
-          onclone: (clonedDoc) => {
-            clonedDoc.documentElement.style.height = 'auto';
-            clonedDoc.documentElement.style.overflow = 'visible';
-            clonedDoc.body.style.height = 'auto';
-            clonedDoc.body.style.overflow = 'visible';
-            const r = clonedDoc.getElementById('print-area');
-            if (r) {
-              r.style.width = '100%'; r.style.maxWidth = '100%'; r.style.boxSizing = 'border-box'; r.style.overflow = 'hidden';
-              r.style.boxShadow = 'none';
-              r.querySelectorAll('td, th').forEach(cell => { cell.style.overflowWrap = 'break-word'; cell.style.wordWrap = 'break-word'; cell.style.verticalAlign = 'top'; });
-              replaceFieldsWithMirrors(r, element);
-            }
-          }
-        },
-        pagebreak: { mode: ['css', 'legacy'], avoid: [".rubric-box","tr"] },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      if (window.html2pdf) {
-        setTimeout(() => {
-          window.html2pdf().set(opt).from(element).save().then(() => {
-            showToast("✅ PDF Relazione 2 scaricato con successo!");
-          }).catch(err => {
-            console.error("Errore html2pdf:", err);
-            window.print();
-          });
-        }, 150);
-      } else {
-        window.print();
-      }
+      window.RelazionePdfExport.exportPdf({
+        rootId: 'print-area',
+        filename,
+        margin: [7, 8, 7, 8],
+        avoid: ['.rubric-box', '.formula-banner', 'tr', '.pdf-keep-together'],
+        onSuccess: () => showToast('✅ PDF Relazione 2 scaricato con successo!'),
+        onError: () => window.print()
+      });
     }
-      (function setupTextareaAutoResize() {
-      const root = document.getElementById('print-area');
-      if (!root) return;
-      const resize = (el) => { el.style.overflowY = 'hidden'; el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 52) + 'px'; };
-      root.querySelectorAll('textarea').forEach(resize);
-      root.addEventListener('input', (e) => { if (e.target && e.target.tagName === 'TEXTAREA') resize(e.target); });
-      let mirrors = [];
-      window.addEventListener('beforeprint', () => {
-        mirrors = [];
-        root.querySelectorAll('textarea').forEach(ta => {
-          resize(ta);
-          const cs = window.getComputedStyle(ta);
-          const m = document.createElement('div');
-          m.className = 'pdf-text-mirror';
-          m.style.minHeight = cs.minHeight && cs.minHeight !== '0px' ? cs.minHeight : '52px';
-          m.style.fontSize = cs.fontSize;
-          m.style.lineHeight = cs.lineHeight;
-          m.style.padding = cs.padding;
-          m.textContent = ta.value ? ta.value : '\u00A0';
-          ta.classList.add('print-hidden-source');
-          ta.parentNode.insertBefore(m, ta.nextSibling);
-          mirrors.push({ ta, m });
-        });
-        root.querySelectorAll('input').forEach(inp => {
-          if (inp.type === 'checkbox' || inp.type === 'radio' || inp.type === 'hidden') return;
-          const cs = window.getComputedStyle(inp);
-          const m = document.createElement('span');
-          const isFull = inp.classList.contains('table-input') || inp.classList.contains('text-input');
-          m.className = (inp.className || '') + ' pdf-input-mirror';
-          m.style.display = isFull ? 'block' : 'inline-block';
-          m.style.width = isFull ? '100%' : 'auto';
-          m.style.maxWidth = '100%';
-          m.style.fontFamily = cs.fontFamily;
-          m.style.fontSize = cs.fontSize;
-          m.style.fontWeight = cs.fontWeight;
-          m.style.textAlign = cs.textAlign;
-          m.style.whiteSpace = 'pre-wrap';
-          m.style.wordBreak = /\S{24,}/.test(inp.value || '') ? 'break-all' : 'break-word';
-          m.style.overflowWrap = 'break-word';
-          m.style.wordWrap = 'break-word';
-          m.textContent = inp.value ? inp.value : '\u00A0';
-          inp.classList.add('print-hidden-source');
-          inp.parentNode.insertBefore(m, inp.nextSibling);
-          mirrors.push({ ta: inp, m });
-        });
-      });
-      window.addEventListener('afterprint', () => {
-        mirrors.forEach(({ ta, m }) => { ta.classList.remove('print-hidden-source'); if (m.parentNode) m.parentNode.removeChild(m); });
-        mirrors = [];
-      });
-    })();
+    window.RelazionePdfExport.initPrintMirrors('print-area');
+
   </script>
 </body>
 </html>

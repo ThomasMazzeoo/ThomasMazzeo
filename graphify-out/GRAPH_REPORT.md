@@ -1,22 +1,22 @@
-# Graph Report - ThomasMazzeo  (2026-12-13)
+# Graph Report - ThomasMazzeo  (2026-12-22)
 
 ## Corpus Check
-- 26 files · ~973,683 words
+- 27 files · ~1,011,989 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .gs 1)
 
 ## Summary
-- 275 nodes · 508 edges · 17 communities (13 shown, 4 thin omitted)
-- Extraction: 80% EXTRACTED · 20% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
+- 292 nodes · 548 edges · 17 communities (13 shown, 4 thin omitted)
+- Extraction: 79% EXTRACTED · 21% INFERRED · 0% AMBIGUOUS · INFERRED: 113 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `864ad80a`
+- Built from commit: `c0f6c44c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- deploy.yml
+- relazione-pdf-export.js
 - interactives.js
 - index.js
 - GEMINI.md
@@ -38,12 +38,12 @@
 2. `attach3B1B()` - 27 edges
 3. `clamp()` - 15 edges
 4. `startSnow()` - 11 edges
-5. `goToStep()` - 9 edges
-6. `isReducedMotion()` - 9 edges
-7. `updatePhysics()` - 9 edges
-8. `renderRisorseView()` - 8 edges
-9. `drawLabel()` - 7 edges
-10. `smooth()` - 7 edges
+5. `buildCleanPdfClone()` - 9 edges
+6. `goToStep()` - 9 edges
+7. `isReducedMotion()` - 9 edges
+8. `updatePhysics()` - 9 edges
+9. `renderRisorseView()` - 8 edges
+10. `createInputMirror()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -53,9 +53,9 @@
 
 ## Communities (17 total, 4 thin omitted)
 
-### Community 0 - "deploy.yml"
-Cohesion: 0.15
-Nodes (12): concurrency, cancel-in-progress, group, name, on, push, workflow_dispatch, permissions (+4 more)
+### Community 0 - "relazione-pdf-export.js"
+Cohesion: 0.29
+Nodes (16): autoResizeAll(), autoResizeTextarea(), breakOnlyLongUnbrokenTokens(), buildCleanPdfClone(), createInputMirror(), createSelectMirror(), createTextareaMirror(), exportPdf() (+8 more)
 
 ### Community 1 - "interactives.js"
 Cohesion: 0.08
@@ -74,8 +74,8 @@ Cohesion: 0.12
 Nodes (30): attachButton(), clamp(), clearStage(), drawArcAngle(), drawArrow(), drawArrowHead(), drawBar(), drawCurve() (+22 more)
 
 ### Community 12 - "deploy.yml"
-Cohesion: 0.12
-Nodes (19): runs-on, steps, environment, needs, runs-on, steps, name, url (+11 more)
+Cohesion: 0.07
+Nodes (31): runs-on, steps, concurrency, cancel-in-progress, group, environment, needs, runs-on (+23 more)
 
 ### Community 17 - "main.js"
 Cohesion: 0.15
@@ -111,8 +111,6 @@ Nodes (4): 1. Esplorazione con Graphify, 2. Editing Chirurgico e Memoria (STATE.
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `jobs` connect `deploy.yml` to `deploy.yml`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `interactives.js` be split into smaller, more focused modules?**
   _Cohesion score 0.07923497267759563 - nodes in this community are weakly interconnected._
 - **Should `snow-lim.js` be split into smaller, more focused modules?**
@@ -120,6 +118,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `manim3b1b-core.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12375533428165007 - nodes in this community are weakly interconnected._
 - **Should `deploy.yml` be split into smaller, more focused modules?**
-  _Cohesion score 0.11695906432748537 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06653225806451613 - nodes in this community are weakly interconnected._
 - **Should `main.js` be split into smaller, more focused modules?**
   _Cohesion score 0.1452991452991453 - nodes in this community are weakly interconnected._
