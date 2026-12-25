@@ -170,6 +170,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "🧪 Laboratorio 3: Fogli Google al PC — Funzioni Logiche, Formattazione Condizionale & Grafici",
         "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Squadre con SE, stringa nulla \"\", formattazione condizionale e grafico a torta), Esercizio 2 (Promozioni clienti con E/O dentro SE), Esercizio 3 (Flussi con grafico a colonne e a torta), Esercizio 4 (Dashboard semestrale con SPARKLINE e grafico a linee) e guida consegna su Google Classroom.",
         "url": `/informatica/fogli/laboratorio-3-fogli-google.html?classe=${classe}`
+      },
+      {
+        "title": "📊 Lezione 4: Teoria LIM — Fogli Google (Gestione Fogli, Convalida Dati, Protezione & Modelli di Fattura)",
+        "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde, senza laser): gestione schede foglio, protezione con 'Tranne alcune celle' e screenshot reale, intervalli denominati e menu a discesa (Convalida dati) con screenshot reale, modelli predefiniti vs personalizzati, automazione fattura semplice (SE annidata con E) e multi-aliquota (SOMMA.SE e riparto spese) con 2 simulatori LIM, ordinamento multi-livello e ponte al Lab 4.",
+        "url": `/informatica/fogli/lezione-4-fogli-google-modelli-fattura.html?classe=${classe}`
       }
     ]
   };
