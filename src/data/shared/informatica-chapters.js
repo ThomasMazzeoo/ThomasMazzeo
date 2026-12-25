@@ -165,6 +165,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "📊 Lezione 3: Teoria LIM — Fogli Google (Funzioni Logiche SE/E/O, Formattazione Condizionale & Grafici)",
         "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde, senza laser, con link diretto al Lab 3): operatori relazionali, SE (IF) e stringa nulla \"\", simulatore interattivo E/O dentro SE, formattazione condizionale con screenshot reale, 4 tipi di grafici, Editor grafici con screenshot reale, simulatore SVG scelta grafico, immagini, SPARKLINE e ponte al Lab 3.",
         "url": `/informatica/fogli/lezione-3-fogli-google-logica-grafici.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 3: Fogli Google al PC — Funzioni Logiche, Formattazione Condizionale & Grafici",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Squadre con SE, stringa nulla \"\", formattazione condizionale e grafico a torta), Esercizio 2 (Promozioni clienti con E/O dentro SE), Esercizio 3 (Flussi con grafico a colonne e a torta), Esercizio 4 (Dashboard semestrale con SPARKLINE e grafico a linee) e guida consegna su Google Classroom.",
+        "url": `/informatica/fogli/laboratorio-3-fogli-google.html?classe=${classe}`
       }
     ]
   };

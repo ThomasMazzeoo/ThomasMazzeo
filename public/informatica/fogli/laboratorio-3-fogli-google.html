@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio 3: Fogli Google al PC — Funzioni Logiche, Formattazione Condizionale &amp; Grafici</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --green-deep: #0B4D2C;
+    --green-soft: #DCEFE4;
+    --green-pale: #EDF7F1;
+    --ink: #0F1712;
+    --muted: #3A473F;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --err-bg: #FDE8E8;
+    --err-bd: #A80000;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 25% 10%, #0C835E 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .w95-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font-ui); font-size: 0.84rem; font-weight: 700; color: var(--ink);
+    background: var(--win-face); padding: 5px 11px;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .w95-btn:active {
+    border-top-color: var(--win-dark); border-left-color: var(--win-dark);
+    border-right-color: var(--win-light); border-bottom-color: var(--win-light);
+    padding: 6px 10px 4px 12px;
+  }
+  .w95-btn.green-primary {
+    background: var(--title-a); color: #FFFFFF;
+    border-top-color: #4DD08E; border-left-color: #4DD08E;
+    border-right-color: #032615; border-bottom-color: #032615;
+    box-shadow: inset -1px -1px 0 #053A21;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 1000;
+    background: var(--win-face); border-bottom: 2px solid var(--win-dark);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.28); padding: 7px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; color: var(--green-deep); }
+  .progress-track {
+    width: 140px; height: 16px; background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); padding: 1px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.2s ease;
+  }
+
+  .wrap { max-width: 1120px; margin: 18px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
+  .win { padding: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,0.32); }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF; padding: 5px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 800; font-size: 0.9rem;
+  }
+  .titlebar.red { background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 100%); }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; }
+  .win-ctrls { display: flex; gap: 3px; }
+  .win-ctrl {
+    width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000; font-size: 0.7rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .win-body { background: #FFFFFF; padding: 16px 18px; margin: 2px; display: flex; flex-direction: column; gap: 12px; }
+  .win-body.grey { background: #F4F6F5; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #073B23 0%, #0A5C36 55%, #198754 100%);
+    color: #FFFFFF; padding: 18px 22px;
+    border-top: 3px solid #59D997; border-left: 3px solid #59D997;
+    border-right: 3px solid #021C10; border-bottom: 3px solid #021C10;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .hero-banner h1 { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 900; line-height: 1.15; }
+  .hero-banner p { color: #E2F6EB; font-size: 0.95rem; max-width: 78ch; }
+  .badge {
+    display: inline-block; align-self: flex-start; background: #FFFFFF; color: var(--green-deep);
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900; padding: 2px 8px; border: 2px solid #021C10;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow); border-bottom: 2px solid var(--win-shadow);
+    padding: 11px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel.green { background: var(--green-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.warn { background: var(--warn-bg); border: 2px solid var(--warn-bd); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 { font-size: 0.96rem; font-weight: 800; color: var(--green-deep); }
+  .panel ul, .panel ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+
+  code {
+    font-family: var(--font-mono); font-size: 0.85em; background: #E8F2EC;
+    border: 1px solid #9EC4AF; color: #073D24; padding: 1px 5px; font-weight: 700;
+  }
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: #FFFFFF; border: 2px solid #808080; }
+  .sheet-table th { background: #E4ECE7; color: var(--green-deep); font-weight: 800; border: 1px solid #9AA8A0; padding: 5px 8px; text-align: left; }
+  .sheet-table td { border: 1px solid #BFCAC3; padding: 5px 8px; }
+  .sheet-table td.num { text-align: right; font-family: var(--font-mono); font-weight: 700; }
+  .sheet-table td.fx { font-family: var(--font-mono); font-size: 0.8rem; color: var(--title-a); font-weight: 700; }
+
+  .step-box {
+    border: 2px solid #BFCAC3; background: #FAFCFB; padding: 12px 14px;
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 820px) { .step-box { grid-template-columns: 1fr; } }
+  .step-num {
+    display: inline-block; background: var(--title-a); color: #FFFFFF;
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900; padding: 2px 8px; margin-bottom: 5px;
+  }
+  .shot-card { border: 2px solid #808080; background: #FFFFFF; padding: 4px; cursor: zoom-in; }
+  .shot-card img { width: 100%; height: auto; display: block; }
+  .shot-cap { font-size: 0.76rem; color: var(--muted); padding: 4px 2px 1px; text-align: center; font-weight: 600; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 8px; background: #EDF7F1; border: 1px solid #9EC4AF;
+    padding: 7px 10px; font-size: 0.86rem; font-weight: 700; color: var(--green-deep); cursor: pointer; margin-top: 6px;
+  }
+  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--title-a); cursor: pointer; }
+
+  .help-lock-box {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: #EFEFEF; border: 2px dashed #808080; padding: 9px 13px;
+    font-size: 0.86rem; font-weight: 700; color: var(--muted);
+  }
+  .help-content { display: none; background: var(--warn-bg); border: 2px solid var(--warn-bd); padding: 10px 14px; font-size: 0.86rem; line-height: 1.48; }
+  .help-content.unlocked { display: block; }
+  .help-content h4 { color: #6E5000; margin-bottom: 4px; font-size: 0.9rem; }
+
+  dialog.win-dialog {
+    padding: 3px; border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    background: var(--win-face); box-shadow: 8px 8px 0 rgba(0,0,0,0.45); margin: auto; color: var(--ink);
+  }
+  dialog.win-dialog::backdrop { background: rgba(0, 40, 28, 0.72); }
+  #imgLightbox { width: min(94vw, 1280px); }
+  #imgLightboxEl { width: 100%; height: auto; border: 2px solid #808080; background: #fff; display: block; }
+  #pwDialog { width: min(92vw, 390px); }
+  .dialog-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .pw-input {
+    width: 100%; padding: 7px 9px; font-family: var(--font-mono); font-size: 0.95rem; background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+  }
+  .pw-err { display: none; color: #991B1B; font-size: 0.82rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<dialog id="imgLightbox" class="win-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="imgLightboxTitle">Screenshot Fogli Google</span></div>
+    <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body"><img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google"></div>
+</dialog>
+
+<dialog id="pwDialog" class="win-dialog" aria-labelledby="pwDialogTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="pwDialogTitle">🔑 Area Docente — Sblocca Aiuti</span></div>
+    <button type="button" class="win-ctrl" onclick="closePwDialog()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <p style="font-size:0.88rem;">Inserisci la password docente per visualizzare gli aiuti e i risultati attesi degli esercizi 2, 3 e 4:</p>
+    <input type="password" id="pwInput" class="pw-input" placeholder="Password docente" autocomplete="off">
+    <div class="pw-err" id="pwErr">❌ Password non corretta. Riprova.</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="w95-btn" onclick="closePwDialog()">Annulla</button>
+      <button type="button" class="w95-btn green-primary" onclick="submitTeacherPw()">Sblocca</button>
+    </div>
+  </div>
+</dialog>
+
+<header class="topbar" role="banner">
+  <div class="topbar-left">
+    <a href="/#3l-relazioni-internazionali" class="w95-btn" id="backLink">← Torna alla Classe</a>
+    <a href="/informatica/fogli/lezione-3-fogli-google-logica-grafici.html" class="w95-btn" id="theoryLink">📊 Slide Teoria</a>
+    <a href="https://docs.google.com/spreadsheets/create" target="_blank" rel="noopener" class="w95-btn green-primary">➕ Nuovo Foglio Google</a>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-wrap">
+      <span id="progressText">Progresso: 0 / 12</span>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button type="button" class="w95-btn" id="btnResetChecks">↺ Azzera spunte</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="win bevel-out">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧪</span><span>Laboratorio 3 — Fogli Google al PC (Logica, Formattazione Condizionale &amp; Grafici)</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div class="hero-banner">
+        <span class="badge">LABORATORIO PRATICO AL PC · FOGLI GOOGLE</span>
+        <h1>Funzioni Logiche (<code>SE</code>, <code>E</code>, <code>O</code>), Formattazione Condizionale &amp; Grafici</h1>
+        <p>Crea un <strong>unico file di Fogli Google</strong> con le 4 schede elencate qui sotto. Segui l'Esercizio 1 passo-passo con gli screenshot reali, poi completa in autonomia gli Esercizi 2, 3 e 4.</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel green">
+          <h3>📁 Nome File Obbligatorio</h3>
+          <p>Rinomina subito il file in alto a sinistra su Fogli Google con questo formato esatto:</p>
+          <p style="font-size:1rem;"><code>Lab3_Fogli_Cognome_Nome_Classe</code></p>
+        </div>
+        <div class="panel">
+          <h3>🗂️ Schede da creare nel file (4 schede)</h3>
+          <ul>
+            <li><code>Es1_Squadre</code> — Esercizio guidato (<code>SE</code>, <code>""</code>, formattazione cond., grafico a torta)</li>
+            <li><code>Es2_Promozioni</code> — Esercizio 2 (<code>E</code> e <code>O</code> dentro <code>SE</code>, regole colori)</li>
+            <li><code>Es3_FlussiGrafici</code> — Esercizio 3 (grafico a colonne + quote <code>%</code> e grafico a torta)</li>
+            <li><code>Es4_Dashboard</code> — Esercizio 4 (<code>SPARKLINE</code>, grafico a linee, formattazione cond.)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win bevel-out" role="alert">
+    <div class="titlebar red">
+      <div class="titlebar-left"><span>🚫</span><span>AVVISO CRITICO — LAVORO STRETTAMENTE INDIVIDUALE</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">!</span></div>
+    </div>
+    <div class="win-body" style="background:var(--err-bg);border:2px solid var(--err-bd);">
+      <p style="color:#7F1D1D;font-weight:800;">È VIETATO condividere il proprio file con altri compagni, chiedere link o copiare file altrui.</p>
+      <p style="font-size:0.9rem;">Ogni studente deve creare e completare il proprio file partendo da zero sul proprio account. Ricorda che <strong>Google Drive registra autore, data e ora di ogni modifica nella Cronologia versioni</strong>: i file copiati o condivisi verranno individuati e annullati.</p>
+    </div>
+  </section>
+
+  <!-- PARTE A: ESERCIZIO 1 GUIDATO -->
+  <section class="win bevel-out" id="es1">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📘</span><span>Parte A — Esercizio 1 Guidato (Scheda: Es1_Squadre)</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Rinomina la prima scheda in <code>Es1_Squadre</code>. Usa <code>SE</code> con stringa nulla <code>""</code>, applica la <strong>formattazione condizionale</strong> a 2 colori e crea un <strong>grafico a torta</strong>. Clicca ogni screenshot per ingrandirlo.</p>
+
+      <div class="step-box">
+        <div>
+          <span class="step-num">STEP 1 · DATI GREZZI</span>
+          <h3>Inserisci la struttura della tabella</h3>
+          <table class="sheet-table" style="margin-top:6px;">
+            <thead><tr><th>Studente (A)</th><th>Altezza cm (B)</th><th>Sport (C)</th><th>Convocati Basket (D)</th></tr></thead>
+            <tbody>
+              <tr><td>Marco</td><td class="num">185</td><td></td><td></td></tr>
+              <tr><td>Giulia</td><td class="num">172</td><td></td><td></td></tr>
+              <tr><td>Luca</td><td class="num">188</td><td></td><td></td></tr>
+              <tr><td>Sara</td><td class="num">168</td><td></td><td></td></tr>
+              <tr><td>Matteo</td><td class="num">182</td><td></td><td></td></tr>
+              <tr><td>Chiara</td><td class="num">175</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <label class="check-row"><input type="checkbox" data-check="es1-s1"> Step 1 completato: tabella grezza in A1:D7</label>
+        </div>
+        <div class="shot-card" onclick="openImgLightbox('img/lab3_step1_dati.png','Step 1 — Dati grezzi in Es1_Squadre')">
+          <img src="img/lab3_step1_dati.png" alt="Step 1: dati grezzi in Fogli Google">
+          <div class="shot-cap">🔍 Clicca per ingrandire — Step 1</div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div>
+          <span class="step-num">STEP 2 · FUNZIONE SE &amp; STRINGA NULLA ""</span>
+          <h3>Assegna lo sport e filtra i convocati</h3>
+          <ol style="padding-left:20px;font-size:0.9rem;display:flex;flex-direction:column;gap:4px;">
+            <li>In <code>C2</code> scrivi <code>=SE(B2&gt;180;"Basket";"Pallavolo")</code> e trascina fino a <code>C7</code>.</li>
+            <li>In <code>D2</code> scrivi <code>=SE(C2="Basket";A2;"")</code> e trascina fino a <code>D7</code>.</li>
+          </ol>
+          <p style="margin-top:6px;font-size:0.86rem;">Chi non fa Basket lascia la cella <strong>vuota</strong> grazie a <code>""</code>.</p>
+          <label class="check-row"><input type="checkbox" data-check="es1-s2"> Step 2 completato: formule SE e "" in C2:D7</label>
+        </div>
+        <div class="shot-card" onclick="openImgLightbox('img/lab3_step2_se_vuota.png','Step 2 — Formula SE con stringa nulla in D2')">
+          <img src="img/lab3_step2_se_vuota.png" alt="Step 2: formule SE con stringa nulla">
+          <div class="shot-cap">🔍 Clicca per ingrandire — Step 2</div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div>
+          <span class="step-num">STEP 3 · FORMATTAZIONE CONDIZIONALE</span>
+          <h3>Colora in automatico Basket e Pallavolo</h3>
+          <ol style="padding-left:20px;font-size:0.9rem;display:flex;flex-direction:column;gap:4px;">
+            <li>Seleziona <code>C2:C7</code> e apri <code>Formato → Formattazione condizionale</code>.</li>
+            <li>Regola 1: <em>Il testo contiene</em> <code>Basket</code> → sfondo <strong>verde chiaro</strong>.</li>
+            <li>Regola 2: <em>Il testo contiene</em> <code>Pallavolo</code> → sfondo <strong>giallo chiaro</strong>.</li>
+          </ol>
+          <label class="check-row"><input type="checkbox" data-check="es1-s3"> Step 3 completato: 2 regole di formattazione condizionale</label>
+        </div>
+        <div class="shot-card" onclick="openImgLightbox('img/lab3_step3_formattazione_cond.png','Step 3 — Regole di formattazione condizionale su C2:C7')">
+          <img src="img/lab3_step3_formattazione_cond.png" alt="Step 3: formattazione condizionale">
+          <div class="shot-cap">🔍 Clicca per ingrandire — Step 3</div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div>
+          <span class="step-num">STEP 4 · CONTEGGIO &amp; GRAFICO A TORTA</span>
+          <h3>Riepiloga con <code>CONTA.SE</code> e visualizza</h3>
+          <ol style="padding-left:20px;font-size:0.9rem;display:flex;flex-direction:column;gap:4px;">
+            <li>In <code>A9</code> scrivi <code>Basket</code> e in <code>B9</code> <code>=CONTA.SE(C2:C7;"Basket")</code> (risultato: <strong>3</strong>).</li>
+            <li>In <code>A10</code> scrivi <code>Pallavolo</code> e in <code>B10</code> <code>=CONTA.SE(C2:C7;"Pallavolo")</code> (risultato: <strong>3</strong>).</li>
+            <li>Seleziona <code>A9:B10</code>, fai <code>Inserisci → Grafico</code> e scegli <strong>Grafico a torta</strong>.</li>
+          </ol>
+          <label class="check-row"><input type="checkbox" data-check="es1-s4"> Step 4 completato: riepilogo e grafico a torta inseriti</label>
+        </div>
+        <div class="shot-card" onclick="openImgLightbox('img/lab3_step4_conteggio_grafico.png','Step 4 — Conteggio CONTA.SE e grafico a torta')">
+          <img src="img/lab3_step4_conteggio_grafico.png" alt="Step 4: grafico a torta finale">
+          <div class="shot-cap">🔍 Clicca per ingrandire — Step 4</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESERCIZIO 2 -->
+  <section class="win bevel-out" id="es2">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📘</span><span>Esercizio 2 — Scheda: Es2_Promozioni</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge">ESERCIZIO 2</span>
+        <strong>Politica Sconti Clienti (<code>E</code> e <code>O</code> dentro <code>SE</code>)</strong>
+      </div>
+      <p>Crea la scheda <code>Es2_Promozioni</code> e inserisci i dati in <code>A1:E7</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>A: Cliente</th><th>B: Fatturato (€)</th><th>C: Fedeltà</th><th>D: Bonus Fedeltà (E)</th><th>E: Spedizione (O)</th></tr></thead>
+        <tbody>
+          <tr><td>Alfa Srl</td><td class="num">1400</td><td>Sì</td><td class="fx">formula</td><td class="fx">formula</td></tr>
+          <tr><td>Beta Snc</td><td class="num">1250</td><td>No</td><td class="fx">formula</td><td class="fx">formula</td></tr>
+          <tr><td>Gamma Spa</td><td class="num">780</td><td>Sì</td><td class="fx">formula</td><td class="fx">formula</td></tr>
+          <tr><td>Delta Srl</td><td class="num">620</td><td>No</td><td class="fx">formula</td><td class="fx">formula</td></tr>
+          <tr><td>Epsilon Snc</td><td class="num">1900</td><td>Sì</td><td class="fx">formula</td><td class="fx">formula</td></tr>
+          <tr><td>Zeta Srl</td><td class="num">950</td><td>No</td><td class="fx">formula</td><td class="fx">formula</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <ul>
+          <li>Colonna <code>D</code>: assegna <code>"Bonus 10%"</code> solo se <strong>entrambi</strong> i criteri sono veri (<code>Fatturato &gt;= 1000</code> <strong>E</strong> <code>Fedeltà = "Sì"</code>), altrimenti <code>"No"</code>.</li>
+          <li>Colonna <code>E</code>: assegna <code>"Gratis"</code> se <strong>almeno uno</strong> dei criteri è vero (<code>Fatturato &gt;= 1000</code> <strong>O</strong> <code>Fedeltà = "Sì"</code>), altrimenti <code>"Standard"</code>.</li>
+          <li>Applica la formattazione condizionale su <code>D2:D7</code> per evidenziare in verde <code>"Bonus 10%"</code>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Colonna D: <code>=SE(E(B2&gt;=1000;C2="Sì");"Bonus 10%";"No")</code> → solo <strong>Alfa Srl</strong> ed <strong>Epsilon Snc</strong> (2 clienti).</p>
+        <p>Colonna E: <code>=SE(O(B2&gt;=1000;C2="Sì");"Gratis";"Standard")</code> → <strong>Alfa, Beta, Gamma, Epsilon</strong> (4 clienti gratis; Delta e Zeta Standard).</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es2-eo"> Ho completato le formule E/O dentro SE in D2:E7</label>
+      <label class="check-row"><input type="checkbox" data-check="es2-fc"> Ho applicato la formattazione condizionale su Bonus 10%</label>
+    </div>
+  </section>
+
+  <!-- ESERCIZIO 3 -->
+  <section class="win bevel-out" id="es3">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📘</span><span>Esercizio 3 — Scheda: Es3_FlussiGrafici</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge">ESERCIZIO 3</span>
+        <strong>Flussi di Clienti: Grafico a Colonne &amp; Grafico a Torta</strong>
+      </div>
+      <p>Crea la scheda <code>Es3_FlussiGrafici</code> e inserisci i dati in <code>A1:E6</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>A: Fascia d'età</th><th>B: Online</th><th>C: Negozio</th><th>D: Totale</th><th>E: Quota %</th></tr></thead>
+        <tbody>
+          <tr><td>Under 25</td><td class="num">120</td><td class="num">140</td><td class="fx">=B2+C2</td><td class="fx">=ARROTONDA(D2/$D$6;4)</td></tr>
+          <tr><td>25–40</td><td class="num">210</td><td class="num">230</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>41–60</td><td class="num">180</td><td class="num">160</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Over 60</td><td class="num">90</td><td class="num">110</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td><strong>TOTALE</strong></td><td class="fx">=SOMMA(B2:B5)</td><td class="fx">=SOMMA(C2:C5)</td><td class="fx">=SOMMA(D2:D5)</td><td class="fx">=SOMMA(E2:E5)</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <ul>
+          <li>Crea un <strong>Grafico a colonne</strong> selezionando <code>A1:C5</code> (titolo: <em>Confronto Online vs Negozio</em>).</li>
+          <li>Formatta <code>E2:E6</code> in Percentuale con 2 decimali e crea un <strong>Grafico a torta</strong> selezionando <code>A1:A5</code> e <code>E1:E5</code> (tieni premuto <code>Ctrl</code>).</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Totali riga (D2:D5): <strong><code>260, 440, 340, 200</code></strong> → Totale generale D6: <strong><code>1240</code></strong> (Online 600, Negozio 640).</p>
+        <p>Quote % (E2:E5): <strong><code>20,97%</code> · <code>35,48%</code> · <code>27,42%</code> · <code>16,13%</code></strong> → Totale <strong><code>100,00%</code></strong>.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es3-col"> Ho creato il grafico a colonne su A1:C5</label>
+      <label class="check-row"><input type="checkbox" data-check="es3-pie"> Ho calcolato le quote % arrotondate e creato il grafico a torta</label>
+    </div>
+  </section>
+
+  <!-- ESERCIZIO 4 -->
+  <section class="win bevel-out" id="es4">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📘</span><span>Esercizio 4 — Scheda: Es4_Dashboard</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge">ESERCIZIO 4</span>
+        <strong>Dashboard Semestrale (<code>SPARKLINE</code>, Grafico a Linee &amp; Soglie)</strong>
+      </div>
+      <p>Crea la scheda <code>Es4_Dashboard</code> e inserisci i dati di vendita (in €) di 3 filiali in <code>A1:H4</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>A: Filiale</th><th>B: Gen</th><th>C: Feb</th><th>D: Mar</th><th>E: Apr</th><th>F: Mag</th><th>G: Giu</th><th>H: Trend</th></tr></thead>
+        <tbody>
+          <tr><td>Milano</td><td class="num">3200</td><td class="num">3500</td><td class="num">3400</td><td class="num">3900</td><td class="num">4200</td><td class="num">4600</td><td class="fx">=SPARKLINE(B2:G2)</td></tr>
+          <tr><td>Torino</td><td class="num">2400</td><td class="num">2300</td><td class="num">2600</td><td class="num">2500</td><td class="num">2800</td><td class="num">3100</td><td class="fx">trascina</td></tr>
+          <tr><td>Bologna</td><td class="num">1800</td><td class="num">2100</td><td class="num">2000</td><td class="num">2300</td><td class="num">2200</td><td class="num">2600</td><td class="fx">trascina</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <ul>
+          <li>Inserisci il mini-grafico <code>=SPARKLINE(B2:G2)</code> in <code>H2:H4</code>.</li>
+          <li>Crea un <strong>Grafico a linee</strong> selezionando <code>A1:G4</code> (titolo: <em>Andamento vendite semestrali</em>).</li>
+          <li>Applica una regola di formattazione condizionale su <code>B2:G4</code> per evidenziare in verde i mesi <strong>maggiori di 3500</strong>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Solo <strong>Milano</strong> supera 3500 € nei mesi di <strong>Aprile (3900), Maggio (4200) e Giugno (4600)</strong> (3 celle evidenziate).</p>
+        <p>Il grafico a linee deve mostrare 3 curve distinte (Milano in alto, Torino al centro, Bologna in basso), tutte con tendenza crescente.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es4-spark"> Ho inserito SPARKLINE in H2:H4 e il grafico a linee</label>
+      <label class="check-row"><input type="checkbox" data-check="es4-fc"> Ho evidenziato con formattazione condizionale i valori &gt; 3500</label>
+    </div>
+  </section>
+
+  <!-- PARTE C: CONSEGNA -->
+  <section class="win bevel-out" id="consegna">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📤</span><span>Parte C — Procedura Guidata di Consegna su Google Classroom</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <div class="grid-2">
+        <div class="panel ok">
+          <h3>✅ Controllo Finale prima di consegnare</h3>
+          <label class="check-row"><input type="checkbox" data-check="fin-name"> Il file si chiama <code>Lab3_Fogli_Cognome_Nome_Classe</code></label>
+          <label class="check-row"><input type="checkbox" data-check="fin-tabs"> Tutte e 4 le schede sono complete e senza errori <code>#</code></label>
+        </div>
+        <div class="panel">
+          <h3>🚀 4 Passi per consegnare</h3>
+          <ol>
+            <li>Apri il compito <strong>Laboratorio 3 — Fogli Google</strong> su Google Classroom.</li>
+            <li>Clicca <strong>«+ Aggiungi o crea» → «Google Drive»</strong>.</li>
+            <li>Seleziona il file <code>Lab3_Fogli_Cognome_Nome_Classe</code> dal tuo Drive.</li>
+            <li>Premi <strong>Consegna</strong> e conferma la finestra di invio.</li>
+          </ol>
+          <p style="font-size:0.8rem;color:#991B1B;font-weight:700;">Non condividere il file con altri compagni via link o email!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = 'lab3_fogli_progress_v1';
+  const HELP_KEY = 'lab3_fogli_help_unlocked';
+  const checkboxes = Array.from(document.querySelectorAll('input[data-check]'));
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+  const imgLightbox = document.getElementById('imgLightbox');
+  const pwDialog = document.getElementById('pwDialog');
+  const pwInput = document.getElementById('pwInput');
+  const pwErr = document.getElementById('pwErr');
+
+  function applyHelpUnlocked(unlocked) {
+    document.querySelectorAll('[data-lock-box]').forEach(el => { el.style.display = unlocked ? 'none' : 'flex'; });
+    document.querySelectorAll('[data-help-content]').forEach(el => { el.classList.toggle('unlocked', unlocked); });
+  }
+
+  window.openPwDialog = function() {
+    pwInput.value = ''; pwErr.style.display = 'none';
+    if (!pwDialog.open) pwDialog.showModal();
+    setTimeout(() => pwInput.focus(), 40);
+  };
+  window.closePwDialog = function() { if (pwDialog.open) pwDialog.close(); };
+  window.submitTeacherPw = function() {
+    if (pwInput.value.trim() === 'Thomas') {
+      try { sessionStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+      applyHelpUnlocked(true); closePwDialog();
+    } else {
+      pwErr.style.display = 'block'; pwInput.select();
+    }
+  };
+  pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); window.submitTeacherPw(); } });
+  pwDialog.addEventListener('click', (e) => {
+    const r = pwDialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePwDialog();
+  });
+  try { if (sessionStorage.getItem(HELP_KEY) === '1') applyHelpUnlocked(true); } catch (_) {}
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checkboxes.forEach(cb => { cb.checked = Boolean(saved[cb.dataset.check]); });
+    } catch (_) {}
+  }
+  function saveState() {
+    const state = {};
+    checkboxes.forEach(cb => { if (cb.checked) state[cb.dataset.check] = true; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    updateProgress();
+  }
+  function updateProgress() {
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const total = checkboxes.length;
+    progressText.textContent = `Progresso: ${done} / ${total}`;
+    progressFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  }
+  checkboxes.forEach(cb => cb.addEventListener('change', saveState));
+  document.getElementById('btnResetChecks').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutte le spunte di avanzamento del laboratorio?')) return;
+    checkboxes.forEach(cb => { cb.checked = false; });
+    saveState();
+  });
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() { if (imgLightbox.open) imgLightbox.close(); };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeImgLightbox();
+  });
+
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const th = document.getElementById('theoryLink');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; back.textContent = '← Torna a 3°L RIM'; th.href = '/informatica/fogli/lezione-3-fogli-google-logica-grafici.html?classe=3l'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; back.textContent = '← Torna a 2H AFM'; th.href = '/informatica/fogli/lezione-3-fogli-google-logica-grafici.html?classe=2h'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; back.textContent = '← Torna a 2G AFM'; th.href = '/informatica/fogli/lezione-3-fogli-google-logica-grafici.html?classe=2g'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  loadState();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
