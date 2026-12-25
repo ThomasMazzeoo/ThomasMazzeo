@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio 1: Fogli Google al PC — Guida Operativa (Win95)</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --green-deep: #0B4D2C;
+    --green-soft: #DCEFE4;
+    --green-pale: #EDF7F1;
+    --ink: #0F1712;
+    --muted: #3A473F;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --err-bg: #FDE8E8;
+    --err-bd: #A80000;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 25% 10%, #0C835E 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .bevel-in {
+    background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow);
+    border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    box-shadow: inset 1px 1px 0 var(--win-dark), inset -1px -1px 0 var(--win-hi);
+  }
+
+  .w95-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--win-face);
+    padding: 5px 11px;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .w95-btn:active {
+    border-top-color: var(--win-dark);
+    border-left-color: var(--win-dark);
+    border-right-color: var(--win-light);
+    border-bottom-color: var(--win-light);
+    padding: 6px 10px 4px 12px;
+  }
+  .w95-btn.green-primary {
+    background: var(--title-a);
+    color: #FFFFFF;
+    border-top-color: #4DD08E;
+    border-left-color: #4DD08E;
+    border-right-color: #032615;
+    border-bottom-color: #032615;
+    box-shadow: inset -1px -1px 0 #053A21;
+  }
+
+  /* Barra superiore sticky Win95 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--win-face);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.28);
+    padding: 7px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; color: var(--green-deep); }
+  .progress-track {
+    width: 140px;
+    height: 16px;
+    background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow);
+    border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    padding: 1px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.2s ease;
+  }
+
+  /* Contenitore principale */
+  .wrap {
+    max-width: 1120px;
+    margin: 18px auto 0;
+    padding: 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Finestra Win95 */
+  .win {
+    padding: 3px;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.32);
+  }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+  .titlebar.danger { background: linear-gradient(90deg, #8B0000 0%, #C62828 100%); }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; }
+  .win-ctrls { display: flex; gap: 3px; }
+  .win-ctrl {
+    width: 20px; height: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000;
+    font-size: 0.7rem; font-weight: 900;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .win-body {
+    background: #FFFFFF;
+    margin: 3px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .win-body.grey { background: #F2F2F2; }
+
+  .hero-title {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-weight: 900;
+    color: var(--green-deep);
+    line-height: 1.15;
+  }
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    background: var(--title-a);
+    color: #FFFFFF;
+  }
+  .badge.warn { background: #B45309; }
+  .badge.err { background: #991B1B; }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow);
+    border-bottom: 2px solid var(--win-shadow);
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .panel.green { background: var(--green-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.warn { background: var(--warn-bg); border: 2px solid var(--warn-bd); }
+  .panel.err { background: var(--err-bg); border: 2px solid var(--err-bd); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--green-deep);
+    border-bottom: 1px solid #B8CEC0;
+    padding-bottom: 3px;
+  }
+  .panel ul, .panel ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-step { display: grid; grid-template-columns: 1fr 1.05fr; gap: 14px; align-items: start; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-step { grid-template-columns: 1fr; }
+  }
+
+  code, .mono {
+    font-family: var(--font-mono);
+    background: #E8F3EC;
+    border: 1px solid #9EC4AD;
+    color: #063D22;
+    padding: 0 5px;
+    font-size: 0.88em;
+    font-weight: 700;
+  }
+  .key {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    font-weight: 800;
+    background: var(--win-face);
+    border-top: 1px solid #fff;
+    border-left: 1px solid #fff;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+    padding: 0 5px;
+  }
+
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    background: #FFFFFF;
+  }
+  .sheet-table th, .sheet-table td {
+    border: 1px solid #9AA8A0;
+    padding: 5px 8px;
+    text-align: left;
+  }
+  .sheet-table thead th {
+    background: var(--title-a);
+    color: #FFFFFF;
+    font-weight: 800;
+    text-align: center;
+  }
+  .sheet-table .row-hdr {
+    background: #DCDCDC;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-align: center;
+    width: 34px;
+  }
+  .sheet-table .num { text-align: right; font-family: var(--font-mono); }
+  .sheet-table .fx { font-family: var(--font-mono); background: #EEF8F2; color: #064427; font-weight: 700; }
+
+  /* Screenshot reale cliccabile */
+  .shot-card {
+    border: 2px solid var(--title-a);
+    background: #FFFFFF;
+    cursor: zoom-in;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .shot-card img { display: block; width: 100%; height: auto; }
+  .shot-card .cap {
+    background: var(--green-soft);
+    color: var(--green-deep);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-top: 1px solid #9EC4AD;
+    text-align: center;
+  }
+
+  /* Checkbox di avanzamento */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--green-pale);
+    border: 1px solid var(--title-a);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .check-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--title-a);
+    cursor: pointer;
+  }
+
+  /* Dettagli / Aiuto stile Win95 */
+  details.w95-details {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow);
+    border-bottom: 2px solid var(--win-shadow);
+    padding: 6px 10px;
+  }
+  details.w95-details summary {
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--green-deep);
+    font-size: 0.88rem;
+  }
+  details.w95-details[open] summary { margin-bottom: 8px; border-bottom: 1px solid #B8CEC0; padding-bottom: 4px; }
+
+  /* Lightbox */
+  dialog.w95-dialog {
+    margin: auto;
+    padding: 3px;
+    width: min(1220px, 96vw);
+    max-height: 94vh;
+    border: none;
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.48);
+  }
+  dialog.w95-dialog[open] { display: flex; flex-direction: column; }
+  dialog.w95-dialog::backdrop { background: rgba(0, 42, 29, 0.62); overflow: hidden; }
+  dialog.w95-dialog img { display: block; width: 100%; height: auto; border: 1px solid var(--win-shadow); }
+  .dlg-body { padding: 8px; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<dialog id="imgLightbox" class="w95-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span>🖼️</span><span id="imgLightboxTitle">Anteprima Screenshot</span></div>
+    <div class="win-ctrls"><button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button></div>
+  </div>
+  <div class="dlg-body"><img id="imgLightboxEl" src="" alt="Screenshot ingrandito"></div>
+</dialog>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a href="/#informatica" class="w95-btn" id="backLink">← Torna alla Classe</a>
+    <a href="/informatica/fogli/lezione-1-fogli-google-teoria.html" class="w95-btn" id="theoryLink">📊 Slide Teoria</a>
+    <a href="https://docs.google.com/spreadsheets/create" target="_blank" rel="noopener" class="w95-btn green-primary">➕ Apri Nuovo Foglio Google</a>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-wrap">
+      <span id="progressText">Progresso: 0 / 12</span>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button type="button" class="w95-btn" id="btnResetChecks">↺ Azzera spunte</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ══════════ INTRO ══════════ -->
+  <section class="win bevel-out">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧪</span><span>Laboratorio_1_Fogli_Google.exe — Guida Operativa al PC</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <span class="badge">LABORATORIO 1 · FOGLI GOOGLE</span>
+          <h1 class="hero-title" style="margin-top:6px;">Preventivo Guidato + 3 Esercizi Aziendali Progressivi</h1>
+          <p style="color:var(--muted);margin-top:4px;">Un solo file Google Fogli con <strong>4 schede</strong>: il primo esercizio lo svolgi passo-passo con gli screenshot reali, gli altri tre in autonomia a difficoltà crescente.</p>
+        </div>
+        <div class="panel green" style="min-width:250px;">
+          <h3>📋 Nome file obbligatorio</h3>
+          <p class="mono" style="text-align:center;padding:4px 8px;">Lab1_Fogli_Cognome_Nome_Classe</p>
+          <p style="font-size:0.78rem;color:var(--muted);">Esempio: <code>Lab1_Fogli_Rossi_Marco_2H</code></p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>📑 Le 4 schede da creare nello stesso file</h3>
+          <ol>
+            <li><code>Es1_Guidato</code> — Preventivo merci &amp; sconto (guidato con screenshot)</li>
+            <li><code>Es2_Flussi</code> — Flussi di cassa, quote &amp; scadenze fatture ⭐</li>
+            <li><code>Es3_Agenti</code> — Provvigioni agenti &amp; ordinamento ⭐⭐</li>
+            <li><code>Es4_CostoMerci</code> — Costo complessivo acquisto merci ⭐⭐⭐</li>
+          </ol>
+        </div>
+        <div class="panel warn">
+          <h3>🧭 Come usare questa guida</h3>
+          <ul>
+            <li>Clicca su qualsiasi screenshot per <strong>ingrandirlo a tutto schermo</strong>.</li>
+            <li>Spunta le caselle man mano che completi i passi: si salvano in automatico sul PC.</li>
+            <li>Ricorda l'ordine corretto: <strong>1. Dati → 2. Formule → 3. Formattazione → 4. Controllo</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ AVVISO OBBLIGATORIO: DIVIETO DI CONDIVISIONE ══════════ -->
+  <section class="win bevel-out">
+    <div class="titlebar danger">
+      <div class="titlebar-left"><span>⛔</span><span>Avviso Importante — Lavoro Individuale</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body" style="background:var(--err-bg);">
+      <p style="font-size:0.96rem;"><strong>VIETATO condividere il proprio Foglio Google con altri compagni</strong> o duplicare/copiare file altrui. Il documento deve rimanere <strong>privato</strong> nel tuo Google Drive fino alla consegna su Google Classroom.</p>
+      <p style="font-size:0.86rem;">ℹ️ Google Drive salva automaticamente la <strong>Cronologia versioni</strong> con autore, data e ora di ogni singola modifica. I file condivisi tra studenti o identici verranno annullati.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ PARTE A: ESERCIZIO 1 GUIDATO ══════════ -->
+  <section class="win bevel-out" id="es1">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📗</span><span>Parte A — Esercizio 1 Guidato (Scheda: Es1_Guidato)</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Segui esattamente questi <strong>4 passaggi</strong> guardando gli screenshot reali di Fogli Google. Questo ti insegna il metodo da usare poi anche negli esercizi 2, 3 e 4.</p>
+
+      <!-- STEP 1 -->
+      <div class="panel green">
+        <h3>PASSO 1 — Crea il file, rinomina la scheda e inserisci i dati grezzi</h3>
+        <div class="grid-step">
+          <div>
+            <ol>
+              <li>Clicca il pulsante verde in alto <strong>➕ Apri Nuovo Foglio Google</strong>.</li>
+              <li>In alto a sinistra rinomina il documento in <code>Lab1_Fogli_Cognome_Nome_Classe</code>.</li>
+              <li>In basso fai doppio clic su <code>Foglio1</code> e rinominalo in <code>Es1_Guidato</code>.</li>
+              <li>Digita i dati esatti che vedi nello screenshot qui accanto:
+                <ul>
+                  <li><code>A1</code>: <code>PREVENTIVO MERCI E SCONTO CLIENTI</code></li>
+                  <li><code>A2</code>: <code>Sconto applicato:</code> | <code>B2</code>: <code>20%</code> <em>(scrivi il simbolo <code>%</code> subito!)</em></li>
+                  <li><code>A4:F4</code>: <code>Articolo</code> | <code>Prezzo (€)</code> | <code>Quantità</code> | <code>Importo (€)</code> | <code>Sconto (€)</code> | <code>Prezzo Scontato (€)</code></li>
+                  <li><code>A5:C7</code>: Monitor 24" (<code>125</code>, <code>2</code>), Tastiera USB (<code>30</code>, <code>5</code>), Mouse Wireless (<code>25</code>, <code>4</code>)</li>
+                  <li><code>A8</code>: <code>TOTALE</code></li>
+                </ul>
+              </li>
+            </ol>
+            <label class="check-row"><input type="checkbox" data-check="es1-s1"> Ho creato il file, rinominato Es1_Guidato e inserito tutti i dati grezzi</label>
+          </div>
+          <div class="shot-card" role="button" tabindex="0" onclick="openImgLightbox('/informatica/fogli/img/lab1_step1_struttura.png', 'Passo 1 — Struttura e dati grezzi su Fogli Google')" onkeydown="if(event.key==='Enter'||event.key===' ')openImgLightbox('/informatica/fogli/img/lab1_step1_struttura.png', 'Passo 1 — Struttura e dati grezzi su Fogli Google')">
+            <img src="/informatica/fogli/img/lab1_step1_struttura.png" alt="Passo 1 reale su Fogli Google con dati grezzi e 20% in B2">
+            <div class="cap">🔍 Screenshot reale Passo 1 — Clicca per ingrandire</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="panel">
+        <h3>PASSO 2 — Inserisci la prima formula aritmetica (Importo = Prezzo × Quantità)</h3>
+        <div class="grid-step">
+          <div>
+            <ol>
+              <li>Fai clic nella cella <code>D5</code>.</li>
+              <li>Digita il simbolo <code>=</code> (senza spazi).</li>
+              <li>Fai clic con il mouse sulla cella <code>B5</code>, digita <code>*</code>, fai clic su <code>C5</code> e premi <span class="key">Invio</span>.</li>
+              <li>Controlla nella cella di ottenere <code>250</code> e nella barra della formula <code>fx</code> di leggere <code>=B5*C5</code>.</li>
+            </ol>
+            <p style="font-size:0.84rem;color:var(--green-deep);">💡 <strong>Perché cliccare le celle?</strong> Eviti errori di battitura e se domani cambi prezzo o quantità, il totale si ricalcola da solo.</p>
+            <label class="check-row"><input type="checkbox" data-check="es1-s2"> Ho inserito =B5*C5 in D5 e ottengo 250</label>
+          </div>
+          <div class="shot-card" role="button" tabindex="0" onclick="openImgLightbox('/informatica/fogli/img/lab1_step2_formula_importo.png', 'Passo 2 — Formula =B5*C5 nella cella D5')" onkeydown="if(event.key==='Enter'||event.key===' ')openImgLightbox('/informatica/fogli/img/lab1_step2_formula_importo.png', 'Passo 2 — Formula =B5*C5 nella cella D5')">
+            <img src="/informatica/fogli/img/lab1_step2_formula_importo.png" alt="Passo 2 reale con formula =B5*C5 nella barra fx">
+            <div class="cap">🔍 Screenshot reale Passo 2 — Clicca per ingrandire</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="panel green">
+        <h3>PASSO 3 — Usa il riferimento assoluto <code>$B$2</code> e completa tutte le righe</h3>
+        <div class="grid-step">
+          <div>
+            <ol>
+              <li>In <code>E5</code> (Sconto €) scrivi <code>=D5*$B$2</code> (puoi premere <span class="key">F4</span> dopo aver cliccato <code>B2</code> per inserire i dollari <code>$</code>) e premi <span class="key">Invio</span> → deve dare <code>50</code>.</li>
+              <li>In <code>F5</code> (Prezzo Scontato €) scrivi <code>=D5-E5</code> e premi <span class="key">Invio</span> → deve dare <code>200</code>.</li>
+              <li>Seleziona <code>D5:F5</code> e trascina il <strong>quadratino di riempimento</strong> in basso fino alla riga <code>7</code>.</li>
+              <li>Inserisci i totali in riga <code>8</code>:
+                <ul>
+                  <li><code>D8</code>: <code>=D5+D6+D7</code> (risultato <code>500</code>)</li>
+                  <li><code>E8</code>: <code>=E5+E6+E7</code> (risultato <code>100</code>)</li>
+                  <li><code>F8</code>: <code>=F5+F6+F7</code> (risultato <code>400</code>)</li>
+                </ul>
+              </li>
+            </ol>
+            <label class="check-row"><input type="checkbox" data-check="es1-s3"> Ho bloccato $B$2, trascinato fino a riga 7 e calcolato i totali in riga 8</label>
+          </div>
+          <div class="shot-card" role="button" tabindex="0" onclick="openImgLightbox('/informatica/fogli/img/lab1_step3_riferimento_assoluto.png', 'Passo 3 — Riferimento assoluto =D5*$B$2 e righe calcolate')" onkeydown="if(event.key==='Enter'||event.key===' ')openImgLightbox('/informatica/fogli/img/lab1_step3_riferimento_assoluto.png', 'Passo 3 — Riferimento assoluto =D5*$B$2 e righe calcolate')">
+            <img src="/informatica/fogli/img/lab1_step3_riferimento_assoluto.png" alt="Passo 3 reale con riferimento assoluto =D5*$B$2 in E5">
+            <div class="cap">🔍 Screenshot reale Passo 3 — Clicca per ingrandire</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="panel">
+        <h3>PASSO 4 — Formattazione aziendale e creazione delle 3 nuove schede</h3>
+        <div class="grid-step">
+          <div>
+            <ol>
+              <li>Seleziona <code>A1:F1</code> → pulsante <strong>Unisci celle</strong>, centra il testo, <strong>grassetto</strong>, sfondo verde scuro e testo bianco.</li>
+              <li>Seleziona <code>A4:F4</code> → <strong>grassetto</strong>, centrato, sfondo verde e testo bianco.</li>
+              <li>Seleziona <code>A8:F8</code> → <strong>grassetto</strong>, sfondo verde chiaro.</li>
+              <li>Seleziona <code>B5:B7</code> e <code>D5:F8</code> → premi il pulsante <strong>€ (Valuta)</strong>.</li>
+              <li>Seleziona <code>A4:F8</code> → applica <strong>Tutti i bordi</strong> e allarga le colonne con doppio clic sul bordo destro se un testo risulta tagliato.</li>
+              <li>In basso a sinistra clicca <code>+</code> tre volte e rinomina le nuove schede in: <code>Es2_Flussi</code>, <code>Es3_Agenti</code>, <code>Es4_CostoMerci</code>.</li>
+            </ol>
+            <label class="check-row"><input type="checkbox" data-check="es1-s4"> Ho formattato Es1_Guidato e creato le schede Es2_Flussi, Es3_Agenti ed Es4_CostoMerci</label>
+          </div>
+          <div class="shot-card" role="button" tabindex="0" onclick="openImgLightbox('/informatica/fogli/img/lab1_step4_formattato_finale.png', 'Passo 4 — Risultato finale formattato con le 4 schede in basso')" onkeydown="if(event.key==='Enter'||event.key===' ')openImgLightbox('/informatica/fogli/img/lab1_step4_formattato_finale.png', 'Passo 4 — Risultato finale formattato con le 4 schede in basso')">
+            <img src="/informatica/fogli/img/lab1_step4_formattato_finale.png" alt="Passo 4 reale con formattazione completa e 4 schede in basso">
+            <div class="cap">🔍 Screenshot reale Passo 4 — Clicca per ingrandire</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ PARTE B: 3 ESERCIZI AUTONOMI PROGRESSIVI ══════════ -->
+  <section class="win bevel-out" id="es2">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>⭐</span><span>Esercizio 2 (Livello Base) — Scheda: Es2_Flussi</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge">LIVELLO BASE ⭐</span>
+        <strong>Flussi di Cassa, Quote &amp; Scadenze Fatture</strong>
+      </div>
+      <div class="grid-2">
+        <div>
+          <p><strong>Tabella A — Flussi mensili (righe 1–7):</strong> inserisci i dati qui sotto e calcola:</p>
+          <table class="sheet-table" style="margin-top:6px;">
+            <thead><tr><th></th><th>A (Mese)</th><th>B (Entrate)</th><th>C (Uscite)</th><th>D (Saldo)</th></tr></thead>
+            <tbody>
+              <tr><td class="row-hdr">3</td><td>gennaio</td><td class="num">4500</td><td class="num">3100</td><td class="fx">?</td></tr>
+              <tr><td class="row-hdr">4</td><td>febbraio</td><td class="num">5200</td><td class="num">3850</td><td class="fx">?</td></tr>
+              <tr><td class="row-hdr">5</td><td>marzo</td><td class="num">6100</td><td class="num">4200</td><td class="fx">?</td></tr>
+              <tr><td class="row-hdr">6</td><td><strong>TOTALE</strong></td><td class="fx">?</td><td class="fx">?</td><td class="fx">?</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.84rem;margin-top:6px;">Sotto il totale, aggiungi <strong>Quota trimestrale</strong> (<code>TOTALE / 4</code>) e <strong>Quota mensile</strong> (<code>TOTALE / 12</code>) del saldo complessivo.</p>
+        </div>
+        <div>
+          <p><strong>Tabella B — Scadenze fatture (righe 10–14):</strong> usa le date seriali!</p>
+          <table class="sheet-table" style="margin-top:6px;">
+            <thead><tr><th>Fattura</th><th>Data emissione</th><th>Scadenza (+30 gg)</th><th>Data pagamento</th><th>Giorni trascorsi</th></tr></thead>
+            <tbody>
+              <tr><td>FT-01</td><td class="num">10/01/2026</td><td class="fx">?</td><td class="num">05/02/2026</td><td class="fx">?</td></tr>
+              <tr><td>FT-02</td><td class="num">18/01/2026</td><td class="fx">?</td><td class="num">25/02/2026</td><td class="fx">?</td></tr>
+              <tr><td>FT-03</td><td class="num">02/02/2026</td><td class="fx">?</td><td class="num">28/02/2026</td><td class="fx">?</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.84rem;margin-top:6px;">Suggerimento: usa il <strong>riempimento automatico</strong> per i mesi (<code>gennaio</code> → <code>febbraio</code> → <code>marzo</code>) e somma/sottrai le celle data.</p>
+        </div>
+      </div>
+      <details class="w95-details">
+        <summary>💡 Aiuto / Controlla i risultati attesi</summary>
+        <p>Saldo: gennaio <code>€ 1.400,00</code> · febbraio <code>€ 1.350,00</code> · marzo <code>€ 1.900,00</code> → <strong>TOTALE SALDO <code>€ 4.650,00</code></strong> (Entrate <code>€ 15.800,00</code>, Uscite <code>€ 11.150,00</code>).</p>
+        <p>Quota trimestrale <code>=D6/4</code> → <code>€ 1.162,50</code> · Quota mensile <code>=D6/12</code> → <code>€ 387,50</code>.</p>
+        <p>Scadenze (+30 gg): <code>09/02/2026</code>, <code>17/02/2026</code>, <code>04/03/2026</code>. Giorni trascorsi: <code>26</code>, <code>38</code>, <code>26</code>.</p>
+      </details>
+      <label class="check-row"><input type="checkbox" data-check="es2-tab"> Tabella A completata con totali e quote</label>
+      <label class="check-row"><input type="checkbox" data-check="es2-date"> Tabella B completata con scadenze e giorni trascorsi (e formattazione € / bordi)</label>
+    </div>
+  </section>
+
+  <section class="win bevel-out" id="es3">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>⭐⭐</span><span>Esercizio 3 (Livello Intermedio) — Scheda: Es3_Agenti</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge warn">LIVELLO INTERMEDIO ⭐⭐</span>
+        <strong>Provvigioni Agenti di Commercio &amp; Ordinamento</strong>
+      </div>
+      <p>Metti l'aliquota provvigione in alto nella cella <code>B2</code> scrivendo <code>6,5%</code> (con etichetta <code>Aliquota provvigione:</code> in <code>A2</code>). Costruisci poi la tabella partendo da riga <code>4</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>Agente</th><th>Zona</th><th>Volume d'affari (€)</th><th>Compenso (€)</th></tr></thead>
+        <tbody>
+          <tr><td>Bianchi Luca</td><td>Nord</td><td class="num">24500</td><td class="fx">? (usa $B$2)</td></tr>
+          <tr><td>Verdi Chiara</td><td>Centro</td><td class="num">18200</td><td class="fx">?</td></tr>
+          <tr><td>Neri Matteo</td><td>Sud</td><td class="num">31800</td><td class="fx">?</td></tr>
+          <tr><td>Galli Sara</td><td>Nord</td><td class="num">15400</td><td class="fx">?</td></tr>
+          <tr><td>Fontana Paolo</td><td>Estero</td><td class="num">27600</td><td class="fx">?</td></tr>
+          <tr><td><strong>TOTALE</strong></td><td></td><td class="fx">?</td><td class="fx">?</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <h3>📋 Consegna obbligatoria</h3>
+        <ol>
+          <li>Calcola il <strong>Compenso</strong> di ogni agente bloccando la cella <code>B2</code> con il riferimento assoluto <code>$B$2</code>.</li>
+          <li>Calcola la riga <strong>TOTALE</strong> (Volume d'affari e Compensi).</li>
+          <li>Applica la formattazione aziendale completa (Valuta <code>€</code>, intestazioni, bordi, titolo unito).</li>
+          <li><strong>Ordina</strong> le 5 righe degli agenti (senza includere la riga TOTALE!) in ordine <strong>decrescente (Z → A)</strong> per <em>Compenso (€)</em> usando <code>Dati → Ordina l'intervallo</code> con <code>I dati hanno riga di intestazione</code>.</li>
+        </ol>
+      </div>
+      <details class="w95-details">
+        <summary>💡 Aiuto / Controlla i risultati attesi</summary>
+        <p>Totale Volume d'affari: <strong><code>€ 117.500,00</code></strong> · Totale Compensi: <strong><code>€ 7.637,50</code></strong>.</p>
+        <p>Dopo l'ordinamento Z → A, il primo in classifica deve essere <strong>Neri Matteo</strong> (<code>€ 2.067,00</code>) e l'ultima <strong>Galli Sara</strong> (<code>€ 1.001,00</code>).</p>
+      </details>
+      <label class="check-row"><input type="checkbox" data-check="es3-calc"> Ho calcolato i compensi con $B$2 e la riga TOTALE</label>
+      <label class="check-row"><input type="checkbox" data-check="es3-sort"> Ho ordinato gli agenti dal compenso più alto al più basso senza spostare il TOTALE</label>
+    </div>
+  </section>
+
+  <section class="win bevel-out" id="es4">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>⭐⭐⭐</span><span>Esercizio 4 (Livello Avanzato) — Scheda: Es4_CostoMerci</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge err">LIVELLO AVANZATO ⭐⭐⭐</span>
+        <strong>Costo Complessivo Acquisto Merci (2 Parametri Fissi + Catena di Formule)</strong>
+      </div>
+      <p>In alto inserisci <strong>due parametri fissi</strong>: in <code>A4</code> <code>Spese accessorie:</code> e in <code>B4</code> <code>3,25%</code>; in <code>A5</code> <code>Costi magazzino:</code> e in <code>B5</code> <code>4,20%</code>. Poi costruisci la tabella partendo da riga <code>7</code> (intestazioni) e righe <code>8–12</code> (articoli):</p>
+      <table class="sheet-table">
+        <thead>
+          <tr><th>Articolo (A)</th><th>Quantità (B)</th><th>Prezzo d'orig. (C)</th><th>Costo d'orig. (D)</th><th>Spese acc. (E)</th><th>Costo primo (F)</th><th>Costi mag. (G)</th><th>Costo totale (H)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Carta A4 risma</td><td class="num">120</td><td class="num">4,50</td><td class="fx">=B8*C8</td><td class="fx">=D8*$B$4</td><td class="fx">=D8+E8</td><td class="fx">=F8*$B$5</td><td class="fx">=F8+G8</td></tr>
+          <tr><td>Toner nero</td><td class="num">18</td><td class="num">62,00</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Raccoglitori</td><td class="num">85</td><td class="num">3,20</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Penne gel box</td><td class="num">40</td><td class="num">11,50</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Etichette pacchi</td><td class="num">60</td><td class="num">6,80</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td><strong>TOTALE ACQUISTO</strong></td><td></td><td></td><td class="fx">?</td><td class="fx">?</td><td class="fx">?</td><td class="fx">?</td><td class="fx">?</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <h3>📋 Formattazione &amp; Verifica di Stampa</h3>
+        <ul>
+          <li>Formatta tutte le celle monetarie in <strong>Valuta (€)</strong> con 2 decimali e applica i bordi completi.</li>
+          <li>Apri <code>File → Stampa</code>, scegli orientamento <strong>Orizzontale</strong>, scala <em>Adatta alla larghezza</em> e verifica che la tabella stia in una sola pagina (poi chiudi senza stampare).</li>
+        </ul>
+      </div>
+      <details class="w95-details">
+        <summary>💡 Aiuto / Controlla i risultati attesi</summary>
+        <p>Totale Costo d'origine (D13): <strong><code>€ 2.796,00</code></strong> · Totale Spese accessorie (E13): <strong><code>€ 90,87</code></strong></p>
+        <p>Totale Costo primo (F13): <strong><code>€ 2.886,87</code></strong> · Totale Costi magazzino (G13): <strong><code>€ 121,25</code></strong></p>
+        <p><strong>TOTALE ACQUISTO FINALE (H13): <code>€ 3.008,12</code></strong> (arrotondando i singoli valori visualizzati).</p>
+      </details>
+      <label class="check-row"><input type="checkbox" data-check="es4-calc"> Ho completato la catena di 5 formule con $B$4 e $B$5 e la riga TOTALE ACQUISTO</label>
+      <label class="check-row"><input type="checkbox" data-check="es4-print"> Ho formattato la tabella in € e verificato l'anteprima di stampa Orizzontale</label>
+    </div>
+  </section>
+
+  <!-- ══════════ PARTE C: CONSEGNA GUIDATA ══════════ -->
+  <section class="win bevel-out" id="consegna">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📤</span><span>Parte C — Procedura Guidata di Consegna su Google Classroom</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <div class="grid-2">
+        <div class="panel ok">
+          <h3>✅ Controllo Finale prima di consegnare</h3>
+          <label class="check-row"><input type="checkbox" data-check="fin-name"> Il file si chiama <code>Lab1_Fogli_Cognome_Nome_Classe</code></label>
+          <label class="check-row"><input type="checkbox" data-check="fin-tabs"> Tutte e 4 le schede sono complete e senza errori <code>#VALUE!</code> o <code>1200%</code></label>
+        </div>
+        <div class="panel">
+          <h3>🚀 4 Passi per consegnare</h3>
+          <ol>
+            <li>Apri il compito <strong>Laboratorio 1 — Fogli Google</strong> su Google Classroom.</li>
+            <li>Clicca <strong>«+ Aggiungi o crea» → «Google Drive»</strong>.</li>
+            <li>Seleziona il file <code>Lab1_Fogli_Cognome_Nome_Classe</code> dal tuo Drive.</li>
+            <li>Premi <strong>Consegna</strong> e conferma la finestra di invio.</li>
+          </ol>
+          <p style="font-size:0.8rem;color:#991B1B;font-weight:700;">Non condividere il file con altri compagni via link o email!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = 'lab1_fogli_progress_v1';
+  const checkboxes = Array.from(document.querySelectorAll('input[data-check]'));
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+  const imgLightbox = document.getElementById('imgLightbox');
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checkboxes.forEach(cb => { cb.checked = Boolean(saved[cb.dataset.check]); });
+    } catch (_) {}
+  }
+
+  function saveState() {
+    const state = {};
+    checkboxes.forEach(cb => { if (cb.checked) state[cb.dataset.check] = true; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const total = checkboxes.length;
+    progressText.textContent = `Progresso: ${done} / ${total}`;
+    progressFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  }
+
+  checkboxes.forEach(cb => cb.addEventListener('change', saveState));
+  document.getElementById('btnResetChecks').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutte le spunte di avanzamento del laboratorio?')) return;
+    checkboxes.forEach(cb => { cb.checked = false; });
+    saveState();
+  });
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() {
+    if (imgLightbox.open) imgLightbox.close();
+  };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      closeImgLightbox();
+    }
+  });
+
+  // Gestione dinamica ?classe=
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const th = document.getElementById('theoryLink');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; back.textContent = '← Torna a 3°L RIM'; th.href = '/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=3l'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; back.textContent = '← Torna a 2H AFM'; th.href = '/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=2h'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; back.textContent = '← Torna a 2G AFM'; th.href = '/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=2g'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  loadState();
+  updateProgress();
+})();
+</script>
+</body>
+</html>

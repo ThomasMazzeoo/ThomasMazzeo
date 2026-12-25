@@ -15,9 +15,9 @@ export const informaticaMateria = {
       "desc": "Materiali didattici, lezioni ed esercitazioni per la classe 3°L RIM.",
       "bonusUrl": "/informatica/bonus/punti-bonus.html?classe=3l",
       chapters: [
-        createFogliGoogleChapter('3l'),
         createSicurezzaChapter('3l'),
-        createWebDesignChapter('3l')
+        createWebDesignChapter('3l'),
+        createFogliGoogleChapter('3l')
       ]
     },
     {
@@ -28,7 +28,8 @@ export const informaticaMateria = {
       "bonusUrl": "/informatica/bonus/punti-bonus.html?classe=2h",
       chapters: [
         createSicurezzaChapter('2h'),
-        createWebDesignChapter('2h')
+        createWebDesignChapter('2h'),
+        createFogliGoogleChapter('2h')
       ]
     },
     {
@@ -39,7 +40,8 @@ export const informaticaMateria = {
       "bonusUrl": "/informatica/bonus/punti-bonus.html?classe=2g",
       chapters: [
         createSicurezzaChapter('2g'),
-        createWebDesignChapter('2g')
+        createWebDesignChapter('2g'),
+        createFogliGoogleChapter('2g')
       ]
     }
   ]

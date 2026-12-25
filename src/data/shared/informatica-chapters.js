@@ -61,7 +61,6 @@ export function createSicurezzaChapter(classe) {
 export function createWebDesignChapter(classe) {
   return {
     "title": "Web Design & Digital Marketing (Google Sites)",
-    "defaultOpen": true,
     "topics": [
       {
         "title": "🌐 Lezione 1: Teoria & Strategia — Dalla Presenza Online a Google Sites",
@@ -146,6 +145,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "📊 Lezione 1: Teoria LIM — Fogli Google (Basi, Formule & Formattazione)",
         "desc": "1ª Ora Teoria LIM (8 slide in stile Retro Windows 95 verde): foglio elettronico e Google Drive in cloud, esploratore interfaccia a 10 punti, celle/intervalli, tipi di dati e date seriali, riempimento automatico e ordinamento, operatori e precedenza con demo LIM, simulatore riferimenti relativi vs assoluti ($/F4), formattazione aziendale, trappola del %, stampa A4 e Checkpoint Finale (5 domande).",
         "url": `/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 1: Fogli Google al PC — Esercizio Guidato + 3 Sfide Progressive",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Preventivo merci e sconto con $B$2), Esercizio 2 Base (Flussi di cassa, quote e scadenze fatture), Esercizio 3 Intermedio (Provvigioni agenti e ordinamento Z→A), Esercizio 4 Avanzato (Costo complessivo acquisto merci con 2 parametri fissi) e guida consegna su Google Classroom.",
+        "url": `/informatica/fogli/laboratorio-1-fogli-google.html?classe=${classe}`
       }
     ]
   };
