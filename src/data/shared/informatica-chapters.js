@@ -160,6 +160,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "🧪 Laboratorio 2: Fogli Google al PC — Funzioni, Criteri & Formule 3D",
         "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Resoconto vendite con SOMMA, ARROTONDA su % e statistiche), Esercizio 2 (Fatturato agenzie con SOMMA.SE, CONTA.SE e *.PIÙ.SE), Esercizio 3 (Retribuzioni con MAIUSC.*, statistiche e MEDIA.SE), Esercizio 4 (Consolidamento 3D su 3 schede) e guida consegna su Google Classroom.",
         "url": `/informatica/fogli/laboratorio-2-fogli-google.html?classe=${classe}`
+      },
+      {
+        "title": "📊 Lezione 3: Teoria LIM — Fogli Google (Funzioni Logiche SE/E/O, Formattazione Condizionale & Grafici)",
+        "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde, senza laser, con link diretto al Lab 3): operatori relazionali, SE (IF) e stringa nulla \"\", simulatore interattivo E/O dentro SE, formattazione condizionale con screenshot reale, 4 tipi di grafici, Editor grafici con screenshot reale, simulatore SVG scelta grafico, immagini, SPARKLINE e ponte al Lab 3.",
+        "url": `/informatica/fogli/lezione-3-fogli-google-logica-grafici.html?classe=${classe}`
       }
     ]
   };
