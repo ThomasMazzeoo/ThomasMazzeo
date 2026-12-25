@@ -571,6 +571,53 @@
   }
   .hotspot.active { background: #D97706; transform: scale(1.16); }
 
+  /* Screenshot reali Fogli Google + Lightbox Win95 */
+  .shot-wrap {
+    position: relative;
+    border: 2px solid var(--title-a);
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .shot-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .shot-hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+  .shot-hotspot.active { transform: translate(-50%, -50%) scale(1.18); background: #D97706; }
+  .shot-thumb {
+    border: 2px solid var(--title-a);
+    background: #FFFFFF;
+    cursor: zoom-in;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .shot-thumb img { display: block; width: 100%; height: auto; }
+  .shot-thumb span {
+    background: var(--green-soft);
+    color: var(--green-deep);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 6px;
+    text-align: center;
+    border-top: 1px solid #9EC4AD;
+  }
+  dialog.w95-lightbox {
+    width: min(1220px, 96vw);
+    max-height: 94vh;
+  }
+  dialog.w95-lightbox img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--win-shadow);
+  }
+
   /* Dialog Checkpoint Finale Win95 */
   dialog.w95-dialog {
     margin: auto;
@@ -755,6 +802,22 @@
   <div class="start-list" id="startList"></div>
 </nav>
 
+<!-- Dialog Lightbox Screenshot Win95 -->
+<dialog id="imgLightbox" class="w95-dialog w95-lightbox" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <span aria-hidden="true">🖼️</span>
+      <span id="imgLightboxTitle">Anteprima Screenshot</span>
+    </div>
+    <div class="titlebar-controls">
+      <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+    </div>
+  </div>
+  <div class="dlg-body" style="padding:8px;">
+    <img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google">
+  </div>
+</dialog>
+
 <!-- Dialog Checkpoint Finale LIM -->
 <dialog id="quizDialog" class="w95-dialog" aria-labelledby="quizDialogTitle">
   <div class="titlebar">
@@ -908,15 +971,21 @@
           <div class="grid-2">
             <div class="panel">
               <h3>💾 Esportazione (<code>File → Scarica</code>)</h3>
-              <table class="sheet-table">
-                <thead><tr><th>Formato</th><th>Estensione</th><th>Quando si usa in ufficio</th></tr></thead>
-                <tbody>
-                  <tr><td>Microsoft Excel</td><td class="fx">.xlsx</td><td>Scambio con colleghi o commercialisti senza conversione</td></tr>
-                  <tr><td>Documento PDF</td><td class="fx">.pdf</td><td>Invio al cliente o consegna (layout bloccato)</td></tr>
-                  <tr><td>OpenDocument</td><td class="fx">.ods</td><td>Software open-source (LibreOffice Calc)</td></tr>
-                  <tr><td>Testo delimitato</td><td class="fx">.csv / .tsv</td><td>Importazione/esportazione verso gestionali e database</td></tr>
-                </tbody>
-              </table>
+              <div class="grid-13-7" style="align-items:start;">
+                <table class="sheet-table">
+                  <thead><tr><th>Formato</th><th>Ext.</th><th>Uso in ufficio</th></tr></thead>
+                  <tbody>
+                    <tr><td>Excel</td><td class="fx">.xlsx</td><td>Scambio senza conversione</td></tr>
+                    <tr><td>PDF</td><td class="fx">.pdf</td><td>Invio / stampa bloccata</td></tr>
+                    <tr><td>OpenDoc</td><td class="fx">.ods</td><td>LibreOffice Calc</td></tr>
+                    <tr><td>CSV / TSV</td><td class="fx">.csv</td><td>Gestionali e database</td></tr>
+                  </tbody>
+                </table>
+                <div class="shot-thumb" role="button" tabindex="0" onclick="openImgLightbox('/informatica/fogli/img/sheets_file_scarica.png', 'Menu File → Scarica (Fogli Google reale)')" onkeydown="if(event.key==='Enter'||event.key===' ')openImgLightbox('/informatica/fogli/img/sheets_file_scarica.png', 'Menu File → Scarica (Fogli Google reale)')">
+                  <img src="/informatica/fogli/img/sheets_file_scarica.png" alt="Screenshot reale del menu File Scarica in Fogli Google">
+                  <span>🔍 Ingrandisci File → Scarica</span>
+                </div>
+              </div>
             </div>
             <div class="panel">
               <h3>🤝 Condivisione &amp; Ruoli (pulsante <em>Condividi</em>)</h3>
@@ -941,74 +1010,25 @@
           </div>
 
           <div class="grid-13-7">
-            <div class="sheets-mock bevel-in">
-              <div class="mock-top">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" class="hotspot active" onclick="showUiInfo(1, this)">1</button>
-                  <strong style="color:var(--green-deep);">Listino_Clienti_2026</strong>
-                  <button type="button" class="hotspot" onclick="showUiInfo(2, this)">2</button>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="background:var(--title-a);color:#fff;padding:2px 9px;font-weight:700;">🔒 Condividi</span>
-                  <button type="button" class="hotspot" onclick="showUiInfo(3, this)">3</button>
-                </div>
-              </div>
-              <div class="mock-menu">
-                <span>File</span><span>Modifica</span><span>Visualizza</span><span>Inserisci</span><span>Formato</span><span>Dati</span><span>Strumenti</span>
-                <button type="button" class="hotspot" onclick="showUiInfo(4, this)">4</button>
-                <span style="margin-left:auto;color:var(--muted);">[B] [<i>I</i>] [€] [%] [Σ] [Grafico]</span>
-              </div>
-              <div class="mock-fxbar">
-                <button type="button" class="hotspot" onclick="showUiInfo(5, this)">5</button>
-                <span class="mock-namebox">C2</span>
-                <button type="button" class="hotspot" onclick="showUiInfo(6, this)">6</button>
-                <span style="color:var(--title-a);font-weight:900;">fx</span>
-                <span>=A2*B2</span>
-              </div>
-              <table class="sheet-table" style="border:none;">
-                <thead>
-                  <tr>
-                    <th style="width:30px;background:#DCDCDC;color:#000;"></th>
-                    <th>A <button type="button" class="hotspot" style="width:20px;height:20px;font-size:0.65rem;" onclick="showUiInfo(7, this)">7</button></th>
-                    <th>B</th>
-                    <th>C</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="row-hdr">1</td>
-                    <td><strong>Prezzo (€)</strong></td>
-                    <td><strong>Quantità</strong></td>
-                    <td><strong>Importo (€)</strong></td>
-                  </tr>
-                  <tr>
-                    <td class="row-hdr">2</td>
-                    <td class="num">12,50</td>
-                    <td class="num">4</td>
-                    <td class="num" style="border:2px solid var(--title-a);background:#EDF7F1;font-weight:800;">50,00 <button type="button" class="hotspot" style="width:20px;height:20px;font-size:0.65rem;vertical-align:middle;" onclick="showUiInfo(8, this)">8</button></td>
-                  </tr>
-                  <tr>
-                    <td class="row-hdr">3</td>
-                    <td class="num">8,00</td>
-                    <td class="num">10</td>
-                    <td class="num">80,00</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="mock-bottom">
-                <button type="button" class="hotspot" onclick="showUiInfo(9, this)">9</button>
-                <span style="background:#fff;border:1px solid #808080;padding:1px 8px;font-weight:800;color:var(--green-deep);">+</span>
-                <span style="background:#fff;border:1px solid var(--title-a);border-top-width:2px;padding:1px 10px;font-weight:800;">Foglio1</span>
-                <span style="color:var(--muted);padding:1px 8px;">Riepilogo</span>
-                <span style="margin-left:auto;color:var(--green-deep);font-weight:700;">Esplora ✨</span>
-                <button type="button" class="hotspot" onclick="showUiInfo(10, this)">10</button>
-              </div>
+            <div class="shot-wrap bevel-in" aria-label="Screenshot reale dell'interfaccia di Fogli Google con punti interattivi">
+              <img src="/informatica/fogli/img/sheets_interfaccia.png" alt="Interfaccia reale di Fogli Google con la tabella Listino_Clienti_2026 e la formula =A2*B2 in C2">
+              <button type="button" class="hotspot shot-hotspot active" style="left:2.5%;top:3.3%;" onclick="showUiInfo(1, this)" aria-label="Punto 1: Home di Fogli">1</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:11.5%;top:2.8%;" onclick="showUiInfo(2, this)" aria-label="Punto 2: Nome documento">2</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:84.5%;top:3.3%;" onclick="showUiInfo(3, this)" aria-label="Punto 3: Condividi">3</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:34%;top:8.8%;" onclick="showUiInfo(4, this)" aria-label="Punto 4: Barra menu e strumenti">4</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:4.5%;top:14%;" onclick="showUiInfo(5, this)" aria-label="Punto 5: Casella del nome">5</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:17.5%;top:14%;" onclick="showUiInfo(6, this)" aria-label="Punto 6: Barra della formula">6</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:15.5%;top:17.2%;" onclick="showUiInfo(7, this)" aria-label="Punto 7: Intestazioni colonne e righe">7</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:27.5%;top:21.8%;" onclick="showUiInfo(8, this)" aria-label="Punto 8: Cella attiva C2">8</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:16.5%;top:95%;" onclick="showUiInfo(9, this)" aria-label="Punto 9: Schede fogli e pulsante +">9</button>
+              <button type="button" class="hotspot shot-hotspot" style="left:69%;top:3.3%;" onclick="showUiInfo(10, this)" aria-label="Punto 10: Cronologia versioni e commenti">10</button>
             </div>
 
             <div class="panel green" id="uiInfoPanel">
               <h3 id="uiInfoTitle">1. Home di Fogli</h3>
               <p id="uiInfoDesc">Riporta alla pagina principale di Fogli Google, dove trovi tutti i file recenti e la <strong>Galleria modelli</strong> (Fattura, Budget mensile, Inventario).</p>
-              <p style="font-size:0.8rem;color:var(--muted);margin-top:auto;">💡 <strong>Alla LIM:</strong> clicca sui bollini da 1 a 10 per spiegare ogni area della schermata.</p>
+              <button type="button" class="w95-btn green-primary" style="margin-top:auto;" onclick="openImgLightbox('/informatica/fogli/img/sheets_interfaccia.png', 'Interfaccia reale di Fogli Google — Listino_Clienti_2026')">🔍 Ingrandisci Screenshot</button>
+              <p style="font-size:0.78rem;color:var(--muted);">💡 <strong>Alla LIM:</strong> clicca sui bollini da 1 a 10 sopra lo screenshot reale.</p>
             </div>
           </div>
 
@@ -1250,15 +1270,23 @@
             </div>
             <div class="panel warn">
               <h3>⚠️ La Trappola del Formato Percentuale (<code>%</code>)</h3>
-              <table class="sheet-table">
-                <thead><tr><th>Cosa digiti</th><th>Azione</th><th>Valore reale</th><th>Cosa vedi</th></tr></thead>
-                <tbody>
-                  <tr><td class="num">12%</td><td>Digiti subito con <code>%</code></td><td class="num">0,12</td><td class="ok-cell">12%</td></tr>
-                  <tr><td class="num">12</td><td>Applichi dopo il tasto <code>%</code></td><td class="num">12</td><td class="err-cell">1200%</td></tr>
-                </tbody>
-              </table>
-              <p><strong>Perché?</strong> Per preservare il valore reale 12, Fogli Google lo moltiplica per 100 mostrando <code>1200%</code>.</p>
-              <p><strong>Nota decimali:</strong> ridurre i decimali visualizzati <em>non</em> modifica il valore reale usato nei calcoli.</p>
+              <div class="grid-13-7" style="align-items:start;">
+                <div>
+                  <table class="sheet-table">
+                    <thead><tr><th>Digiti</th><th>Azione</th><th>Reale</th><th>Vedi</th></tr></thead>
+                    <tbody>
+                      <tr><td class="num">12%</td><td>Con <code>%</code> subito</td><td class="num">0,12</td><td class="ok-cell">12%</td></tr>
+                      <tr><td class="num">12</td><td><code>%</code> dopo</td><td class="num">12</td><td class="err-cell">1200%</td></tr>
+                    </tbody>
+                  </table>
+                  <p style="margin-top:6px;"><strong>Perché?</strong> Per preservare il valore reale 12, Fogli Google lo moltiplica per 100 mostrando <code>1200%</code>.</p>
+                  <p style="margin-top:4px;"><strong>Decimali:</strong> nascondere decimali <em>non</em> cambia il valore reale nei calcoli.</p>
+                </div>
+                <div class="shot-thumb" role="button" tabindex="0" onclick="openImgLightbox('/informatica/fogli/img/sheets_formato_numero.png', 'Menu Formato → Numero (Fogli Google reale)')" onkeydown="if(event.key==='Enter'||event.key===' ')openImgLightbox('/informatica/fogli/img/sheets_formato_numero.png', 'Menu Formato → Numero (Fogli Google reale)')">
+                  <img src="/informatica/fogli/img/sheets_formato_numero.png" alt="Screenshot reale del menu Formato Numero in Fogli Google">
+                  <span>🔍 Formato → Numero</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1326,6 +1354,22 @@
   const startBtn = document.getElementById('startBtn');
   const startList = document.getElementById('startList');
   const quizDialog = document.getElementById('quizDialog');
+  const imgLightbox = document.getElementById('imgLightbox');
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() {
+    if (imgLightbox.open) imgLightbox.close();
+  };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      closeImgLightbox();
+    }
+  });
 
   // Menu Start
   slides.forEach((s, idx) => {
@@ -1380,7 +1424,7 @@
 
   // Tastiera
   window.addEventListener('keydown', (e) => {
-    if (quizDialog.open) return;
+    if (quizDialog.open || imgLightbox.open) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) {
       e.preventDefault();
@@ -1562,14 +1606,14 @@
     7: { t: "7. Intestazioni di colonna e riga", d: "Le colonne sono identificate da <strong>lettere (A, B, C…)</strong> e le righe da <strong>numeri (1, 2, 3…)</strong>. Servono per selezionare, ridimensionare o nascondere intere righe/colonne." },
     8: { t: "8. Cella attiva", d: "È la cella selezionata (bordo evidenziato) pronta a ricevere testo, numeri o formule. Ha un indirizzo univoco (es. <code>C2</code>)." },
     9: { t: "9. Schede dei fogli e pulsante +", d: "Un file può contenere più fogli (es. <em>Foglio1</em>, <em>Riepilogo</em>). Con <strong>+</strong> crei un nuovo foglio; con doppio clic lo rinomini." },
-    10: { t: "10. Esplora / Suggerimenti", d: "Analizza automaticamente i dati selezionati e propone statistiche rapide, formule e grafici consigliati." }
+    10: { t: "10. Cronologia versioni e commenti", d: "Apre le discussioni lasciate dal team e permette di controllare o ripristinare le <strong>versioni precedenti</strong> del foglio salvate automaticamente su Drive." }
   };
   window.showUiInfo = function(id, btn) {
     const info = uiData[id];
     if (!info) return;
     document.getElementById('uiInfoTitle').textContent = info.t;
     document.getElementById('uiInfoDesc').innerHTML = info.d;
-    document.querySelectorAll('.sheets-mock .hotspot').forEach(h => h.classList.remove('active'));
+    document.querySelectorAll('.shot-wrap .hotspot').forEach(h => h.classList.remove('active'));
     if (btn) btn.classList.add('active');
   };
 
