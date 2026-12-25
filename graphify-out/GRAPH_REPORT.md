@@ -1,17 +1,17 @@
-# Graph Report - ThomasMazzeo  (2026-12-22)
+# Graph Report - ThomasMazzeo  (2026-12-25)
 
 ## Corpus Check
-- 27 files · ~1,011,989 words
+- 27 files · ~1,036,929 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .gs 1)
 
 ## Summary
-- 292 nodes · 548 edges · 17 communities (13 shown, 4 thin omitted)
+- 293 nodes · 550 edges · 17 communities (13 shown, 4 thin omitted)
 - Extraction: 79% EXTRACTED · 21% INFERRED · 0% AMBIGUOUS · INFERRED: 113 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0f6c44c`
+- Built from commit: `57c84513`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -62,8 +62,8 @@ Cohesion: 0.08
 Nodes (58): attach3B1B(), createWidget(), drawAxes(), mountAttention(), mountBackpropFlow(), mountBaselineMetrics(), mountClassGap(), mountCM() (+50 more)
 
 ### Community 2 - "index.js"
-Cohesion: 0.27
-Nodes (6): altroMateria, fisicaMateria, MATERIE, informaticaMateria, createSicurezzaChapter(), createWebDesignChapter()
+Cohesion: 0.26
+Nodes (7): altroMateria, fisicaMateria, MATERIE, informaticaMateria, createFogliGoogleChapter(), createSicurezzaChapter(), createWebDesignChapter()
 
 ### Community 8 - "snow-lim.js"
 Cohesion: 0.12
