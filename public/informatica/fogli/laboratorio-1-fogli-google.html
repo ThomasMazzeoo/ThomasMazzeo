@@ -342,6 +342,45 @@
   }
   details.w95-details[open] summary { margin-bottom: 8px; border-bottom: 1px solid #B8CEC0; padding-bottom: 4px; }
 
+  /* Blocco Aiuto protetto da password docente */
+  .help-lock-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow);
+    border-bottom: 2px solid var(--win-shadow);
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .help-content {
+    display: none;
+    background: var(--warn-bg);
+    border: 2px solid var(--warn-bd);
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+  .help-content.unlocked { display: flex; flex-direction: column; gap: 5px; }
+  .help-content h4 { color: var(--green-deep); font-size: 0.88rem; margin-bottom: 2px; }
+  .pw-input {
+    width: 100%;
+    padding: 6px 9px;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    border-top: 2px solid var(--win-shadow);
+    border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    background: #FFFFFF;
+  }
+  .pw-err { color: #991B1B; font-size: 0.82rem; font-weight: 700; display: none; }
+
   /* Lightbox */
   dialog.w95-dialog {
     margin: auto;
@@ -370,6 +409,22 @@
     <div class="win-ctrls"><button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button></div>
   </div>
   <div class="dlg-body"><img id="imgLightboxEl" src="" alt="Screenshot ingrandito"></div>
+</dialog>
+
+<dialog id="pwDialog" class="w95-dialog" style="width:min(420px,94vw);" aria-labelledby="pwDialogTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span>🔒</span><span id="pwDialogTitle">Accesso Docente — Sblocca Aiuto</span></div>
+    <div class="win-ctrls"><button type="button" class="win-ctrl" onclick="closePwDialog()" aria-label="Chiudi">×</button></div>
+  </div>
+  <div class="dlg-body" style="padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--win-face);">
+    <p style="font-size:0.88rem;">Inserisci la <strong>password docente</strong> per sbloccare gli aiuti e i risultati attesi degli esercizi:</p>
+    <input type="password" id="pwInput" class="pw-input" placeholder="Password docente..." autocomplete="off">
+    <div class="pw-err" id="pwErr">❌ Password errata. Riprova o chiedi al docente.</div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;">
+      <button type="button" class="w95-btn" onclick="closePwDialog()">Annulla</button>
+      <button type="button" class="w95-btn green-primary" onclick="submitTeacherPw()">Sblocca</button>
+    </div>
+  </div>
 </dialog>
 
 <header class="topbar">
@@ -552,12 +607,12 @@
   <!-- ══════════ PARTE B: 3 ESERCIZI AUTONOMI PROGRESSIVI ══════════ -->
   <section class="win bevel-out" id="es2">
     <div class="titlebar">
-      <div class="titlebar-left"><span>⭐</span><span>Esercizio 2 (Livello Base) — Scheda: Es2_Flussi</span></div>
+      <div class="titlebar-left"><span>📘</span><span>Esercizio 2 — Scheda: Es2_Flussi</span></div>
       <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
     </div>
     <div class="win-body">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge">LIVELLO BASE ⭐</span>
+        <span class="badge">ESERCIZIO 2</span>
         <strong>Flussi di Cassa, Quote &amp; Scadenze Fatture</strong>
       </div>
       <div class="grid-2">
@@ -587,12 +642,16 @@
           <p style="font-size:0.84rem;margin-top:6px;">Suggerimento: usa il <strong>riempimento automatico</strong> per i mesi (<code>gennaio</code> → <code>febbraio</code> → <code>marzo</code>) e somma/sottrai le celle data.</p>
         </div>
       </div>
-      <details class="w95-details">
-        <summary>💡 Aiuto / Controlla i risultati attesi</summary>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
         <p>Saldo: gennaio <code>€ 1.400,00</code> · febbraio <code>€ 1.350,00</code> · marzo <code>€ 1.900,00</code> → <strong>TOTALE SALDO <code>€ 4.650,00</code></strong> (Entrate <code>€ 15.800,00</code>, Uscite <code>€ 11.150,00</code>).</p>
         <p>Quota trimestrale <code>=D6/4</code> → <code>€ 1.162,50</code> · Quota mensile <code>=D6/12</code> → <code>€ 387,50</code>.</p>
         <p>Scadenze (+30 gg): <code>09/02/2026</code>, <code>17/02/2026</code>, <code>04/03/2026</code>. Giorni trascorsi: <code>26</code>, <code>38</code>, <code>26</code>.</p>
-      </details>
+      </div>
       <label class="check-row"><input type="checkbox" data-check="es2-tab"> Tabella A completata con totali e quote</label>
       <label class="check-row"><input type="checkbox" data-check="es2-date"> Tabella B completata con scadenze e giorni trascorsi (e formattazione € / bordi)</label>
     </div>
@@ -600,12 +659,12 @@
 
   <section class="win bevel-out" id="es3">
     <div class="titlebar">
-      <div class="titlebar-left"><span>⭐⭐</span><span>Esercizio 3 (Livello Intermedio) — Scheda: Es3_Agenti</span></div>
+      <div class="titlebar-left"><span>📘</span><span>Esercizio 3 — Scheda: Es3_Agenti</span></div>
       <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
     </div>
     <div class="win-body">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge warn">LIVELLO INTERMEDIO ⭐⭐</span>
+        <span class="badge">ESERCIZIO 3</span>
         <strong>Provvigioni Agenti di Commercio &amp; Ordinamento</strong>
       </div>
       <p>Metti l'aliquota provvigione in alto nella cella <code>B2</code> scrivendo <code>6,5%</code> (con etichetta <code>Aliquota provvigione:</code> in <code>A2</code>). Costruisci poi la tabella partendo da riga <code>4</code>:</p>
@@ -629,11 +688,15 @@
           <li><strong>Ordina</strong> le 5 righe degli agenti (senza includere la riga TOTALE!) in ordine <strong>decrescente (Z → A)</strong> per <em>Compenso (€)</em> usando <code>Dati → Ordina l'intervallo</code> con <code>I dati hanno riga di intestazione</code>.</li>
         </ol>
       </div>
-      <details class="w95-details">
-        <summary>💡 Aiuto / Controlla i risultati attesi</summary>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
         <p>Totale Volume d'affari: <strong><code>€ 117.500,00</code></strong> · Totale Compensi: <strong><code>€ 7.637,50</code></strong>.</p>
         <p>Dopo l'ordinamento Z → A, il primo in classifica deve essere <strong>Neri Matteo</strong> (<code>€ 2.067,00</code>) e l'ultima <strong>Galli Sara</strong> (<code>€ 1.001,00</code>).</p>
-      </details>
+      </div>
       <label class="check-row"><input type="checkbox" data-check="es3-calc"> Ho calcolato i compensi con $B$2 e la riga TOTALE</label>
       <label class="check-row"><input type="checkbox" data-check="es3-sort"> Ho ordinato gli agenti dal compenso più alto al più basso senza spostare il TOTALE</label>
     </div>
@@ -641,12 +704,12 @@
 
   <section class="win bevel-out" id="es4">
     <div class="titlebar">
-      <div class="titlebar-left"><span>⭐⭐⭐</span><span>Esercizio 4 (Livello Avanzato) — Scheda: Es4_CostoMerci</span></div>
+      <div class="titlebar-left"><span>📘</span><span>Esercizio 4 — Scheda: Es4_CostoMerci</span></div>
       <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
     </div>
     <div class="win-body">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge err">LIVELLO AVANZATO ⭐⭐⭐</span>
+        <span class="badge">ESERCIZIO 4</span>
         <strong>Costo Complessivo Acquisto Merci (2 Parametri Fissi + Catena di Formule)</strong>
       </div>
       <p>In alto inserisci <strong>due parametri fissi</strong>: in <code>A4</code> <code>Spese accessorie:</code> e in <code>B4</code> <code>3,25%</code>; in <code>A5</code> <code>Costi magazzino:</code> e in <code>B5</code> <code>4,20%</code>. Poi costruisci la tabella partendo da riga <code>7</code> (intestazioni) e righe <code>8–12</code> (articoli):</p>
@@ -670,12 +733,16 @@
           <li>Apri <code>File → Stampa</code>, scegli orientamento <strong>Orizzontale</strong>, scala <em>Adatta alla larghezza</em> e verifica che la tabella stia in una sola pagina (poi chiudi senza stampare).</li>
         </ul>
       </div>
-      <details class="w95-details">
-        <summary>💡 Aiuto / Controlla i risultati attesi</summary>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
         <p>Totale Costo d'origine (D13): <strong><code>€ 2.796,00</code></strong> · Totale Spese accessorie (E13): <strong><code>€ 90,87</code></strong></p>
         <p>Totale Costo primo (F13): <strong><code>€ 2.886,87</code></strong> · Totale Costi magazzino (G13): <strong><code>€ 121,25</code></strong></p>
         <p><strong>TOTALE ACQUISTO FINALE (H13): <code>€ 3.008,12</code></strong> (arrotondando i singoli valori visualizzati).</p>
-      </details>
+      </div>
       <label class="check-row"><input type="checkbox" data-check="es4-calc"> Ho completato la catena di 5 formule con $B$4 e $B$5 e la riga TOTALE ACQUISTO</label>
       <label class="check-row"><input type="checkbox" data-check="es4-print"> Ho formattato la tabella in € e verificato l'anteprima di stampa Orizzontale</label>
     </div>
@@ -718,6 +785,51 @@
   const progressText = document.getElementById('progressText');
   const progressFill = document.getElementById('progressFill');
   const imgLightbox = document.getElementById('imgLightbox');
+  const pwDialog = document.getElementById('pwDialog');
+  const pwInput = document.getElementById('pwInput');
+  const pwErr = document.getElementById('pwErr');
+  const HELP_KEY = 'lab1_fogli_help_unlocked';
+
+  function applyHelpUnlocked(unlocked) {
+    document.querySelectorAll('[data-lock-box]').forEach(el => {
+      el.style.display = unlocked ? 'none' : 'flex';
+    });
+    document.querySelectorAll('[data-help-content]').forEach(el => {
+      el.classList.toggle('unlocked', unlocked);
+    });
+  }
+
+  window.openPwDialog = function() {
+    pwInput.value = '';
+    pwErr.style.display = 'none';
+    if (!pwDialog.open) pwDialog.showModal();
+    setTimeout(() => pwInput.focus(), 40);
+  };
+  window.closePwDialog = function() {
+    if (pwDialog.open) pwDialog.close();
+  };
+  window.submitTeacherPw = function() {
+    if (pwInput.value.trim() === 'Thomas') {
+      try { sessionStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+      applyHelpUnlocked(true);
+      closePwDialog();
+    } else {
+      pwErr.style.display = 'block';
+      pwInput.select();
+    }
+  };
+  pwInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); window.submitTeacherPw(); }
+  });
+  pwDialog.addEventListener('click', (e) => {
+    const r = pwDialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      closePwDialog();
+    }
+  });
+  try {
+    if (sessionStorage.getItem(HELP_KEY) === '1') applyHelpUnlocked(true);
+  } catch (_) {}
 
   function loadState() {
     try {

@@ -147,8 +147,8 @@ export function createFogliGoogleChapter(classe) {
         "url": `/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=${classe}`
       },
       {
-        "title": "🧪 Laboratorio 1: Fogli Google al PC — Esercizio Guidato + 3 Sfide Progressive",
-        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Preventivo merci e sconto con $B$2), Esercizio 2 Base (Flussi di cassa, quote e scadenze fatture), Esercizio 3 Intermedio (Provvigioni agenti e ordinamento Z→A), Esercizio 4 Avanzato (Costo complessivo acquisto merci con 2 parametri fissi) e guida consegna su Google Classroom.",
+        "title": "🧪 Laboratorio 1: Fogli Google al PC — Esercizio Guidato + 3 Esercizi",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Preventivo merci e sconto con $B$2), Esercizio 2 (Flussi di cassa, quote e scadenze fatture), Esercizio 3 (Provvigioni agenti e ordinamento Z→A), Esercizio 4 (Costo complessivo acquisto merci con 2 parametri fissi) e guida consegna su Google Classroom.",
         "url": `/informatica/fogli/laboratorio-1-fogli-google.html?classe=${classe}`
       }
     ]
