@@ -155,6 +155,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "📊 Lezione 2: Teoria LIM — Fogli Google (Funzioni, Criteri Condizionali & Formule 3D)",
         "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde): sintassi (: vs ;) ed errori #, inserimento funzioni da Σ con screenshot reale, SOMMA e ARROTONDA (regola del % con ;4) con demo LIM, statistiche (MEDIA, MIN, MAX, CONTA.*) e testo (MAIUSC.*), criteri singoli (CONTA.SE, SOMMA.SE, MEDIA.SE), simulatore interattivo multi-criterio (SOMMA.PIÙ.SE / CONTA.PIÙ.SE), consolidamento 3D tra fogli con screenshot reale, 5 errori comuni e ponte al Lab 2.",
         "url": `/informatica/fogli/lezione-2-fogli-google-funzioni.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 2: Fogli Google al PC — Funzioni, Criteri & Formule 3D",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Resoconto vendite con SOMMA, ARROTONDA su % e statistiche), Esercizio 2 (Fatturato agenzie con SOMMA.SE, CONTA.SE e *.PIÙ.SE), Esercizio 3 (Retribuzioni con MAIUSC.*, statistiche e MEDIA.SE), Esercizio 4 (Consolidamento 3D su 3 schede) e guida consegna su Google Classroom.",
+        "url": `/informatica/fogli/laboratorio-2-fogli-google.html?classe=${classe}`
       }
     ]
   };
