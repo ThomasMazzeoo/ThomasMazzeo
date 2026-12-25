@@ -136,3 +136,17 @@ export function createWebDesignChapter(classe) {
     ]
   };
 }
+
+export function createFogliGoogleChapter(classe) {
+  return {
+    "title": "Fogli Google — Calcolo & Gestione Aziendale",
+    "defaultOpen": true,
+    "topics": [
+      {
+        "title": "📊 Lezione 1: Teoria LIM — Fogli Google (Edizione Retro Windows 95)",
+        "desc": "1ª Ora Teoria LIM (3ª superiore commerciale — Clippy Cloud, Modulo B.4 pp. 212–289 e B.2 pp. 116–120): interfaccia interattiva, cloud Drive, tipi di dati, date seriali, riempimento automatico, precedenza operatori, simulatore riferimenti assoluti ($/F4), trappola del %, funzioni (SUM, AVERAGE, COUNT/COUNTA, SUMIF, ROUND, Formule 3D), logiche IF/AND/OR, logica della fattura, grafici e quiz finale. Include menu Start, Laser, Penna LIM e orologio live.",
+        "url": `/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=${classe}`
+      }
+    ]
+  };
+}

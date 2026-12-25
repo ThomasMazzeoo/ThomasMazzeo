@@ -1,4 +1,4 @@
-import { createSicurezzaChapter, createWebDesignChapter } from './shared/informatica-chapters.js';
+import { createSicurezzaChapter, createWebDesignChapter, createFogliGoogleChapter } from './shared/informatica-chapters.js';
 
 export const informaticaMateria = {
   "id": "informatica",
@@ -15,6 +15,7 @@ export const informaticaMateria = {
       "desc": "Materiali didattici, lezioni ed esercitazioni per la classe 3°L RIM.",
       "bonusUrl": "/informatica/bonus/punti-bonus.html?classe=3l",
       chapters: [
+        createFogliGoogleChapter('3l'),
         createSicurezzaChapter('3l'),
         createWebDesignChapter('3l')
       ]
