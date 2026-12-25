@@ -175,6 +175,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "📊 Lezione 4: Teoria LIM — Fogli Google (Gestione Fogli, Convalida Dati, Protezione & Modelli di Fattura)",
         "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde, senza laser): gestione schede foglio, protezione con 'Tranne alcune celle' e screenshot reale, intervalli denominati e menu a discesa (Convalida dati) con screenshot reale, modelli predefiniti vs personalizzati, automazione fattura semplice (SE annidata con E) e multi-aliquota (SOMMA.SE e riparto spese) con 2 simulatori LIM, ordinamento multi-livello e ponte al Lab 4.",
         "url": `/informatica/fogli/lezione-4-fogli-google-modelli-fattura.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 4: Fogli Google al PC — Gestione Fogli, Convalida Dati, Protezione & Modelli di Fattura",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Fattura semplice con convalida IVA, SE/ARROTONDA e protezione con eccezioni), Esercizio 2 (Fattura multi-aliquota con SOMMA.SE, riparto spese e rate), Esercizio 3 (Vendite regionali con foglio Origine_Dati nascosto e nomi Nord/Centro/Sud), Esercizio 4 (Corsi lingua con ordinamento a 4 livelli e SOMMA.PIÙ.SE) e guida consegna su Google Classroom.",
+        "url": `/informatica/fogli/laboratorio-4-fogli-google.html?classe=${classe}`
       }
     ]
   };

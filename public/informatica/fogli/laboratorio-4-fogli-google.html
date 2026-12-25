@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio 4: Fogli Google al PC — Gestione Fogli, Convalida Dati, Protezione &amp; Modelli di Fattura</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --green-deep: #0B4D2C;
+    --green-soft: #DCEFE4;
+    --green-pale: #EDF7F1;
+    --ink: #0F1712;
+    --muted: #3A473F;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --err-bg: #FDE8E8;
+    --err-bd: #A80000;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 25% 10%, #0C835E 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .w95-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font-ui); font-size: 0.84rem; font-weight: 700; color: var(--ink);
+    background: var(--win-face); padding: 5px 11px;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .w95-btn:active {
+    border-top-color: var(--win-dark); border-left-color: var(--win-dark);
+    border-right-color: var(--win-light); border-bottom-color: var(--win-light);
+    padding: 6px 10px 4px 12px;
+  }
+  .w95-btn.green-primary {
+    background: var(--title-a); color: #FFFFFF;
+    border-top-color: #4DD08E; border-left-color: #4DD08E;
+    border-right-color: #032615; border-bottom-color: #032615;
+    box-shadow: inset -1px -1px 0 #053A21;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 1000;
+    background: var(--win-face); border-bottom: 2px solid var(--win-dark);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.28); padding: 7px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; color: var(--green-deep); }
+  .progress-track {
+    width: 140px; height: 16px; background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); padding: 1px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.2s ease;
+  }
+
+  .wrap { max-width: 1120px; margin: 18px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
+  .win { padding: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,0.32); }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF; padding: 5px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 800; font-size: 0.9rem;
+  }
+  .titlebar.red { background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 100%); }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; }
+  .win-ctrls { display: flex; gap: 3px; }
+  .win-ctrl {
+    width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000; font-size: 0.7rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .win-body { background: #FFFFFF; padding: 16px 18px; margin: 2px; display: flex; flex-direction: column; gap: 12px; }
+  .win-body.grey { background: #F4F6F5; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #073B23 0%, #0A5C36 55%, #198754 100%);
+    color: #FFFFFF; padding: 18px 22px;
+    border-top: 3px solid #59D997; border-left: 3px solid #59D997;
+    border-right: 3px solid #021C10; border-bottom: 3px solid #021C10;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .hero-banner h1 { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 900; line-height: 1.15; }
+  .hero-banner p { color: #E2F6EB; font-size: 0.95rem; max-width: 78ch; }
+  .badge {
+    display: inline-block; align-self: flex-start; background: #FFFFFF; color: var(--green-deep);
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900; padding: 2px 8px; border: 2px solid #021C10;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow); border-bottom: 2px solid var(--win-shadow);
+    padding: 11px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel.green { background: var(--green-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.warn { background: var(--warn-bg); border: 2px solid var(--warn-bd); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 { font-size: 0.96rem; font-weight: 800; color: var(--green-deep); }
+  .panel ul, .panel ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+
+  code {
+    font-family: var(--font-mono); font-size: 0.85em; background: #E8F2EC;
+    border: 1px solid #9EC4AF; color: #073D24; padding: 1px 5px; font-weight: 700;
+  }
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; background: #FFFFFF; border: 2px solid #808080; }
+  .sheet-table th { background: #E4ECE7; color: var(--green-deep); font-weight: 800; border: 1px solid #9AA8A0; padding: 5px 8px; text-align: left; }
+  .sheet-table td { border: 1px solid #BFCAC3; padding: 4px 8px; }
+  .sheet-table td.num, .sheet-table th.num { text-align: right; font-family: var(--font-mono); font-weight: 700; }
+  .sheet-table td.fx { font-family: var(--font-mono); font-size: 0.78rem; color: var(--title-a); font-weight: 700; }
+
+  .alert-red {
+    background: #FEE2E2; border: 3px solid #991B1B; color: #7F1D1D;
+    padding: 12px 15px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .alert-red strong { font-size: 0.98rem; }
+
+  .step-block {
+    background: #FFFFFF; border: 2px solid #9EC4AF; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid #D1E2D8; padding-bottom: 6px; }
+  .step-pill {
+    background: var(--title-a); color: #FFFFFF; font-family: var(--font-mono);
+    font-size: 0.74rem; font-weight: 900; padding: 2px 8px;
+  }
+  .shot-box {
+    border: 2px solid #808080; background: #F8FAF9; padding: 6px; text-align: center;
+  }
+  .shot-box img {
+    max-width: 100%; height: auto; display: block; margin: 0 auto;
+    border: 1px solid #9AA8A0; cursor: zoom-in;
+  }
+  .shot-cap { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 8px; background: var(--green-pale);
+    border: 1px solid #9EC4AF; padding: 7px 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  }
+  .check-row input { width: 17px; height: 17px; accent-color: var(--title-a); cursor: pointer; }
+
+  .help-lock-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: #FFF6D6; border: 2px dashed #B58900; padding: 10px 14px; font-weight: 700; color: #6E5000;
+  }
+  .help-content {
+    display: none; background: #ECFDF5; border: 2px solid var(--title-a);
+    padding: 11px 14px; flex-direction: column; gap: 6px; font-size: 0.88rem;
+  }
+  .help-content.unlocked { display: flex; }
+  .help-content h4 { color: var(--green-deep); font-size: 0.92rem; }
+
+  dialog.win-dialog {
+    padding: 3px; border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    background: var(--win-face); box-shadow: 8px 8px 0 rgba(0,0,0,0.45); margin: auto; color: var(--ink);
+  }
+  dialog.win-dialog::backdrop { background: rgba(0, 40, 28, 0.72); }
+  #imgLightbox { width: min(94vw, 1280px); }
+  #pwDialog { width: min(92vw, 390px); }
+  .dialog-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 84vh; overflow-y: auto; }
+  #imgLightboxEl { width: 100%; height: auto; border: 2px solid #808080; background: #fff; display: block; }
+  .pw-input {
+    width: 100%; padding: 7px 10px; font-size: 0.95rem; font-family: var(--font-mono);
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" role="banner">
+  <div class="topbar-left">
+    <a href="/#informatica" class="w95-btn" id="backLink">← Torna alla Classe</a>
+    <a href="/informatica/fogli/lezione-4-fogli-google-modelli-fattura.html" class="w95-btn" id="theoryLink">📊 Slide Teoria 4</a>
+    <a href="https://docs.google.com/spreadsheets/create" target="_blank" rel="noopener" class="w95-btn green-primary">➕ Apri Nuovo Foglio Google</a>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-wrap">
+      <span id="progressText">Progresso: 0 / 8</span>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button type="button" class="w95-btn" id="btnResetChecks">↺ Azzera spunte</button>
+  </div>
+</header>
+
+<dialog id="imgLightbox" class="win-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="imgLightboxTitle">Screenshot Fogli Google</span></div>
+    <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google">
+  </div>
+</dialog>
+
+<dialog id="pwDialog" class="win-dialog" aria-labelledby="pwDialogTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="pwDialogTitle">🔑 Area Riservata Docente</span></div>
+    <button type="button" class="win-ctrl" onclick="closePwDialog()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <p style="font-size:0.88rem;">Inserisci la password docente per sbloccare gli aiuti e i risultati attesi di tutti gli esercizi:</p>
+    <input type="password" id="pwInput" class="pw-input" placeholder="Password..." aria-label="Password docente">
+    <p id="pwErr" style="display:none;color:#991B1B;font-size:0.82rem;font-weight:700;">Password non corretta.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="w95-btn" onclick="closePwDialog()">Annulla</button>
+      <button type="button" class="w95-btn green-primary" onclick="submitTeacherPw()">Sblocca</button>
+    </div>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="win bevel-out">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧪</span><span>Laboratorio 4 — Fogli Google al PC</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div class="hero-banner">
+        <span class="badge">LABORATORIO PRATICO INDIVIDUALE</span>
+        <h1>Gestione Fogli, Convalida Dati, Protezione &amp; Modelli di Fattura</h1>
+        <p>Costruisci un file professionale con 4 esercizi pratici: una fattura semplice guidata passo-passo, una fattura multi-aliquota con riparto spese, un prospetto regionale con foglio dati nascosto e un riepilogo corsi con ordinamento a 4 livelli.</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel green">
+          <h3>📁 Nome file obbligatorio</h3>
+          <p><code>Lab4_FogliGoogle_Cognome_Nome_Classe</code></p>
+          <p style="font-size:0.82rem;color:var(--muted);">Un solo file Google Fogli con tutte le schede richieste qui accanto.</p>
+        </div>
+        <div class="panel">
+          <h3>🗂️ Schede da creare nel file</h3>
+          <ul>
+            <li><code>Es1_FatturaSemplice</code> (guidata)</li>
+            <li><code>Es2_FatturaMultiIVA</code> (autonoma)</li>
+            <li><code>Origine_Dati</code> (nascosta) + <code>Es3_VenditeRegioni</code></li>
+            <li><code>Es4_CorsiLingua</code> + <code>Es4_Ordinato</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVVISO CRITICO -->
+  <section class="win bevel-out">
+    <div class="titlebar red">
+      <div class="titlebar-left"><span>⛔</span><span>AVVISO CRITICO — Lavoro Individuale</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div class="alert-red">
+        <strong>È SEVERAMENTE VIETATO condividere il proprio file con altri compagni o copiare file altrui.</strong>
+        <p style="font-size:0.9rem;">Ogni elaborato deve essere realizzato interamente in autonomia sul proprio account Google. Google Drive registra automaticamente autore, data e ora di ogni modifica nella <strong>Cronologia versioni</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTE A: ESERCIZIO 1 GUIDATO -->
+  <section class="win bevel-out" id="parte-a">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧭</span><span>Parte A — Esercizio 1 (Guidato Passo-Passo): Es1_FatturaSemplice</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <p>Crea un nuovo Foglio Google, rinominalo <code>Lab4_FogliGoogle_Cognome_Nome_Classe</code> e rinomina la prima scheda in <code>Es1_FatturaSemplice</code>. Segui i 4 step qui sotto (clicca gli screenshot per ingrandirli).</p>
+
+      <!-- STEP 1 -->
+      <div class="step-block">
+        <div class="step-head">
+          <span class="step-pill">STEP 1</span>
+          <strong>Struttura della fattura e inserimento dati grezzi</strong>
+        </div>
+        <p>In <code>A1:F1</code> scrivi il titolo <code>FATTURA N. 782 — MarketBio S.p.A. → Andrea Borghi s.a.s.</code> e copia la tabella seguente nelle righe 4–16:</p>
+        <table class="sheet-table">
+          <thead><tr><th>A: Q.tà</th><th>B: Descrizione</th><th>C: IVA</th><th class="num">D: Prezzo</th><th class="num">E: Sconto %</th><th class="num">F: Importo</th></tr></thead>
+          <tbody>
+            <tr><td class="num">350</td><td>Biscotti integrali 375 g</td><td>10%</td><td class="num">2,52</td><td class="num">0%</td><td class="fx">formula step 2</td></tr>
+            <tr><td class="num">120</td><td>Grissini di riso 500 g</td><td>10%</td><td class="num">2,96</td><td class="num">0%</td><td class="fx">formula step 2</td></tr>
+            <tr><td class="num">240</td><td>Marmellata biologica 450 g</td><td>10%</td><td class="num">3,57</td><td class="num">2,5%</td><td class="fx">formula step 2</td></tr>
+            <tr><td class="num">200</td><td>Fette biscottate 60 pz</td><td>10%</td><td class="num">2,15</td><td class="num">0%</td><td class="fx">formula step 2</td></tr>
+            <tr><td></td><td><strong>Totale merce</strong></td><td></td><td></td><td></td><td class="fx">F9</td></tr>
+            <tr><td></td><td>1° Sconto incondizionato</td><td></td><td></td><td class="num">15%</td><td class="fx">F10</td></tr>
+            <tr><td></td><td>Importo netto</td><td></td><td></td><td></td><td class="fx">F11</td></tr>
+            <tr><td></td><td>Spese imballaggio non doc.</td><td></td><td></td><td></td><td class="num">120</td></tr>
+            <tr><td></td><td>Base imponibile</td><td></td><td></td><td></td><td class="fx">F13</td></tr>
+            <tr><td></td><td>IVA</td><td></td><td></td><td class="fx">E14: =C5</td><td class="fx">F14</td></tr>
+            <tr><td></td><td>Spese trasporto doc. (art. 15)</td><td></td><td></td><td></td><td class="num">185</td></tr>
+            <tr><td></td><td><strong>TOTALE FATTURA</strong></td><td></td><td></td><td></td><td class="fx">F16</td></tr>
+          </tbody>
+        </table>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab4_step1_dati.png" alt="Step 1: dati grezzi fattura semplice" onclick="openImgLightbox(this.src, 'Step 1 — Dati grezzi Es1_FatturaSemplice')">
+          <div class="shot-cap">Clicca l'immagine per ingrandirla · Controlla di aver allineato righe e colonne.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s1"> Step 1 completato: struttura e dati inseriti</label>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-block">
+        <div class="step-head">
+          <span class="step-pill">STEP 2</span>
+          <strong>Convalida dati IVA (menu a discesa) e formula importo di riga</strong>
+        </div>
+        <ul>
+          <li>Seleziona <code>C5:C8</code>, apri <strong>Dati → Convalida dei dati → Aggiungi regola</strong> e imposta <strong>Menu a discesa</strong> con le voci <code>4%</code>, <code>10%</code>, <code>22%</code> (lascia tutte selezionate su <code>10%</code>).</li>
+          <li>In <code>F5</code> inserisci: <code>=SE(E5&lt;&gt;0; ARROTONDA(A5*D5-(A5*D5*E5); 2); A5*D5)</code> e trascina fino a <code>F8</code>.</li>
+        </ul>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab4_step2_convalida_righe.png" alt="Step 2: convalida dati e formula riga" onclick="openImgLightbox(this.src, 'Step 2 — Convalida IVA e formula SE/ARROTONDA in F7')">
+          <div class="shot-cap">Risultati attesi in <code>F5:F8</code>: <code>882,00</code> · <code>355,20</code> · <code>835,38</code> · <code>430,00</code>.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s2"> Step 2 completato: menu IVA e formule di riga pronte</label>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-block">
+        <div class="step-head">
+          <span class="step-pill">STEP 3</span>
+          <strong>Sconto incondizionato, Base imponibile, IVA e Totale Fattura</strong>
+        </div>
+        <ul>
+          <li><code>F9</code> (Totale merce): <code>=SOMMA(F5:F8)</code> → <strong>2.502,58</strong></li>
+          <li><code>F10</code> (Sconto incond.): <code>=SE(E10&lt;&gt;0; ARROTONDA(F9*E10; 2); 0)</code> → <strong>375,39</strong></li>
+          <li><code>F11</code> (Importo netto): <code>=SE(F10&lt;&gt;0; F9-F10; 0)</code> → <strong>2.127,19</strong></li>
+          <li><code>F13</code> (Base imponibile): <code>=SE(F11&lt;&gt;0; F11+F12; F9+F12)</code> → <strong>2.247,19</strong></li>
+          <li><code>F14</code> (IVA): <code>=ARROTONDA(F13*E14; 2)</code> → <strong>224,72</strong></li>
+          <li><code>F16</code> (Totale fattura): <code>=SOMMA(F13:F15)</code> → <strong>2.656,91</strong></li>
+        </ul>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab4_step3_totali_iva.png" alt="Step 3: totali, imponibile, IVA e totale fattura" onclick="openImgLightbox(this.src, 'Step 3 — Calcoli completi fattura semplice (F13 selezionata)')">
+          <div class="shot-cap">Controlla il <strong>Totale Fattura in F16: 2.656,91 €</strong>.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s3"> Step 3 completato: tutti i totali della fattura tornano</label>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-block">
+        <div class="step-head">
+          <span class="step-pill">STEP 4</span>
+          <strong>Formattazione aziendale e protezione foglio con eccezioni</strong>
+        </div>
+        <ul>
+          <li>Applica il formato <strong>Valuta (€)</strong> a prezzi e importi, intestazioni verdi con testo bianco in grassetto, bordi puliti e riga <code>TOTALE FATTURA</code> evidenziata.</li>
+          <li>Apri <strong>Dati → Fogli e intervalli protetti → Aggiungi un foglio o un intervallo</strong>, scegli <strong>Foglio</strong> (<code>Es1_FatturaSemplice</code>), spunta <strong>Tranne alcune celle</strong> e indica <code>A5:E8</code>. Conferma con <strong>Imposta autorizzazioni → Fine</strong>.</li>
+        </ul>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab4_step4_protetto_finale.png" alt="Step 4: fattura formattata e protetta con eccezioni" onclick="openImgLightbox(this.src, 'Step 4 — Formattazione finale e protezione con eccezioni')">
+          <div class="shot-cap">Risultato finale con lucchetto sulla scheda <code>Es1_FatturaSemplice</code>.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s4"> Step 4 completato: fattura formattata e protetta</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 2 -->
+  <section class="win bevel-out" id="es2">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧾</span><span>Parte B — Esercizio 2: Es2_FatturaMultiIVA</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Crea la scheda <code>Es2_FatturaMultiIVA</code> per la fattura differita n. <strong>825</strong> del <strong>14/09/2026</strong> (<em>Delizie S.r.l. → Gastronomia Italiana S.p.A.</em>) con 3 aliquote IVA:</p>
+      <table class="sheet-table">
+        <thead><tr><th>Codice</th><th class="num">Q.tà</th><th>Descrizione</th><th>IVA</th><th class="num">Prezzo (€)</th><th class="num">Sconto %</th></tr></thead>
+        <tbody>
+          <tr><td>PR24</td><td class="num">15</td><td>Parmigiano Regg. 24 m.</td><td>4%</td><td class="num">436,00</td><td class="num">5,30%</td></tr>
+          <tr><td>SF1K</td><td class="num">50</td><td>Salame Felino 1 kg</td><td>10%</td><td class="num">27,00</td><td class="num">2,50%</td></tr>
+          <tr><td>AB50</td><td class="num">40</td><td>Aceto balsamico 50 ml</td><td>10%</td><td class="num">13,20</td><td class="num">4,15%</td></tr>
+          <tr><td>CP18</td><td class="num">60</td><td>Coppa di Parma 1,8 kg</td><td>10%</td><td class="num">37,00</td><td class="num">3,15%</td></tr>
+          <tr><td>SCP3</td><td class="num">10</td><td>Set coltelli Parmigiano</td><td>22%</td><td class="num">29,00</td><td class="num">5,25%</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <ul>
+          <li>Applica la <strong>Convalida dati</strong> (menu a discesa <code>4%</code>, <code>10%</code>, <code>22%</code>) sulle aliquote.</li>
+          <li>Calcola gli importi riga scontati, il <strong>Totale merce</strong>, lo <strong>sconto incondizionato del 12,50%</strong> e il <strong>netto imponibile</strong>.</li>
+          <li>Nella tabella di riepilogo per aliquota (`4%`, `10%`, `22%`), usa <code>SOMMA.SE</code> per raggruppare la merce scontata e <strong>ripartisci proporzionalmente</strong> le <strong>spese non documentate di 220,00 €</strong>.</li>
+          <li>Aggiungi <strong>spese documentate di trasporto 348,00 €</strong>, <strong>interessi dilatori 132,10 €</strong> e calcola <strong>scadenze</strong> e <strong>importo di 2 rate</strong> a 30 e 60 giorni.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Totale merce: <strong>10.440,57 €</strong> · Sconto 12,50%: <strong>1.305,07 €</strong> · Netto merce: <strong>9.135,50 €</strong>.</p>
+        <p>Riparto spese (220 €): <strong>130,50 €</strong> (4%) · <strong>83,71 €</strong> (10%) · <strong>5,79 €</strong> (22%).</p>
+        <p>Imposta IVA: <strong>221,99 €</strong> (4%) · <strong>355,96 €</strong> (10%) · <strong>54,17 €</strong> (22%).</p>
+        <p><strong>Totale Fattura: 10.467,72 €</strong> · Rate (30/60 gg): <code>14/10/2026</code> e <code>13/11/2026</code> da <strong>5.233,86 €</strong> ciascuna.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es2-done"> Esercizio 2 completato: fattura multi-aliquota, riparto spese e rate</label>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 3 -->
+  <section class="win bevel-out" id="es3">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🗺️</span><span>Parte B — Esercizio 3: Origine_Dati (nascosto) &amp; Es3_VenditeRegioni</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Crea la scheda <code>Origine_Dati</code> con le 9 regioni (<code>Lombardia</code>, <code>Veneto</code>, <code>Emilia Romagna</code>, <code>Toscana</code>, <code>Lazio</code>, <code>Marche</code>, <code>Puglia</code>, <code>Campania</code>, <code>Sicilia</code>) e assegna loro l'intervallo denominato <code>Regione</code>, poi <strong>nascondi il foglio</strong>. Crea quindi <code>Es3_VenditeRegioni</code> con i seguenti dati (menu a discesa in colonna A):</p>
+      <table class="sheet-table">
+        <thead><tr><th>Regione</th><th class="num">1° Trim.</th><th class="num">2° Trim.</th><th class="num">3° Trim.</th><th class="num">4° Trim.</th></tr></thead>
+        <tbody>
+          <tr><td>Lombardia</td><td class="num">48.940,65</td><td class="num">53.987,55</td><td class="num">49.548,85</td><td class="num">51.890,80</td></tr>
+          <tr><td>Veneto</td><td class="num">42.745,35</td><td class="num">47.895,32</td><td class="num">43.598,36</td><td class="num">41.890,50</td></tr>
+          <tr><td>Emilia Romagna</td><td class="num">52.357,00</td><td class="num">49.862,50</td><td class="num">49.985,95</td><td class="num">51.873,00</td></tr>
+          <tr><td>Toscana</td><td class="num">51.350,45</td><td class="num">55.426,35</td><td class="num">52.365,25</td><td class="num">55.268,40</td></tr>
+          <tr><td>Lazio</td><td class="num">46.530,00</td><td class="num">42.987,85</td><td class="num">47.265,45</td><td class="num">44.950,80</td></tr>
+          <tr><td>Marche</td><td class="num">24.852,00</td><td class="num">21.753,20</td><td class="num">22.951,60</td><td class="num">23.456,25</td></tr>
+          <tr><td>Puglia</td><td class="num">36.250,75</td><td class="num">38.756,75</td><td class="num">36.584,15</td><td class="num">37.360,75</td></tr>
+          <tr><td>Campania</td><td class="num">33.895,20</td><td class="num">31.975,15</td><td class="num">34.159,55</td><td class="num">32.357,90</td></tr>
+          <tr><td>Sicilia</td><td class="num">31.245,30</td><td class="num">29.456,35</td><td class="num">30.789,15</td><td class="num">32.753,00</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <ul>
+          <li>Aggiungi i totali di riga (<code>Totale</code>) e di colonna (<code>Totali</code>).</li>
+          <li>Crea gli intervalli denominati <code>Nord</code> (prime 3 regioni), <code>Centro</code> (3 successive) e <code>Sud</code> (ultime 3).</li>
+          <li>Sotto la tabella calcola i riepiloghi di area con <code>=SOMMA(Nord)</code>, <code>=SOMMA(Centro)</code> e <code>=SOMMA(Sud)</code>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p><strong>Totale complessivo: 1.479.317,43 €</strong></p>
+        <p><code>=SOMMA(Nord)</code> = <strong>584.575,83 €</strong> · <code>=SOMMA(Centro)</code> = <strong>489.157,60 €</strong> · <code>=SOMMA(Sud)</code> = <strong>405.584,00 €</strong>.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es3-done"> Esercizio 3 completato: foglio nascosto, menu a discesa e nomi Nord/Centro/Sud</label>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 4 -->
+  <section class="win bevel-out" id="es4">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🌍</span><span>Parte B — Esercizio 4: Es4_CorsiLingua &amp; Es4_Ordinato</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Crea la scheda <code>Es4_CorsiLingua</code> e inserisci questo calendario di 12 corsi in <code>A3:E15</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>Corso</th><th>Attività</th><th>Docente</th><th class="num">Durata (ore)</th><th>Periodo</th></tr></thead>
+        <tbody>
+          <tr><td>Inglese</td><td>Conversazione</td><td>Brown</td><td class="num">21</td><td>Gen-Feb</td></tr>
+          <tr><td>Spagnolo</td><td>Business</td><td>Ruiz</td><td class="num">21</td><td>Gen-Feb</td></tr>
+          <tr><td>Tedesco</td><td>Basic</td><td>Meier</td><td class="num">18</td><td>Feb-Mar</td></tr>
+          <tr><td>Inglese</td><td>Basic</td><td>Taylor</td><td class="num">18</td><td>Feb-Mar</td></tr>
+          <tr><td>Tedesco</td><td>Conversazione</td><td>Hoffman</td><td class="num">18</td><td>Feb-Mar</td></tr>
+          <tr><td>Spagnolo</td><td>Conversazione</td><td>Alvarez</td><td class="num">18</td><td>Apr-Mag</td></tr>
+          <tr><td>Inglese</td><td>Basic</td><td>Taylor</td><td class="num">18</td><td>Apr-Mag</td></tr>
+          <tr><td>Tedesco</td><td>Business</td><td>Schulz</td><td class="num">9</td><td>Maggio</td></tr>
+          <tr><td>Inglese</td><td>Conversazione</td><td>Brown</td><td class="num">21</td><td>Mag-Giu</td></tr>
+          <tr><td>Spagnolo</td><td>Business</td><td>Ruiz</td><td class="num">21</td><td>Ott-Nov</td></tr>
+          <tr><td>Tedesco</td><td>Basic</td><td>Meier</td><td class="num">18</td><td>Nov-Dic</td></tr>
+          <tr><td>Inglese</td><td>Business</td><td>Wilson</td><td class="num">9</td><td>Marzo</td></tr>
+        </tbody>
+      </table>
+      <div class="panel green">
+        <ul>
+          <li>A fianco crea la tabella riepilogo con gli 8 docenti unici (<code>Taylor</code>, <code>Wilson</code>, <code>Brown</code>, <code>Ruiz</code>, <code>Alvarez</code>, <code>Meier</code>, <code>Schulz</code>, <code>Hoffman</code>) abbinati a <em>Corso</em> e <em>Attività</em>, assegnando l'intervallo denominato <code>Docente</code> alla colonna docenti.</li>
+          <li>Applica la <strong>Convalida dati</strong> (menu a discesa) alle colonne <code>Corso</code>, <code>Attività</code>, <code>Docente</code> e <code>Durata</code>.</li>
+          <li>Duplica la scheda rinominandola <code>Es4_Ordinato</code> e applica un <strong>ordinamento crescente a 4 livelli</strong>: <code>Corso → Attività → Docente → Durata</code>.</li>
+          <li>Nella tabella riepilogo calcola le ore svolte con <code>SOMMA.PIÙ.SE</code> (criteri <em>Attività</em> e <em>Docente</em>), il numero totale di corsi con <code>CONTA.VALORI</code> e quanti corsi sono di <strong>Inglese</strong> con <code>CONTA.SE</code>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Ore svolte: Taylor <strong>36</strong> · Wilson <strong>9</strong> · Brown <strong>42</strong> · Ruiz <strong>42</strong> · Alvarez <strong>18</strong> · Meier <strong>36</strong> · Schulz <strong>9</strong> · Hoffman <strong>18</strong> (totale <strong>210 ore</strong>).</p>
+        <p><code>CONTA.VALORI</code> = <strong>12</strong> corsi · <code>CONTA.SE</code> ("Inglese") = <strong>5</strong> corsi.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es4-done"> Esercizio 4 completato: convalida, ordinamento 4 livelli e riepilogo</label>
+    </div>
+  </section>
+
+  <!-- PARTE C: CONSEGNA -->
+  <section class="win bevel-out" id="consegna">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📤</span><span>Parte C — Procedura Guidata di Consegna su Google Classroom</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <div class="grid-2">
+        <div class="panel ok">
+          <h3>✅ Controllo Finale prima di consegnare</h3>
+          <label class="check-row"><input type="checkbox" data-check="fin-name"> Il file si chiama <code>Lab4_FogliGoogle_Cognome_Nome_Classe</code> e contiene tutte le schede richieste</label>
+        </div>
+        <div class="panel">
+          <h3>🚀 4 Passi per consegnare</h3>
+          <ol>
+            <li>Apri il compito <strong>Laboratorio 4 — Fogli Google</strong> su Google Classroom.</li>
+            <li>Clicca <strong>«+ Aggiungi o crea» → «Google Drive»</strong>.</li>
+            <li>Seleziona il file <code>Lab4_FogliGoogle_Cognome_Nome_Classe</code> dal tuo Drive.</li>
+            <li>Premi <strong>Consegna</strong> e conferma la finestra di invio.</li>
+          </ol>
+          <p style="font-size:0.8rem;color:#991B1B;font-weight:700;">Non condividere il file con altri compagni via link o email!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = 'tm_lab4_fogli_checks';
+  const HELP_KEY = 'tm_lab4_fogli_teacher';
+  const checkboxes = Array.from(document.querySelectorAll('input[data-check]'));
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+  const imgLightbox = document.getElementById('imgLightbox');
+  const pwDialog = document.getElementById('pwDialog');
+  const pwInput = document.getElementById('pwInput');
+  const pwErr = document.getElementById('pwErr');
+
+  function applyHelpUnlocked(unlocked) {
+    document.querySelectorAll('[data-lock-box]').forEach(el => { el.style.display = unlocked ? 'none' : 'flex'; });
+    document.querySelectorAll('[data-help-content]').forEach(el => { el.classList.toggle('unlocked', unlocked); });
+  }
+
+  window.openPwDialog = function() {
+    pwInput.value = ''; pwErr.style.display = 'none';
+    if (!pwDialog.open) pwDialog.showModal();
+    setTimeout(() => pwInput.focus(), 40);
+  };
+  window.closePwDialog = function() { if (pwDialog.open) pwDialog.close(); };
+  window.submitTeacherPw = function() {
+    if (pwInput.value.trim() === 'Thomas') {
+      try { sessionStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+      applyHelpUnlocked(true); closePwDialog();
+    } else {
+      pwErr.style.display = 'block'; pwInput.select();
+    }
+  };
+  pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); window.submitTeacherPw(); } });
+  pwDialog.addEventListener('click', (e) => {
+    const r = pwDialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePwDialog();
+  });
+  try { if (sessionStorage.getItem(HELP_KEY) === '1') applyHelpUnlocked(true); } catch (_) {}
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checkboxes.forEach(cb => { cb.checked = Boolean(saved[cb.dataset.check]); });
+    } catch (_) {}
+  }
+  function saveState() {
+    const state = {};
+    checkboxes.forEach(cb => { if (cb.checked) state[cb.dataset.check] = true; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    updateProgress();
+  }
+  function updateProgress() {
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const total = checkboxes.length;
+    progressText.textContent = `Progresso: ${done} / ${total}`;
+    progressFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  }
+  checkboxes.forEach(cb => cb.addEventListener('change', saveState));
+  document.getElementById('btnResetChecks').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutte le spunte di avanzamento del laboratorio?')) return;
+    checkboxes.forEach(cb => { cb.checked = false; });
+    saveState();
+  });
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() { if (imgLightbox.open) imgLightbox.close(); };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeImgLightbox();
+  });
+
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const th = document.getElementById('theoryLink');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; back.textContent = '← Torna a 3°L RIM'; th.href = '/informatica/fogli/lezione-4-fogli-google-modelli-fattura.html?classe=3l'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; back.textContent = '← Torna a 2H AFM'; th.href = '/informatica/fogli/lezione-4-fogli-google-modelli-fattura.html?classe=2h'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; back.textContent = '← Torna a 2G AFM'; th.href = '/informatica/fogli/lezione-4-fogli-google-modelli-fattura.html?classe=2g'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  loadState();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
