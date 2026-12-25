@@ -143,8 +143,8 @@ export function createFogliGoogleChapter(classe) {
     "defaultOpen": true,
     "topics": [
       {
-        "title": "📊 Lezione 1: Teoria LIM — Fogli Google (Edizione Retro Windows 95)",
-        "desc": "1ª Ora Teoria LIM (3ª superiore commerciale — Clippy Cloud, Modulo B.4 pp. 212–289 e B.2 pp. 116–120): interfaccia interattiva, cloud Drive, tipi di dati, date seriali, riempimento automatico, precedenza operatori, simulatore riferimenti assoluti ($/F4), trappola del %, funzioni (SUM, AVERAGE, COUNT/COUNTA, SUMIF, ROUND, Formule 3D), logiche IF/AND/OR, logica della fattura, grafici e quiz finale. Include menu Start, Laser, Penna LIM e orologio live.",
+        "title": "📊 Lezione 1: Teoria LIM — Fogli Google (Basi, Formule & Formattazione)",
+        "desc": "1ª Ora Teoria LIM (8 slide in stile Retro Windows 95 verde): foglio elettronico e Google Drive in cloud, esploratore interfaccia a 10 punti, celle/intervalli, tipi di dati e date seriali, riempimento automatico e ordinamento, operatori e precedenza con demo LIM, simulatore riferimenti relativi vs assoluti ($/F4), formattazione aziendale, trappola del %, stampa A4 e Checkpoint Finale (5 domande).",
         "url": `/informatica/fogli/lezione-1-fogli-google-teoria.html?classe=${classe}`
       }
     ]

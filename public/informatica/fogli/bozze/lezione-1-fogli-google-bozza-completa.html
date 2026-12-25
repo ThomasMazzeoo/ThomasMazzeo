@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lezione 1: Fogli Google — Teoria (Win95 Edition) · 3ª Superiore Commerciale</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     RETRO WINDOWS 95 — GREEN EDITION (LIM 16:9 HIGH READABILITY)
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --title-inactive: #5F6E66;
+    --green-deep: #0B4D2C;
+    --green-mid: #167A4B;
+    --green-soft: #DCEFE4;
+    --green-pale: #EDF7F1;
+    --ink: #0F1712;
+    --muted: #3A473F;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --err-bg: #FDE8E8;
+    --err-bd: #A80000;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: clamp(15px, 1.08vw, 20px);
+    line-height: 1.38;
+    color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 30% 15%, #0C835E 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    user-select: none;
+  }
+
+  /* Focus accessibile tastiera */
+  :focus-visible {
+    outline: 2px dotted #000;
+    outline-offset: -3px;
+  }
+
+  /* Puntatore Laser LIM */
+  #laser-dot {
+    position: fixed;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 16%, #ff1744 48%, rgba(255,23,68,0) 72%);
+    box-shadow: 0 0 24px 8px rgba(255, 23, 68, 0.8);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    display: none;
+  }
+  body.laser-on { cursor: crosshair; }
+  body.laser-on #laser-dot { display: block; }
+
+  /* Canvas Disegno LIM */
+  #limCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2500;
+    pointer-events: none;
+    display: none;
+    touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  /* ── BORDI 3D WINDOWS 95 ── */
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .bevel-in {
+    background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow);
+    border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    box-shadow: inset 1px 1px 0 var(--win-dark), inset -1px -1px 0 var(--win-hi);
+  }
+  .bevel-groove {
+    border-top: 2px solid var(--win-shadow);
+    border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+  }
+
+  /* Pulsanti Win95 */
+  .w95-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--win-face);
+    padding: 4px 11px;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .w95-btn:active, .w95-btn.active {
+    border-top: 2px solid var(--win-dark);
+    border-left: 2px solid var(--win-dark);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    box-shadow: inset 1px 1px 0 var(--win-shadow);
+    background: #B4C8BC;
+    padding: 5px 10px 3px 12px;
+  }
+  .w95-btn.green-primary {
+    background: var(--title-a);
+    color: #FFFFFF;
+    border-top-color: #4DD08E;
+    border-left-color: #4DD08E;
+    border-right-color: #032615;
+    border-bottom-color: #032615;
+    box-shadow: inset -1px -1px 0 #053A21;
+  }
+  .w95-btn.green-primary:active, .w95-btn.green-primary.active {
+    background: #084428;
+    border-top-color: #032615;
+    border-left-color: #032615;
+    border-right-color: #4DD08E;
+    border-bottom-color: #4DD08E;
+  }
+  .w95-btn:disabled {
+    color: #666;
+    cursor: not-allowed;
+    text-shadow: 1px 1px 0 #fff;
+  }
+
+  /* ── APP SHELL (DESKTOP + TASKBAR) ── */
+  .desktop {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .stage-area {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    padding: clamp(8px, 1.3vh, 16px) clamp(10px, 1.6vw, 24px);
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  /* Icone decorative laterali sul desktop (solo wide) */
+  .desktop-icons {
+    display: none;
+  }
+  @media (min-width: 1380px) {
+    .desktop-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 78px;
+      flex-shrink: 0;
+      margin-right: 12px;
+      padding-top: 6px;
+    }
+    .d-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #FFFFFF;
+      font-size: 0.62rem;
+      text-align: center;
+      text-shadow: 1px 1px 0 #000;
+      cursor: pointer;
+      padding: 4px 2px;
+      border: 1px solid transparent;
+    }
+    .d-icon:hover { background: rgba(255,255,255,0.12); border: 1px dotted #fff; }
+    .d-icon .glyph { font-size: 1.55rem; line-height: 1; }
+  }
+
+  /* Finestra Principale Win95 */
+  .main-window {
+    flex: 1;
+    max-width: 1460px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+  }
+
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    letter-spacing: 0.01em;
+    flex-shrink: 0;
+  }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .titlebar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titlebar-controls { display: flex; gap: 3px; flex-shrink: 0; }
+  .win-ctrl {
+    width: 22px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000;
+    font-size: 0.72rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+
+  /* Barra menu decorativa Win95 */
+  .menubar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 2px 10px;
+    font-size: 0.76rem;
+    background: var(--win-face);
+    border-bottom: 1px solid var(--win-shadow);
+    flex-shrink: 0;
+  }
+  .menubar span::first-letter { text-decoration: underline; }
+  .menubar .menu-meta {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--green-deep);
+    font-weight: 700;
+  }
+
+  /* Deck delle Slide */
+  .deck {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background: #FFFFFF;
+    margin: 3px;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: clamp(12px, 1.8vh, 22px) clamp(16px, 2.2vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.3vh, 14px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(18px);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+    overflow-y: auto;
+    background:
+      linear-gradient(180deg, #F6FBF8 0%, #FFFFFF 120px);
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  /* Barra di stato interna alla finestra */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px 0;
+    font-size: 0.72rem;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .status-pane {
+    padding: 2px 8px;
+    background: var(--win-face);
+    border-top: 1px solid var(--win-shadow);
+    border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light);
+    border-bottom: 1px solid var(--win-light);
+    white-space: nowrap;
+  }
+  .status-pane.grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .progress-track {
+    width: 150px;
+    height: 14px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--win-shadow);
+    border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light);
+    border-bottom: 1px solid var(--win-light);
+    padding: 1px;
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 8.33%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.25s ease;
+  }
+
+  /* ── TIPOGRAFIA E COMPONENTI SLIDE ── */
+  .slide-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid var(--title-a);
+    padding-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .slide-kicker {
+    display: inline-block;
+    background: var(--title-a);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    margin-bottom: 3px;
+  }
+  .slide-title {
+    font-size: clamp(1.25rem, 2vw, 1.85rem);
+    font-weight: 900;
+    color: var(--green-deep);
+    line-height: 1.15;
+  }
+  .slide-ref {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: var(--green-soft);
+    border: 1px solid var(--title-a);
+    color: var(--green-deep);
+    padding: 3px 8px;
+    font-weight: 700;
+    white-space: nowrap;
+    align-self: center;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .grid-13-7 { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 12px; }
+  .grid-7-13 { display: grid; grid-template-columns: 0.85fr 1.35fr; gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .grid-13-7, .grid-7-13 { grid-template-columns: 1fr; }
+  }
+
+  /* Sub-finestra Win95 (pannello interno) */
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow);
+    border-bottom: 2px solid var(--win-shadow);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .panel.green { background: var(--green-pale); border-top-color: #fff; border-left-color: #fff; border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.warn { background: var(--warn-bg); border: 2px solid var(--warn-bd); }
+  .panel.err { background: var(--err-bg); border: 2px solid var(--err-bd); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--green-deep);
+    border-bottom: 1px solid #B8CEC0;
+    padding-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel p, .panel li { font-size: 0.84rem; color: var(--ink); }
+  .panel ul, .panel ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  code, .mono {
+    font-family: var(--font-mono);
+    background: #E8F3EC;
+    border: 1px solid #9EC4AD;
+    color: #063D22;
+    padding: 0 5px;
+    font-size: 0.84em;
+    font-weight: 700;
+  }
+  .key {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    font-weight: 800;
+    background: var(--win-face);
+    border-top: 1px solid #fff;
+    border-left: 1px solid #fff;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+    padding: 0 5px;
+    color: #000;
+  }
+
+  /* Tabella stile foglio elettronico Win95 */
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    background: #FFFFFF;
+  }
+  .sheet-table th, .sheet-table td {
+    border: 1px solid #9AA8A0;
+    padding: 4px 7px;
+    text-align: left;
+  }
+  .sheet-table thead th {
+    background: var(--title-a);
+    color: #FFFFFF;
+    font-weight: 800;
+    text-align: center;
+    font-size: 0.76rem;
+  }
+  .sheet-table .row-hdr {
+    background: #DCDCDC;
+    color: #000;
+    font-weight: 700;
+    text-align: center;
+    width: 30px;
+    font-family: var(--font-mono);
+  }
+  .sheet-table .num { text-align: right; font-family: var(--font-mono); }
+  .sheet-table .txt { text-align: left; }
+  .sheet-table .fx { font-family: var(--font-mono); background: #EEF8F2; color: #064427; font-weight: 700; }
+  .sheet-table .err-cell { background: #FDE8E8; color: #9E0000; font-family: var(--font-mono); font-weight: 800; }
+  .sheet-table .ok-cell { background: #E0F5E9; color: #0A5C36; font-family: var(--font-mono); font-weight: 800; }
+
+  /* ── SLIDE 1: COPERTINA ── */
+  .cover-banner {
+    background: linear-gradient(135deg, #063D22 0%, #0E6B40 55%, #1E9E63 100%);
+    color: #FFFFFF;
+    padding: clamp(18px, 2.8vh, 30px) clamp(18px, 2.5vw, 32px);
+    border-top: 3px solid #6CE5A8;
+    border-left: 3px solid #6CE5A8;
+    border-right: 3px solid #022011;
+    border-bottom: 3px solid #022011;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: #FFFFFF;
+    color: var(--green-deep);
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .cover-title {
+    font-size: clamp(1.7rem, 3vw, 2.65rem);
+    font-weight: 900;
+    line-height: 1.08;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.45);
+  }
+  .cover-sub { font-size: clamp(0.92rem, 1.3vw, 1.18rem); color: #DCFCE7; max-width: 720px; }
+  .cover-logo {
+    width: 112px; height: 112px; flex-shrink: 0;
+    background: #FFFFFF;
+    border-top: 3px solid #E5E5E5; border-left: 3px solid #E5E5E5;
+    border-right: 3px solid #000; border-bottom: 3px solid #000;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    gap: 3px; padding: 10px;
+  }
+  .cover-logo span { background: var(--title-b); border: 1px solid var(--title-a); }
+  .cover-logo span:nth-child(1),
+  .cover-logo span:nth-child(2),
+  .cover-logo span:nth-child(3) { background: var(--title-a); }
+
+  .phase-step {
+    background: var(--win-face);
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #000; border-bottom: 2px solid #000;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .phase-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    background: var(--title-a); color: #fff;
+    font-family: var(--font-mono); font-weight: 900; font-size: 0.9rem;
+  }
+  .phase-step strong { font-size: 0.9rem; color: var(--green-deep); }
+  .phase-step span { font-size: 0.78rem; color: var(--ink); }
+
+  /* ── SLIDE 3: ESPLORATORE INTERFACCIA INTERATTIVO ── */
+  .sheets-mock {
+    border: 2px solid var(--title-a);
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.74rem;
+  }
+  .mock-top {
+    background: var(--green-pale);
+    border-bottom: 1px solid #9EC4AD;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .mock-menu {
+    background: #F4F4F4;
+    border-bottom: 1px solid #C8D0CC;
+    padding: 3px 8px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .mock-fxbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #9AA8A0;
+    padding: 3px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+  }
+  .mock-namebox {
+    border: 1px solid #808080;
+    background: #F8F8F8;
+    padding: 1px 8px;
+    font-weight: 800;
+  }
+  .mock-bottom {
+    background: #EFEFEF;
+    border-top: 1px solid #9AA8A0;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hotspot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--title-a);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 900;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1.5px #000;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hotspot.active {
+    background: #D97706;
+    transform: scale(1.16);
+  }
+
+  /* ── SLIDE 10: SCHEMA FATTURA ── */
+  .invoice-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.79rem;
+  }
+  .inv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    background: #FFFFFF;
+    border: 1px solid #B8CEC0;
+  }
+  .inv-row.total {
+    background: var(--title-a);
+    color: #FFFFFF;
+    font-weight: 800;
+    border-color: #032615;
+  }
+  .inv-row.sub {
+    background: var(--green-soft);
+    font-weight: 800;
+    color: var(--green-deep);
+  }
+
+  /* ── SLIDE 12: QUIZ ── */
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .quiz-opt.correct { background: #C6F6D5 !important; border-color: #0A5C36 !important; color: #053A21; }
+  .quiz-opt.wrong { background: #FED7D7 !important; border-color: #9B0000 !important; color: #6B0000; }
+
+  /* ── TASKBAR WINDOWS 95 ── */
+  .taskbar {
+    height: 44px;
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light);
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 1500;
+    flex-shrink: 0;
+  }
+  .taskbar-sep {
+    width: 2px;
+    height: 28px;
+    border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light);
+    margin: 0 2px;
+  }
+  .taskbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .slide-counter {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow);
+    border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    white-space: nowrap;
+  }
+  .tray {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--win-face);
+    border-top: 1px solid var(--win-shadow);
+    border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light);
+    border-bottom: 1px solid var(--win-light);
+    flex-shrink: 0;
+  }
+
+  /* ── MENU START POPUP ── */
+  .start-menu {
+    position: fixed;
+    bottom: 44px;
+    left: 4px;
+    width: 340px;
+    max-width: 92vw;
+    max-height: 76vh;
+    display: none;
+    z-index: 2000;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.45);
+  }
+  .start-menu.open { display: flex; }
+  .start-stripe {
+    width: 30px;
+    background: linear-gradient(180deg, #063D22 0%, #1E9E63 100%);
+    color: #FFFFFF;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-weight: 900;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    padding: 10px 4px;
+    display: flex;
+    align-items: center;
+  }
+  .start-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 3px;
+    background: var(--win-face);
+  }
+  .start-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .start-item:hover, .start-item:focus-visible {
+    background: var(--title-a);
+    color: #FFFFFF;
+  }
+  .start-item.current {
+    background: var(--green-soft);
+    color: var(--green-deep);
+  }
+  .start-item .num {
+    font-family: var(--font-mono);
+    width: 22px;
+    text-align: right;
+    opacity: 0.8;
+  }
+
+  /* ── TOOLBAR PENNA LIM DRAGGABLE ── */
+  .lim-toolbar {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 10px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    z-index: 3000;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.45);
+    flex-wrap: wrap;
+    max-width: 96vw;
+  }
+  .lim-toolbar.show { display: flex; }
+  .lim-drag-handle {
+    cursor: grab;
+    font-weight: 900;
+    color: var(--title-a);
+    padding: 0 6px;
+    font-size: 1rem;
+  }
+  .lim-color-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid #000; cursor: pointer;
+  }
+  .lim-color-dot.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .progress-fill { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="laser-dot" aria-hidden="true"></div>
+<canvas id="limCanvas" aria-label="Lavagna di annotazione LIM"></canvas>
+
+<!-- Toolbar Penna LIM draggable -->
+<div class="lim-toolbar bevel-out" id="limToolbar" role="toolbar" aria-label="Strumenti lavagna LIM">
+  <span class="lim-drag-handle" title="Trascina toolbar">⠿</span>
+  <button type="button" class="w95-btn active" id="toolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+  <button type="button" class="w95-btn" id="toolHigh" onclick="setLimTool('highlighter')">🖍️ Evid.</button>
+  <button type="button" class="w95-btn" id="toolEraser" onclick="setLimTool('eraser')">🧽 Gomma</button>
+  <button type="button" class="w95-btn" id="toolPass" onclick="togglePassThrough()" title="Clicca attraverso il disegno">👆 Clic</button>
+  <span class="lim-color-dot active" style="background:#DC2626" onclick="setLimColor('#DC2626', this)" title="Rosso"></span>
+  <span class="lim-color-dot" style="background:#0A5C36" onclick="setLimColor('#0A5C36', this)" title="Verde"></span>
+  <span class="lim-color-dot" style="background:#1D4ED8" onclick="setLimColor('#1D4ED8', this)" title="Blu"></span>
+  <span class="lim-color-dot" style="background:#D97706" onclick="setLimColor('#D97706', this)" title="Giallo/Arancio"></span>
+  <button type="button" class="w95-btn" onclick="undoLimDraw()">↩️</button>
+  <button type="button" class="w95-btn" onclick="clearLimCanvas()">🗑️</button>
+  <button type="button" class="w95-btn" onclick="toggleLimDraw()">✖</button>
+</div>
+
+<!-- Menu Start popup -->
+<nav class="start-menu bevel-out" id="startMenu" aria-label="Indice delle slide">
+  <div class="start-stripe">FOGLI 95</div>
+  <div class="start-list" id="startList"></div>
+</nav>
+
+<div class="desktop">
+  <div class="stage-area">
+    <!-- Icone desktop decorative -->
+    <aside class="desktop-icons" aria-hidden="true">
+      <div class="d-icon" onclick="goSlide(0)"><div class="glyph">🖥️</div><span>Risorse del<br>Corso</span></div>
+      <div class="d-icon" onclick="goSlide(2)"><div class="glyph">📗</div><span>Fogli Google<br>.gsheet</span></div>
+      <div class="d-icon" onclick="goSlide(6)"><div class="glyph">💲</div><span>Riferimenti<br>Assoluti</span></div>
+      <div class="d-icon" onclick="goSlide(9)"><div class="glyph">🧾</div><span>Fattura<br>IVA.xls</span></div>
+      <div class="d-icon" onclick="goSlide(11)"><div class="glyph">✅</div><span>Quiz Finale<br>LIM</span></div>
+    </aside>
+
+    <!-- Finestra principale Win95 -->
+    <main class="main-window bevel-out">
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <span aria-hidden="true">📊</span>
+          <span class="titlebar-title" id="winTitle">Fogli Google - [Lezione_1_Teoria.gsheet] — 3ª Superiore Commerciale</span>
+        </div>
+        <div class="titlebar-controls" aria-hidden="true">
+          <span class="win-ctrl">_</span>
+          <span class="win-ctrl">□</span>
+          <span class="win-ctrl">×</span>
+        </div>
+      </div>
+
+      <div class="menubar" aria-hidden="true">
+        <span>File</span><span>Modifica</span><span>Visualizza</span><span>Inserisci</span><span>Formato</span><span>Dati</span><span>Strumenti</span><span>?</span>
+        <span class="menu-meta">CLIPPY CLOUD · MODULO B.4 (pp. 212–289)</span>
+      </div>
+
+      <div class="deck" id="deck">
+        <!-- ══════════ SLIDE 1: COPERTINA ══════════ -->
+        <section class="slide active" data-title="Copertina e Obiettivi" aria-label="Slide 1: Copertina">
+          <div class="cover-banner">
+            <div>
+              <div class="cover-badge">Lezione 1 · Teoria LIM (60 min) · Indirizzo Commerciale</div>
+              <h1 class="cover-title">Fogli Google: Strutturare Fogli di Lavoro</h1>
+              <p class="cover-sub">Dal foglio elettronico in cloud alle formule, riferimenti assoluti, funzioni aziendali, logica della fattura e grafici. Basato su <strong>Clippy Cloud</strong> (Lughezzani – Princivalle, Hoepli).</p>
+            </div>
+            <div class="cover-logo" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="phase-step">
+              <div class="phase-num">1</div>
+              <strong>Inserimento Dati</strong>
+              <span>Un solo dato per cella: separa sempre testo (etichette) e numeri (valori).</span>
+            </div>
+            <div class="phase-step">
+              <div class="phase-num">2</div>
+              <strong>Impostazione Formule</strong>
+              <span>Usa operatori, riferimenti relativi/assoluti (<code>$</code>) e funzioni (<code>SUM</code>, <code>IF</code>…).</span>
+            </div>
+            <div class="phase-step">
+              <div class="phase-num">3</div>
+              <strong>Formattazione</strong>
+              <span>Solo <em>dopo</em> i calcoli: valuta, <code>%</code>, bordi, allineamenti e formattazione condizionale.</span>
+            </div>
+            <div class="phase-step">
+              <div class="phase-num">4</div>
+              <strong>Stampa &amp; Cloud</strong>
+              <span>Imposta pagina, intestazione/piè di pagina, condivisione Drive e controllo versioni.</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel green">
+              <h3>🎯 Cosa sapremo fare alla fine dell'ora</h3>
+              <ul>
+                <li>Riconoscere gli elementi chiave dell'interfaccia di <strong>Fogli Google</strong>.</li>
+                <li>Distinguere etichette, valori, date seriali e formule con priorità matematica.</li>
+                <li>Evitare gli errori tipici d'ufficio: riferimenti senza <code>$</code> e trappola del formato <code>%</code>.</li>
+                <li>Leggere e costruire funzioni base (<code>SUM</code>, <code>AVERAGE</code>, <code>SUMIF</code>, <code>IF</code>) e grafici aziendali.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>⌨️ Comandi rapidi LIM (Windows 95 Dock)</h3>
+              <p><span class="key">→</span> / <span class="key">Spazio</span> Slide successiva · <span class="key">←</span> Slide precedente</p>
+              <p><span class="key">Start</span> Indice completo delle 12 slide · <span class="key">L</span> Puntatore laser</p>
+              <p><span class="key">F</span> Schermo intero · <span class="key">Esc</span> Chiude menu Start o penna LIM</p>
+              <p style="color:var(--green-deep);font-weight:700;margin-top:4px;">Prossimo step: dopo questa teoria passeremo al laboratorio pratico al PC!</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 2: SPREADSHEET & CLOUD ══════════ -->
+        <section class="slide" data-title="Foglio Elettronico e Cloud Drive" aria-label="Slide 2: Foglio Elettronico e Cloud">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Modulo B.4 + B.2</span>
+              <h2 class="slide-title">Cos'è un Foglio Elettronico &amp; Come Funziona nel Cloud</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 116–120, 212–214</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel green">
+              <h3>📊 A cosa serve in azienda</h3>
+              <p>Un foglio elettronico (<em>spreadsheet</em>) è un grande tabellone a griglia pensato per:</p>
+              <ul>
+                <li>Eseguire <strong>calcoli matematici, statistici e finanziari</strong> automatici.</li>
+                <li>Costruire <strong>tabelle aziendali</strong> (preventivi, listini, bilanci, fatture, scorte).</li>
+                <li>Generare <strong>grafici</strong> aggiornati in tempo reale quando cambiano i dati.</li>
+                <li>Gestire <strong>elenchi e database</strong> con ordinamento, filtri e convalide.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>☁️ Fogli Google è "Web based" su Google Drive</h3>
+              <ul>
+                <li><strong>Creazione:</strong> da Drive → <code>Nuovo → Fogli Google</code> (15 GB gratuiti condivisi).</li>
+                <li><strong>Zero tasto Salva:</strong> salvataggio automatico in cloud indicato da <em>Stato del documento</em>.</li>
+                <li><strong>Cronologia versioni:</strong> <code>File → Cronologia versioni</code> per ripristinare stati precedenti.</li>
+                <li><strong>Copia sicura:</strong> <code>File → Crea una copia</code> per lavorare senza alterare l'originale.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>💾 Compatibilità &amp; Esportazione (<code>File → Scarica</code>)</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Formato</th><th>Estensione</th><th>Uso tipico in ufficio</th></tr></thead>
+                <tbody>
+                  <tr><td>Microsoft Excel</td><td class="fx">.xlsx</td><td>Scambio con colleghi/commercialisti senza conversione</td></tr>
+                  <tr><td>Documento PDF</td><td class="fx">.pdf</td><td>Invio al cliente / consegna (layout bloccato)</td></tr>
+                  <tr><td>OpenDocument</td><td class="fx">.ods</td><td>Software open-source (LibreOffice Calc)</td></tr>
+                  <tr><td>Testo delimitato</td><td class="fx">.csv / .tsv</td><td>Import/export verso gestionali e database</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <h3>🤝 Condivisione e Collaborazione (Pulsante <em>Condividi</em>)</h3>
+              <ul>
+                <li><strong>Visualizzatore:</strong> legge il file ma non modifica nulla.</li>
+                <li><strong>Commentatore:</strong> aggiunge note/commenti (clic destro → <code>Commento</code>).</li>
+                <li><strong>Editor:</strong> modifica celle, formule, formattazioni e fogli in tempo reale.</li>
+                <li>Disponibili anche <strong>link condiviso</strong>, <strong>chat sincrona</strong> tra collaboratori e presentazione diretta in Google Meet.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 3: INTERFACCIA INTERATTIVA ══════════ -->
+        <section class="slide" data-title="Interfaccia di Fogli Google" aria-label="Slide 3: Interfaccia Interattiva">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">INFO CARD · Esploratore LIM</span>
+              <h2 class="slide-title">L'Interfaccia di Fogli Google: Clicca i Numeri</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · p. 214</span>
+          </div>
+
+          <div class="grid-13-7">
+            <div class="sheets-mock bevel-in">
+              <div class="mock-top">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="hotspot active" onclick="showUiInfo(1, this)">1</button>
+                  <strong style="color:var(--green-deep);">Listino_Clienti_2026</strong>
+                  <button type="button" class="hotspot" onclick="showUiInfo(2, this)">2</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="background:var(--title-a);color:#fff;padding:2px 8px;font-weight:700;">🔒 Condividi</span>
+                  <button type="button" class="hotspot" onclick="showUiInfo(3, this)">3</button>
+                </div>
+              </div>
+              <div class="mock-menu">
+                <span>File</span><span>Modifica</span><span>Visualizza</span><span>Inserisci</span><span>Formato</span><span>Dati</span><span>Strumenti</span>
+                <button type="button" class="hotspot" onclick="showUiInfo(4, this)">4</button>
+                <span style="margin-left:auto;color:var(--muted);">[B] [<i>I</i>] [€] [%] [Σ] [Grafico]</span>
+              </div>
+              <div class="mock-fxbar">
+                <button type="button" class="hotspot" onclick="showUiInfo(5, this)">5</button>
+                <span class="mock-namebox">C2</span>
+                <button type="button" class="hotspot" onclick="showUiInfo(6, this)">6</button>
+                <span style="color:var(--title-a);font-weight:900;">fx</span>
+                <span>=A2*B2</span>
+              </div>
+              <table class="sheet-table" style="border:none;">
+                <thead>
+                  <tr>
+                    <th style="width:30px;background:#DCDCDC;color:#000;"></th>
+                    <th>A <button type="button" class="hotspot" style="width:19px;height:19px;font-size:0.65rem;" onclick="showUiInfo(7, this)">7</button></th>
+                    <th>B</th>
+                    <th>C</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="row-hdr">1</td>
+                    <td><strong>Prezzo (€)</strong></td>
+                    <td><strong>Quantità</strong></td>
+                    <td><strong>Importo (€)</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="row-hdr">2</td>
+                    <td class="num">12,50</td>
+                    <td class="num">4</td>
+                    <td class="num" style="border:2px solid var(--title-a);background:#EDF7F1;font-weight:800;">50,00 <button type="button" class="hotspot" style="width:19px;height:19px;font-size:0.65rem;vertical-align:middle;" onclick="showUiInfo(8, this)">8</button></td>
+                  </tr>
+                  <tr>
+                    <td class="row-hdr">3</td>
+                    <td class="num">8,00</td>
+                    <td class="num">10</td>
+                    <td class="num">80,00</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="mock-bottom">
+                <button type="button" class="hotspot" onclick="showUiInfo(9, this)">9</button>
+                <span style="background:#fff;border:1px solid #808080;padding:1px 8px;font-weight:800;color:var(--green-deep);">+</span>
+                <span style="background:#fff;border:1px solid var(--title-a);border-top-width:2px;padding:1px 10px;font-weight:800;">Foglio1</span>
+                <span style="color:var(--muted);padding:1px 8px;">Riepilogo</span>
+                <span style="margin-left:auto;color:var(--green-deep);font-weight:700;">Esplora ✨</span>
+                <button type="button" class="hotspot" onclick="showUiInfo(10, this)">10</button>
+              </div>
+            </div>
+
+            <div class="panel green" id="uiInfoPanel">
+              <h3 id="uiInfoTitle">1. Home di Fogli</h3>
+              <p id="uiInfoDesc">Riporta alla pagina principale di Fogli Google, dove trovi tutti i file recenti e la <strong>Galleria modelli</strong> (es. Fattura, Budget mensile, Inventario).</p>
+              <p style="font-size:0.78rem;color:var(--muted);margin-top:auto;">💡 <strong>Tip per la classe:</strong> clicca sui bollini numerati da 1 a 10 per esplorare ogni parte dell'area di lavoro.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>📌 Altri comandi utili citati da Clippy Cloud (p. 214)</h3>
+            <p>⭐ <strong>Speciali:</strong> aggiunge il file ai preferiti su Drive · 💬 <strong>Cronologia commenti:</strong> apre tutte le discussioni lasciate dal team · 🧩 <strong>Componenti aggiuntivi:</strong> estende Fogli Google con plug-in esterni (menu <code>Estensioni / Componenti aggiuntivi</code>).</p>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 4: CELLE, INTERVALLI & TIPI DI DATI ══════════ -->
+        <section class="slide" data-title="Celle, Intervalli e Tipi di Dati" aria-label="Slide 4: Celle e Tipi di Dati">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 1 · Fondamenta</span>
+              <h2 class="slide-title">Celle, Intervalli e i 3 Tipi di Dati</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 216–218, 224</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="panel green">
+              <h3>🔤 Etichette (Testo)</h3>
+              <ul>
+                <li>Solo testo, oppure <strong>testo + numeri</strong> insieme.</li>
+                <li>Allineamento automatico: <strong>a sinistra</strong>.</li>
+                <li><strong>Mai calcolabili</strong> (usate per titoli, intestazioni, codici).</li>
+              </ul>
+            </div>
+            <div class="panel ok">
+              <h3>🔢 Valori (Numeri)</h3>
+              <ul>
+                <li>Numeri, <strong>date, ore, percentuali, valute</strong>.</li>
+                <li>Allineamento automatico: <strong>a destra</strong>.</li>
+                <li><strong>Sempre calcolabili</strong> con operatori e funzioni.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>⚙️ Formule</h3>
+              <ul>
+                <li>Iniziano <strong>sempre</strong> con <code>=</code>.</li>
+                <li>Uniscono riferimenti, numeri, operatori e funzioni.</li>
+                <li>Si ricalcolano da sole se cambia una cella usata.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel err">
+              <h3>🚫 Regola d'oro: 1 solo dato per cella!</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Errato (testo misto)</th><th>Corretto (separato)</th><th>Risultato</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="txt"><code>Kg 20</code></td>
+                    <td class="txt">Col A: <code>Kg</code> | Col B: <span class="mono">20</span></td>
+                    <td class="ok-cell">OK!</td>
+                  </tr>
+                  <tr>
+                    <td class="txt"><code>Kg 15</code></td>
+                    <td class="txt">Col A: <code>Kg</code> | Col B: <span class="mono">15</span></td>
+                    <td class="ok-cell">OK!</td>
+                  </tr>
+                  <tr>
+                    <td class="err-cell">#VALUE!</td>
+                    <td class="fx">=B1+B2</td>
+                    <td class="ok-cell">35</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>Se scrivi <code>Kg 20</code> nella stessa cella, Fogli Google lo legge come <strong>etichetta di testo</strong> e non può sommarlo.</p>
+            </div>
+            <div class="panel">
+              <h3>📅 Intervalli (Zone) &amp; Date Seriali</h3>
+              <ul>
+                <li><strong>Indirizzo univoco:</strong> lettera colonna + numero riga (es. <code>C4</code>).</li>
+                <li><strong>Intervallo <code>:</code></strong> (da…a) celle adiacenti: <code>A2:B4</code>.</li>
+                <li><strong>Unione <code>;</code></strong> (e) celle o zone separate: <code>A2:A4;C2:C4</code>.</li>
+                <li><strong>Date seriali:</strong> in Fogli Google le date sono numeri di giorni dal <code>31/12/1899</code> (<code>1</code> = 31/12/1899, <code>2</code> = 01/01/1900).</li>
+                <li><strong>Uso commerciale:</strong> scadenza fattura a 30 gg → <code>=B1+30</code> · giorni di ritardo → <code>=B5-B4</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 5: OPERARE NEL FOGLIO ══════════ -->
+        <section class="slide" data-title="Modifica, Riempimento e Ordinamento" aria-label="Slide 5: Operare nel Foglio">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 1 · Operatività</span>
+              <h2 class="slide-title">Operare nel Foglio: Dimensioni, Riempimento &amp; Ordinamento</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 217–219, 222</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>📏 Dimensioni, Modifica e Cancellazione</h3>
+              <ul>
+                <li><strong>Default Fogli Google:</strong> larghezza colonna <strong>100 px</strong>, altezza riga <strong>21 px</strong>.</li>
+                <li><strong>Adattamento automatico:</strong> doppio clic sul bordo destro della colonna (o inferiore della riga).</li>
+                <li><strong>Testo a capo:</strong> <span class="key">Alt</span> + <span class="key">Invio</span> forza un'interruzione fissa nella cella; il pulsante <code>Testo a capo</code> si riadatta se allarghi la colonna.</li>
+                <li><strong>Cancella solo dato (mantiene formato):</strong> <span class="key">Canc</span> o <code>Modifica → Elimina valori</code>.</li>
+                <li><strong>Sposta (Drag &amp; Drop):</strong> punta il bordo della selezione finché compare la <strong>manina</strong>, poi trascina.</li>
+              </ul>
+            </div>
+            <div class="panel green">
+              <h3>➕ Quadratino di Riempimento Automatico</h3>
+              <p>Trascinando l'angolino in basso a destra della cella attiva (il cursore diventa un <strong>mirino</strong>) puoi:</p>
+              <ul>
+                <li><strong>Copiare</strong> un valore o un'etichetta su più celle.</li>
+                <li><strong>Completare serie numeriche:</strong> seleziona le <em>prime due</em> celle (es. <code>10</code> e <code>20</code>) prima di trascinare.</li>
+                <li><strong>Copiare formule</strong> aggiornando automaticamente i riferimenti.</li>
+                <li><strong>Generare giorni e mesi:</strong> nota di <em>Clippy Cloud</em> (p. 222): Fogli Google li genera <strong>solo in minuscolo</strong> (es. <code>lunedì, martedì…</code>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>🔃 Ordinamento dei Dati senza rovinare le righe (<code>Dati → Ordina l'intervallo</code>)</h3>
+            <div class="grid-3">
+              <div><strong>1. Seleziona tutta la tabella</strong><br><span style="font-size:0.79rem;">Comprese le intestazioni di colonna (mai selezionare una sola colonna se ha dati affiancati!).</span></div>
+              <div><strong>2. Spunta l'intestazione</strong><br><span style="font-size:0.79rem;">Attiva <code>I dati hanno riga di intestazione</code> così il titolo resta bloccato in alto.</span></div>
+              <div><strong>3. Scegli colonna e ordine</strong><br><span style="font-size:0.79rem;"><code>A → Z</code> (crescente) o <code>Z → A</code> (decrescente). Puoi aggiungere più livelli di ordinamento.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 6: FORMULE E PRECEDENZA ══════════ -->
+        <section class="slide" data-title="Formule Aritmetiche e Precedenza" aria-label="Slide 6: Formule e Precedenza">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 1 · Calcoli</span>
+              <h2 class="slide-title">Formule Aritmetiche, Operatori &amp; Precedenza</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 223–227</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>🧮 I 6 Operatori Aritmetici</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Operatore</th><th>Operazione</th><th>Esempio</th></tr></thead>
+                <tbody>
+                  <tr><td class="fx" style="text-align:center;">+</td><td>Addizione</td><td class="fx">=B4+B5</td></tr>
+                  <tr><td class="fx" style="text-align:center;">-</td><td>Sottrazione</td><td class="fx">=B4-C4</td></tr>
+                  <tr><td class="fx" style="text-align:center;">*</td><td>Moltiplicazione</td><td class="fx">=A11*C11</td></tr>
+                  <tr><td class="fx" style="text-align:center;">/</td><td>Divisione</td><td class="fx">=G4/12</td></tr>
+                  <tr><td class="fx" style="text-align:center;">%</td><td>Percentuale (÷ 100)</td><td class="fx">=F11*20%</td></tr>
+                  <tr><td class="fx" style="text-align:center;">^</td><td>Potenza</td><td class="fx">=A2^2</td></tr>
+                </tbody>
+              </table>
+              <p><strong>Ordine di precedenza:</strong> 1° Parentesi <code>()</code> → 2° <code>*</code> e <code>/</code> → 3° <code>+</code> e <code>-</code>.</p>
+            </div>
+
+            <div class="panel green">
+              <h3>⚡ Demo LIM: Quanto cambiano le parentesi?</h3>
+              <p>Valori nelle celle: <code>A1 = 10</code>, <code>A2 = 5</code>, <code>A3 = 3</code></p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0;">
+                <button type="button" class="w95-btn active" id="btnPrecNo" onclick="setPrecedence(false)">=A1*A2+A3 (senza parentesi)</button>
+                <button type="button" class="w95-btn" id="btnPrecYes" onclick="setPrecedence(true)">=A1*(A2+A3) (con parentesi)</button>
+              </div>
+              <div class="bevel-in" style="padding:10px 12px;" id="precOutput">
+                <div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;color:var(--green-deep);">=10*5+3 → prima la moltiplicazione (50), poi +3</div>
+                <div style="font-size:1.55rem;font-weight:900;color:var(--title-a);margin-top:4px;">Risultato = 53</div>
+              </div>
+              <p style="font-size:0.8rem;"><strong>Regola pratica:</strong> dopo aver digitato <code>=</code>, fai <strong>clic sulle celle col mouse</strong> invece di scrivere gli indirizzi a mano: riduci gli errori di battitura!</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>💼 Esempio commerciale — Sconto su un preventivo</h3>
+            <p>Prezzo unitario <code>B2 = 200 €</code> · Sconto <code>E6 = 20%</code> (già diviso per 100 da Fogli Google!) → Importo sconto: <code>=B2*E6</code> = <strong>40 €</strong> · Prezzo scontato: <code>=B2-C2</code> = <strong>160 €</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 7: RIFERIMENTI RELATIVI E ASSOLUTI ══════════ -->
+        <section class="slide" data-title="Riferimenti Relativi e Assoluti ($)" aria-label="Slide 7: Riferimenti Assoluti">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 1 · Concetto Chiave</span>
+              <h2 class="slide-title">Riferimenti Relativi vs Assoluti (<code>$</code> e tasto <code>F4</code>)</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 223, 226, 231</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>🔄 Riferimento Relativo (<code>=B8*C8</code>)</h3>
+              <p>Si aggiorna automaticamente quando copi o trascini la formula:</p>
+              <ul>
+                <li>Verso il basso: cambiano i <strong>numeri di riga</strong> (<code>B9*C9</code>, <code>B10*C10</code>).</li>
+                <li>Verso destra: cambiano le <strong>lettere di colonna</strong> (<code>C8*D8</code>).</li>
+              </ul>
+            </div>
+            <div class="panel green">
+              <h3>📌 Riferimento Assoluto (<code>=$B$4</code>)</h3>
+              <p>Il simbolo <code>$</code> <strong>blocca</strong> colonna e riga durante la copia:</p>
+              <ul>
+                <li>Premi <span class="key">F4</span> dopo aver cliccato la cella per aggiungere <code>$</code> in un istante.</li>
+                <li>Perfetto per aliquote IVA, percentuali di spese accessorie, listini fissi.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <h3>🧪 Simulatore "Trascina la Formula!" — Spese accessorie <code>3,25%</code> in <code>B4</code> (Clippy Cloud p. 231)</h3>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="w95-btn active" id="btnRefRel" onclick="setRefMode('rel')">❌ Senza $ (Relativo)</button>
+                <button type="button" class="w95-btn green-primary" id="btnRefAbs" onclick="setRefMode('abs')">✅ Con $B$4 (Assoluto)</button>
+              </div>
+            </div>
+            <table class="sheet-table" id="refSimTable"></table>
+            <p id="refSimNote" style="font-size:0.8rem;font-weight:700;"></p>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 8: FORMATTAZIONE & TRAPPOLA DEL % ══════════ -->
+        <section class="slide" data-title="Formattazione e Trappola del %" aria-label="Slide 8: Formattazione">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 1 · Presentazione Dati</span>
+              <h2 class="slide-title">Formattazione Professionale &amp; La Trappola del <code>%</code></h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 213, 228–229, 251</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel green">
+              <h3>🎨 Regole di stile per una tabella aziendale</h3>
+              <ul>
+                <li><strong>Titolo:</strong> centrato, carattere e altezza riga maggiori.</li>
+                <li><strong>Intestazioni di colonna:</strong> centrate, <strong>grassetto</strong>, sfondo distinto.</li>
+                <li><strong>Intestazioni di riga:</strong> allineate a sinistra, grassetto.</li>
+                <li><strong>Dati numerici:</strong> separatore delle migliaia, decimali coerenti.</li>
+                <li><strong>Totali:</strong> grassetto, formato <strong>Valuta (€)</strong>, sfondo come intestazioni.</li>
+              </ul>
+              <p>Strumenti rapidi: <code>Copia formato</code>, <code>Unisci celle</code> (mantiene solo la 1ª cella; per annullare → <em>Dividi</em>), <code>Rotazione del testo</code>.</p>
+            </div>
+            <div class="panel warn">
+              <h3>⚠️ La Trappola del Formato Percentuale (<code>%</code>)</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Cosa digiti</th><th>Azione</th><th>Valore reale</th><th>Cosa vedi</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">12%</td><td>Digiti subito con <code>%</code></td><td class="num">0,12</td><td class="ok-cell">12%</td></tr>
+                  <tr><td class="num">12</td><td>Applichi dopo il tasto <code>%</code></td><td class="num">12</td><td class="err-cell">1200%</td></tr>
+                </tbody>
+              </table>
+              <p><strong>Perché?</strong> Fogli Google moltiplica il numero per 100 per mostrare il simbolo <code>%</code> senza cambiare il valore reale sottostante!</p>
+              <p><strong>Nota decimali:</strong> nascondere decimali (es. da 3 a 2) <em>non</em> modifica il valore usato nei calcoli.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>🚦 Formattazione Condizionale (<code>Formato → Formattazione condizionale</code>)</h3>
+            <p>Colora automaticamente le celle in base a una regola: es. <em>"se il saldo è minore di 0 → sfondo rosso"</em>, oppure <em>"se lo sconto è &gt; 15% → testo verde grassetto"</em>. Si rimuove con <code>Formato → Cancella formattazione</code>.</p>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 9: FUNZIONI & ERRORI # ══════════ -->
+        <section class="slide" data-title="Funzioni, Formule 3D ed Errori #" aria-label="Slide 9: Funzioni ed Errori">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 2 · Libreria Funzioni</span>
+              <h2 class="slide-title">Funzioni Principali, Formule 3D &amp; Messaggi d'Errore <code>#</code></h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 242–250</span>
+          </div>
+
+          <table class="sheet-table">
+            <thead>
+              <tr><th>Categoria</th><th>Fogli Google (EN)</th><th>Equivalente IT</th><th>Cosa fa</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Matematica</td><td class="fx">=SUM(B2:B10)</td><td>SOMMA</td><td>Somma tutti i numeri dell'intervallo.</td></tr>
+              <tr><td>Matematica</td><td class="fx">=ROUND(B2;2)</td><td>ARROTONDA</td><td>Arrotonda ai decimali scelti. <strong>Per le <code>%</code> usa <code>;4</code></strong> per 2 decimali visibili!</td></tr>
+              <tr><td>Condizionale</td><td class="fx">=SUMIF(A:A;"Nord";B:B)</td><td>SOMMA.SE</td><td>Somma solo le righe che soddisfano 1 criterio (più criteri: <code>SUMIFS</code>).</td></tr>
+              <tr><td>Condizionale</td><td class="fx">=COUNTIF(C:C;"&gt;100")</td><td>CONTA.SE</td><td>Conta quante celle soddisfano 1 criterio (più criteri: <code>COUNTIFS</code>).</td></tr>
+              <tr><td>Statistica</td><td class="fx">=AVERAGE(B2:B10)</td><td>MEDIA</td><td>Media aritmetica dei valori numerici (<code>AVERAGEIF</code> con criterio).</td></tr>
+              <tr><td>Statistica</td><td class="fx">=MIN(...) / =MAX(...)</td><td>MIN / MAX</td><td>Trova il valore più piccolo / più grande.</td></tr>
+              <tr><td>Statistica</td><td class="fx">=COUNT / =COUNTA</td><td>CONTA.NUMERI / VALORI</td><td><code>COUNT</code> conta solo numeri/date; <code>COUNTA</code> tutte le celle non vuote.</td></tr>
+              <tr><td>Testo</td><td class="fx">=UPPER / =PROPER</td><td>MAIUSC / MAIUSC.INIZ</td><td>Tutto maiuscolo / iniziale di ogni parola maiuscola.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="grid-2">
+            <div class="panel green">
+              <h3>🧊 Formule 3D (Consolidamento su più fogli)</h3>
+              <p>Sommano celle con la stessa struttura distribuite su schede diverse:</p>
+              <p class="fx" style="padding:4px 8px;">=SUM(Foglio1!D3;Foglio2!D3;Foglio3!D3)</p>
+              <p style="font-size:0.78rem;">Se il nome del foglio ha spazi o simboli usa gli apici: <code>'1^settimana'!B11</code>.</p>
+            </div>
+            <div class="panel err">
+              <h3>🚨 Codici di errore più frequenti</h3>
+              <ul>
+                <li><code>#VALUE!</code> tipo di dato errato (es. sommare testo).</li>
+                <li><code>#DIV/0!</code> divisione per zero o per cella vuota.</li>
+                <li><code>#NAME?</code> nome funzione scritto male o senza virgolette.</li>
+                <li><code>#REF!</code> riferimento a una cella o riga eliminata.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 10: LOGICHE & FATTURA ══════════ -->
+        <section class="slide" data-title="Funzioni Logiche e Logica della Fattura" aria-label="Slide 10: Logiche e Fattura">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 2 + UdA 3 · Commerciale</span>
+              <h2 class="slide-title">Funzioni Logiche (<code>IF</code>, <code>AND</code>, <code>OR</code>) &amp; Logica della Fattura</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 251–253, 270–276</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>🧠 Prendere decisioni con le funzioni logiche</h3>
+              <ul>
+                <li><strong>Operatori di confronto:</strong> <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>&lt;&gt;</code> (diverso).</li>
+                <li><strong>SE (<code>IF</code>):</strong><br><span class="fx">=IF(B3&gt;180;"Sconto";"Standard")</span><br><span style="font-size:0.78rem;">Per lasciare la cella vuota usa <code>""</code> (stringa nulla).</span></li>
+                <li><strong>SE + E (<code>IF(AND(...))</code>):</strong> vero solo se <em>tutte</em> le condizioni sono vere.</li>
+                <li><strong>SE + O (<code>IF(OR(...))</code>):</strong> vero se <em>almeno una</em> condizione è vera.</li>
+              </ul>
+              <h3 style="margin-top:4px;">📋 Convalida dati &amp; Intervalli denominati</h3>
+              <p><code>Dati → Convalida dei dati</code> crea menu a discesa (es. aliquote IVA <code>4%,10%,22%</code>) evitando errori di battitura! Con <code>Dati → Intervalli denominati</code> dai un nome leggibile a una zona.</p>
+            </div>
+
+            <div class="panel green">
+              <h3>🧾 Schema della Fattura Commerciale (D.P.R. 633/72)</h3>
+              <div class="invoice-flow">
+                <div class="inv-row"><span><strong>Importo merci</strong> (Prezzo × Quantità)</span><span class="fx">=A18*E18</span></div>
+                <div class="inv-row"><span>− Sconti incondizionati</span><span class="fx">=ROUND(G32*F33;2)</span></div>
+                <div class="inv-row sub"><span>= Importo netto delle merci</span><span></span></div>
+                <div class="inv-row"><span>+ Spese accessorie non documentate</span><span style="font-size:0.74rem;">(trasporto venditore, imballo)</span></div>
+                <div class="inv-row sub"><span>= TOTALE BASE IMPONIBILE</span><span class="fx">=G36+G37</span></div>
+                <div class="inv-row"><span>+ IVA (4% · 10% · 22% sull'imponibile)</span><span class="fx">=ROUND(B39*A39;2)</span></div>
+                <div class="inv-row"><span>+ Spese escluse / esenti (art. 15 / art. 10)</span><span style="font-size:0.74rem;">(vettore, bolli, interessi)</span></div>
+                <div class="inv-row total"><span>= TOTALE FATTURA</span><span>=SUM(...)</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 11: GRAFICI, FOGLI & STAMPA ══════════ -->
+        <section class="slide" data-title="Grafici, Gestione Fogli e Stampa" aria-label="Slide 11: Grafici e Stampa">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">UdA 2 + UdA 3 · Output</span>
+              <h2 class="slide-title">Grafici Aziendali, Gestione Fogli &amp; Stampa A4</h2>
+            </div>
+            <span class="slide-ref">Clippy Cloud · pp. 219, 254–255, 270–272</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="panel green">
+              <h3>📊 Colonne / Barre</h3>
+              <p>Ideale per <strong>confrontare valori</strong> tra più categorie o serie (es. fatturato di diverse filiali).</p>
+            </div>
+            <div class="panel">
+              <h3>📈 Linee</h3>
+              <p>Ideale per mostrare <strong>andamenti e trend nel tempo</strong> (es. vendite mensili o trimestrali).</p>
+            </div>
+            <div class="panel">
+              <h3>🥧 Torta (Aerogramma)</h3>
+              <p>Per <strong>una sola serie di dati</strong>: evidenzia le proporzioni rispetto al 100% totale.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>📑 Creare &amp; Gestire i Fogli di Lavoro</h3>
+              <ul>
+                <li><strong>Grafico:</strong> seleziona i dati → <code>Inserisci → Grafico</code> → Editor (<em>Configurazione</em> + <em>Personalizza</em>).</li>
+                <li><strong>Schede in basso:</strong> <code>+</code> aggiunge, doppio clic rinomina, clic destro duplica/elimina/nasconde o copia in un altro file.</li>
+                <li><strong>Protezione:</strong> <code>Dati → Fogli e intervalli protetti</code> (blocca foglio o intervalli; <em>nota Clippy Cloud p. 271:</em> non esiste password e non si può bloccare solo la formattazione).</li>
+                <li><strong>Modelli:</strong> <code>File → Nuovo → Da modello</code> (Galleria modelli).</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>🖨️ Stampa Professionale (<code>File → Stampa</code>)</h3>
+              <ul>
+                <li><strong>Orientamento:</strong> <code>Orizzontale</code> (tabelle larghe) o <code>Verticale</code>.</li>
+                <li><strong>Scala:</strong> adatta il foglio alla larghezza o a 1 pagina.</li>
+                <li><strong>Margini e allineamento:</strong> centratura orizzontale e verticale nella pagina.</li>
+                <li><strong>Mostra griglia:</strong> utile quando si stampano le formule per correzione.</li>
+                <li><strong>Intestazione e piè di pagina:</strong> inserisci nome file, nome foglio, data corrente e <em>Campi personalizzati</em> (Nome, Classe).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SLIDE 12: QUIZ FINALE LIM ══════════ -->
+        <section class="slide" data-title="Checkpoint Finale LIM (Quiz)" aria-label="Slide 12: Quiz Finale">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Verifica Rapida LIM</span>
+              <h2 class="slide-title">Checkpoint Finale: 6 Domande per la 3ª Commerciale</h2>
+            </div>
+            <span class="slide-ref">Punteggio Live</span>
+          </div>
+
+          <div class="panel green" style="flex:1;justify-content:space-between;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong id="quizProgress" style="color:var(--green-deep);font-family:var(--font-mono);">Domanda 1 / 6</strong>
+                <strong id="quizScore" style="color:var(--title-a);font-family:var(--font-mono);">Punteggio: 0 / 6</strong>
+              </div>
+              <h3 id="quizQuestion" style="font-size:1.1rem;color:#0F1712;border:none;margin-bottom:8px;"></h3>
+              <div id="quizOptions" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </div>
+            <div id="quizFeedback" class="panel" style="display:none;margin-top:8px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+              <button type="button" class="w95-btn" onclick="resetQuiz()">🔄 Ricomincia Quiz</button>
+              <button type="button" class="w95-btn green-primary" id="quizNextBtn" onclick="nextQuiz()" disabled>Prossima Domanda ▶</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Barra di stato interna Win95 -->
+      <div class="statusbar">
+        <div class="status-pane grow" id="statusText">Pronto · Lezione 1: Teoria Fogli Google (Modulo B.4 — Clippy Cloud)</div>
+        <div class="status-pane" id="statusClass">3ª Commerciale</div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Taskbar Windows 95 -->
+  <footer class="taskbar" role="navigation" aria-label="Controlli presentazione">
+    <button type="button" class="w95-btn" id="startBtn" onclick="toggleStartMenu()" aria-expanded="false" aria-controls="startMenu">
+      <span aria-hidden="true">🪟</span> <strong>Start</strong>
+    </button>
+    <div class="taskbar-sep" aria-hidden="true"></div>
+    <div class="taskbar-nav">
+      <button type="button" class="w95-btn" id="prevBtn" onclick="prevSlide()">◀ Indietro</button>
+      <span class="slide-counter" id="slideCounter">1 / 12</span>
+      <button type="button" class="w95-btn green-primary" id="nextBtn" onclick="nextSlide()">Avanti ▶</button>
+      <div class="taskbar-sep" aria-hidden="true"></div>
+      <button type="button" class="w95-btn" id="laserBtn" onclick="toggleLaser()" title="Puntatore laser (L)">🔴 Laser</button>
+      <button type="button" class="w95-btn" id="drawBtn" onclick="toggleLimDraw()" title="Penna lavagna LIM">✏️ Penna</button>
+      <button type="button" class="w95-btn" onclick="toggleFullscreen()" title="Schermo intero (F)">⛶ Full</button>
+      <a href="/#3l-relazioni-internazionali" class="w95-btn" id="backLink">← Classe</a>
+    </div>
+    <div class="tray" aria-label="Orologio">
+      <span aria-hidden="true">🔊</span>
+      <span id="trayClock">--:--</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const winTitle = document.getElementById('winTitle');
+  const slideCounter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const statusText = document.getElementById('statusText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const startMenu = document.getElementById('startMenu');
+  const startBtn = document.getElementById('startBtn');
+  const startList = document.getElementById('startList');
+
+  // Costruzione menu Start
+  slides.forEach((s, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'start-item';
+    btn.innerHTML = `<span class="num">${idx + 1}.</span><span>${s.dataset.title || ('Slide ' + (idx + 1))}</span>`;
+    btn.addEventListener('click', () => {
+      goSlide(idx);
+      closeStartMenu();
+    });
+    startList.appendChild(btn);
+  });
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    const title = slides[current].dataset.title || '';
+    winTitle.textContent = `Fogli Google - [Slide ${current + 1}: ${title}] — 3ª Superiore Commerciale`;
+    slideCounter.textContent = `${current + 1} / ${total}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    statusText.textContent = `Slide ${current + 1} di ${total} · ${title} (Modulo B.4 — Clippy Cloud)`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    Array.from(startList.children).forEach((el, i) => el.classList.toggle('current', i === current));
+    slides[current].scrollTop = 0;
+  }
+
+  window.goSlide = function(idx) {
+    current = Math.max(0, Math.min(total - 1, idx));
+    updateUI();
+  };
+  window.nextSlide = function() { if (current < total - 1) { current++; updateUI(); } };
+  window.prevSlide = function() { if (current > 0) { current--; updateUI(); } };
+
+  function closeStartMenu() {
+    startMenu.classList.remove('open');
+    startBtn.classList.remove('active');
+    startBtn.setAttribute('aria-expanded', 'false');
+  }
+  window.toggleStartMenu = function() {
+    const willOpen = !startMenu.classList.contains('open');
+    startMenu.classList.toggle('open', willOpen);
+    startBtn.classList.toggle('active', willOpen);
+    startBtn.setAttribute('aria-expanded', String(willOpen));
+  };
+
+  document.addEventListener('click', (e) => {
+    if (startMenu.classList.contains('open') && !startMenu.contains(e.target) && !startBtn.contains(e.target)) {
+      closeStartMenu();
+    }
+  });
+
+  // Tastiera
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) {
+      e.preventDefault();
+      nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      prevSlide();
+    } else if (e.key === 'Home') {
+      goSlide(0);
+    } else if (e.key === 'End') {
+      goSlide(total - 1);
+    } else if (e.key === 'l' || e.key === 'L') {
+      toggleLaser();
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    } else if (e.key === 'Escape') {
+      closeStartMenu();
+      if (limActive) toggleLimDraw();
+    }
+  });
+
+  // Orologio tray
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('trayClock').textContent = `${hh}:${mm}`;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Fullscreen
+  window.toggleFullscreen = function() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  // Laser LIM
+  const laserDot = document.getElementById('laser-dot');
+  const laserBtn = document.getElementById('laserBtn');
+  let laserOn = false;
+  window.toggleLaser = function() {
+    laserOn = !laserOn;
+    document.body.classList.toggle('laser-on', laserOn);
+    laserBtn.classList.toggle('active', laserOn);
+  };
+  window.addEventListener('pointermove', (e) => {
+    if (laserOn) {
+      laserDot.style.left = e.clientX + 'px';
+      laserDot.style.top = e.clientY + 'px';
+    }
+  });
+
+  // Lavagna Penna LIM
+  const limCanvas = document.getElementById('limCanvas');
+  const limCtx = limCanvas.getContext('2d');
+  const limToolbar = document.getElementById('limToolbar');
+  const drawBtn = document.getElementById('drawBtn');
+  let limActive = false;
+  let limTool = 'pen';
+  let limColor = '#DC2626';
+  let isDrawing = false;
+  let passThrough = false;
+  let history = [];
+  let stroke = [];
+
+  function resizeCanvas() {
+    limCanvas.width = window.innerWidth;
+    limCanvas.height = window.innerHeight;
+    redraw();
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  window.toggleLimDraw = function() {
+    limActive = !limActive;
+    limCanvas.classList.toggle('active', limActive);
+    limToolbar.classList.toggle('show', limActive);
+    drawBtn.classList.toggle('active', limActive);
+    if (!limActive) {
+      passThrough = false;
+      limCanvas.classList.remove('pass-through');
+    }
+  };
+  window.setLimTool = function(t) {
+    limTool = t;
+    ['toolPen', 'toolHigh', 'toolEraser'].forEach(id => document.getElementById(id).classList.remove('active'));
+    if (t === 'pen') document.getElementById('toolPen').classList.add('active');
+    if (t === 'highlighter') document.getElementById('toolHigh').classList.add('active');
+    if (t === 'eraser') document.getElementById('toolEraser').classList.add('active');
+  };
+  window.setLimColor = function(col, el) {
+    limColor = col;
+    document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+    if (el) el.classList.add('active');
+  };
+  window.togglePassThrough = function() {
+    passThrough = !passThrough;
+    limCanvas.classList.toggle('pass-through', passThrough);
+    document.getElementById('toolPass').classList.toggle('active', passThrough);
+  };
+  function drawSeg(a, b) {
+    limCtx.save();
+    limCtx.lineCap = 'round';
+    limCtx.lineJoin = 'round';
+    if (b.tool === 'eraser') {
+      limCtx.globalCompositeOperation = 'destination-out';
+      limCtx.lineWidth = 24;
+    } else if (b.tool === 'highlighter') {
+      limCtx.globalCompositeOperation = 'source-over';
+      limCtx.strokeStyle = b.color + '55';
+      limCtx.lineWidth = 18;
+    } else {
+      limCtx.globalCompositeOperation = 'source-over';
+      limCtx.strokeStyle = b.color;
+      limCtx.lineWidth = 4;
+    }
+    limCtx.beginPath();
+    limCtx.moveTo(a.x, a.y);
+    limCtx.lineTo(b.x, b.y);
+    limCtx.stroke();
+    limCtx.restore();
+  }
+  function redraw() {
+    limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+    for (const s of history) for (let i = 1; i < s.length; i++) drawSeg(s[i - 1], s[i]);
+  }
+  window.undoLimDraw = function() { history.pop(); redraw(); };
+  window.clearLimCanvas = function() { history = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); };
+
+  limCanvas.addEventListener('pointerdown', (e) => {
+    if (!limActive || passThrough) return;
+    isDrawing = true;
+    const pt = { x: e.clientX, y: e.clientY, tool: limTool, color: limColor };
+    stroke = [pt];
+    limCanvas.setPointerCapture?.(e.pointerId);
+  });
+  limCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    const pt = { x: e.clientX, y: e.clientY, tool: limTool, color: limColor };
+    drawSeg(stroke[stroke.length - 1], pt);
+    stroke.push(pt);
+  });
+  window.addEventListener('pointerup', () => {
+    if (isDrawing) { isDrawing = false; if (stroke.length > 1) history.push(stroke); stroke = []; }
+  });
+
+  // Drag toolbar LIM
+  const dragHandle = document.querySelector('.lim-drag-handle');
+  let draggingTb = false, sx = 0, sy = 0, il = 0, it = 0;
+  dragHandle.addEventListener('pointerdown', (e) => {
+    draggingTb = true;
+    const r = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none';
+    limToolbar.style.left = r.left + 'px';
+    limToolbar.style.top = r.top + 'px';
+    limToolbar.style.bottom = 'auto';
+    sx = e.clientX; sy = e.clientY; il = r.left; it = r.top;
+    dragHandle.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!draggingTb) return;
+    limToolbar.style.left = Math.max(8, Math.min(window.innerWidth - limToolbar.offsetWidth - 8, il + e.clientX - sx)) + 'px';
+    limToolbar.style.top = Math.max(8, Math.min(window.innerHeight - limToolbar.offsetHeight - 8, it + e.clientY - sy)) + 'px';
+  });
+  window.addEventListener('pointerup', () => { draggingTb = false; });
+
+  // ── SLIDE 3: ESPLORATORE INTERFACCIA ──
+  const uiData = {
+    1: { t: "1. Home di Fogli", d: "Riporta alla pagina principale di Fogli Google, dove trovi tutti i file recenti e la <strong>Galleria modelli</strong> (Fattura, Budget mensile, Inventario)." },
+    2: { t: "2. Nome del documento", d: "Permette di rinominare il file in qualsiasi momento. Clicca sul testo in alto a sinistra e scrivi un nome chiaro e aziendale." },
+    3: { t: "3. Pulsante Condividi", d: "Imposta i permessi di condivisione per singoli utenti o gruppi: <strong>Visualizzatore</strong>, <strong>Commentatore</strong> o <strong>Editor</strong>." },
+    4: { t: "4. Barra dei menu & strumenti", d: "Contiene comandi completi (<code>File, Modifica, Visualizza, Inserisci, Formato, Dati…</code>) e le icone rapide (Valuta, %, Decimali, Bordi, Funzioni Σ, Grafico)." },
+    5: { t: "5. Casella del nome", d: "Mostra l'indirizzo della cella attiva (es. <code>C2</code>). Si usa anche per selezionare o creare <strong>intervalli denominati</strong>." },
+    6: { t: "6. Barra della formula (fx)", d: "Visualizza il <strong>contenuto reale</strong> della cella attiva (la formula <code>=A2*B2</code>), mentre nella griglia vedi il risultato (<code>50,00</code>)." },
+    7: { t: "7. Intestazioni di colonna e riga", d: "Le colonne sono identificate da <strong>lettere (A, B, C…)</strong> e le righe da <strong>numeri (1, 2, 3…)</strong>. Servono per selezionare, ridimensionare o nascondere intere righe/colonne." },
+    8: { t: "8. Cella attiva", d: "È la cella selezionata (bordo evidenziato) pronta a ricevere testo, numeri o formule. Ha un indirizzo univoco (es. <code>C2</code>)." },
+    9: { t: "9. Schede dei fogli e pulsante +", d: "Un file può contenere più fogli (es. <em>Foglio1</em>, <em>Riepilogo</em>). Con <strong>+</strong> crei un nuovo foglio; con doppio clic lo rinomini." },
+    10: { t: "10. Esplora / Suggerimenti", d: "Analizza automaticamente i dati selezionati e propone statistiche rapide, formule e grafici consigliati." }
+  };
+  window.showUiInfo = function(id, btn) {
+    const info = uiData[id];
+    if (!info) return;
+    document.getElementById('uiInfoTitle').textContent = info.t;
+    document.getElementById('uiInfoDesc').innerHTML = info.d;
+    document.querySelectorAll('.sheets-mock .hotspot').forEach(h => h.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  };
+
+  // ── SLIDE 6: PRECEDENZA OPERATORI ──
+  window.setPrecedence = function(withParens) {
+    document.getElementById('btnPrecNo').classList.toggle('active', !withParens);
+    document.getElementById('btnPrecYes').classList.toggle('active', withParens);
+    const out = document.getElementById('precOutput');
+    if (withParens) {
+      out.innerHTML = `<div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;color:var(--green-deep);">=10*(5+3) → prima le parentesi (8), poi ×10</div><div style="font-size:1.55rem;font-weight:900;color:var(--title-a);margin-top:4px;">Risultato = 80</div>`;
+    } else {
+      out.innerHTML = `<div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;color:var(--green-deep);">=10*5+3 → prima la moltiplicazione (50), poi +3</div><div style="font-size:1.55rem;font-weight:900;color:var(--title-a);margin-top:4px;">Risultato = 53</div>`;
+    }
+  };
+
+  // ── SLIDE 7: SIMULATORE RIFERIMENTI $ ──
+  window.setRefMode = function(mode) {
+    const isAbs = mode === 'abs';
+    document.getElementById('btnRefRel').classList.toggle('active', !isAbs);
+    document.getElementById('btnRefAbs').classList.toggle('active', isAbs);
+    const rows = [
+      { r: 8, item: "Merce A", cost: "1.000,00 €", relF: "=D8*B4", relV: "32,50 €", relOk: true, absF: "=D8*$B$4", absV: "32,50 €" },
+      { r: 9, item: "Merce B", cost: "2.000,00 €", relF: "=D9*B5", relV: "0,00 € (B5 vuota!)", relOk: false, absF: "=D9*$B$4", absV: "65,00 €" },
+      { r: 10, item: "Merce C", cost: "500,00 €", relF: "=D10*B6", relV: "#VALUE! (B6 è testo!)", relOk: false, absF: "=D10*$B$4", absV: "16,25 €" }
+    ];
+    let html = `<thead><tr><th>Riga</th><th>Articolo</th><th>Costo d'origine (D)</th><th>Formula copiata</th><th>Spese accessorie (3,25% in B4)</th></tr></thead><tbody>`;
+    rows.forEach(row => {
+      const f = isAbs ? row.absF : row.relF;
+      const v = isAbs ? row.absV : row.relV;
+      const cls = isAbs || row.relOk ? 'ok-cell' : 'err-cell';
+      html += `<tr><td class="row-hdr">${row.r}</td><td>${row.item}</td><td class="num">${row.cost}</td><td class="fx">${f}</td><td class="${cls}">${v}</td></tr>`;
+    });
+    html += `</tbody>`;
+    document.getElementById('refSimTable').innerHTML = html;
+    document.getElementById('refSimNote').textContent = isAbs
+      ? "✅ Con $B$4 la cella della percentuale resta bloccata su tutte le righe: ogni spesa è calcolata correttamente al 3,25%."
+      : "❌ Senza $ il riferimento scende da B4 a B5 e B6: dalla seconda riga in poi il risultato è completamente sbagliato!";
+  };
+  setRefMode('rel');
+
+  // ── SLIDE 12: QUIZ FINALE ──
+  const quizData = [
+    {
+      q: "Perché scrivere «Kg 20» in una sola cella impedisce di fare una somma?",
+      opts: ["Perché Fogli Google non supporta i chilogrammi", "Perché diventa un'etichetta di testo (non calcolabile)", "Perché serve il simbolo $ davanti a Kg", "Perché i numeri vanno sempre allineati a sinistra"],
+      a: 1,
+      exp: "Mescolare testo e numero trasforma la cella in un'etichetta di testo: per calcolare occorre inserire un solo dato per cella (numero separato dall'unità)."
+    },
+    {
+      q: "Nella cella è già presente il numero 12. Se premi poi il pulsante formato Percentuale (%), cosa appare?",
+      opts: ["12%", "0,12%", "1200%", "#VALUE!"],
+      a: 2,
+      exp: "Per preservare il valore reale 12, Fogli Google lo moltiplica per 100 visualizzando 1200%. Per ottenere 12% bisogna digitare 12% direttamente (valore 0,12)."
+    },
+    {
+      q: "Quale tasto rapido trasforma un riferimento relativo (B4) in assoluto ($B$4)?",
+      opts: ["F2", "F4", "Ctrl + S", "Alt + Invio"],
+      a: 1,
+      exp: "Premendo F4 sul riferimento di cella nella barra della formula vengono inseriti automaticamente i simboli $ per bloccare colonna e riga."
+    },
+    {
+      q: "Qual è la differenza tra COUNT (CONTA.NUMERI) e COUNTA (CONTA.VALORI)?",
+      opts: ["Nessuna, sono identiche", "COUNT conta solo celle con numeri/date; COUNTA tutte le celle non vuote", "COUNTA somma i valori mentre COUNT fa la media", "COUNT funziona solo su più fogli (3D)"],
+      a: 1,
+      exp: "COUNT ignora il testo e conta solo valori numerici e date; COUNTA conta qualsiasi cella non vuota (testo, numeri, formule)."
+    },
+    {
+      q: "Se vuoi verificare due condizioni che devono essere ENTRAMBE vere dentro un IF, quale funzione annidi?",
+      opts: ["OR", "AND", "SUMIF", "ROUND"],
+      a: 1,
+      exp: "IF(AND(cond1; cond2); vero; falso) restituisce il risultato vero solo quando entrambe le condizioni sono soddisfatte."
+    },
+    {
+      q: "Quale grafico è più adatto per rappresentare le quote percentuali di UNA sola serie rispetto al totale?",
+      opts: ["Grafico a torta (aerogramma)", "Grafico a linee con 5 serie", "Solo una tabella senza grafico", "Diagramma di Gantt"],
+      a: 0,
+      exp: "Il grafico a torta mostra chiaramente la ripartizione in fette rispetto al totale (100%) per un'unica serie di dati."
+    }
+  ];
+
+  let qIdx = 0, score = 0, answered = false;
+
+  function renderQuiz() {
+    const item = quizData[qIdx];
+    answered = false;
+    document.getElementById('quizProgress').textContent = `Domanda ${qIdx + 1} / ${quizData.length}`;
+    document.getElementById('quizScore').textContent = `Punteggio: ${score} / ${quizData.length}`;
+    document.getElementById('quizQuestion').textContent = item.q;
+    const fb = document.getElementById('quizFeedback');
+    fb.style.display = 'none';
+    fb.innerHTML = '';
+    const nextB = document.getElementById('quizNextBtn');
+    nextB.disabled = true;
+    nextB.textContent = qIdx === quizData.length - 1 ? 'Termina Quiz ✅' : 'Prossima Domanda ▶';
+
+    const box = document.getElementById('quizOptions');
+    box.innerHTML = '';
+    item.opts.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w95-btn quiz-opt';
+      b.textContent = `${String.fromCharCode(65 + i)}. ${txt}`;
+      b.onclick = () => pickAnswer(i, b);
+      box.appendChild(b);
+    });
+  }
+
+  function pickAnswer(i, btn) {
+    if (answered) return;
+    answered = true;
+    const item = quizData[qIdx];
+    const buttons = Array.from(document.querySelectorAll('#quizOptions .quiz-opt'));
+    buttons.forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === item.a) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quizFeedback');
+    if (i === item.a) {
+      score++;
+      fb.className = 'panel ok';
+      fb.innerHTML = `<strong>✅ Corretto!</strong> ${item.exp}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'panel err';
+      fb.innerHTML = `<strong>❌ Non esatto.</strong> ${item.exp}`;
+    }
+    fb.style.display = 'flex';
+    document.getElementById('quizScore').textContent = `Punteggio: ${score} / ${quizData.length}`;
+    document.getElementById('quizNextBtn').disabled = false;
+  }
+
+  window.nextQuiz = function() {
+    if (qIdx < quizData.length - 1) {
+      qIdx++;
+      renderQuiz();
+    } else {
+      const fb = document.getElementById('quizFeedback');
+      fb.className = 'panel green';
+      fb.style.display = 'flex';
+      fb.innerHTML = `<strong>🏁 Quiz completato!</strong> Punteggio finale della classe: <strong>${score} / ${quizData.length}</strong>. Pronti per il laboratorio pratico al PC!`;
+      document.getElementById('quizNextBtn').disabled = true;
+    }
+  };
+  window.resetQuiz = function() { qIdx = 0; score = 0; renderQuiz(); };
+  renderQuiz();
+
+  // Gestione dinamica ?classe=
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const sc = document.getElementById('statusClass');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; sc.textContent = '3°L RIM'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; sc.textContent = '2H AFM'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; sc.textContent = '2G AFM'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
