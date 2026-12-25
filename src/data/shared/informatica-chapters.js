@@ -180,6 +180,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "🧪 Laboratorio 4: Fogli Google al PC — Gestione Fogli, Convalida Dati, Protezione & Modelli di Fattura",
         "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Fattura semplice con convalida IVA, SE/ARROTONDA e protezione con eccezioni), Esercizio 2 (Fattura multi-aliquota con SOMMA.SE, riparto spese e rate), Esercizio 3 (Vendite regionali con foglio Origine_Dati nascosto e nomi Nord/Centro/Sud), Esercizio 4 (Corsi lingua con ordinamento a 4 livelli e SOMMA.PIÙ.SE) e guida consegna su Google Classroom.",
         "url": `/informatica/fogli/laboratorio-4-fogli-google.html?classe=${classe}`
+      },
+      {
+        "title": "📊 Lezione 5: Teoria LIM — Fogli Google (Ricerca CERCA.VERT/INDICE/CERCA.X, Riferimenti Misti, Formati & Tabelle Pivot)",
+        "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 viola con toggle rapido al verde, senza laser): riferimenti misti ($A1/A$1) con simulatore matrice, CERCA.VERT con screenshot reale, CERCA.ORIZZ, INDICE+CONFRONTA e CERCA.X con simulatore listino, formati Numero/Valuta/Contabilità e stili cella, grafici avanzati (legenda, etichette, combinati), Tabelle Pivot con screenshot reale e ponte al Lab 5.",
+        "url": `/informatica/fogli/lezione-5-fogli-google-ricerca-pivot.html?classe=${classe}`
       }
     ]
   };

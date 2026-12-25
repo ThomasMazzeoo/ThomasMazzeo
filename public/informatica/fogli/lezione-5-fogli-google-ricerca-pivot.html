@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="purple">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lezione 5: Fogli Google — Ricerca Dati, Riferimenti Misti, Formati &amp; Tabelle Pivot</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     RETRO WINDOWS 95 — PURPLE EDITION (con toggle Verde Win95)
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --desk-bg: #4A1D6B;
+    --desk-bg-dark: #2E0F47;
+    --desk-rad: #6B2D96;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #4C1D95;
+    --title-b: #8B5CF6;
+    --accent-deep: #3B0764;
+    --accent-soft: #EDE9FE;
+    --accent-pale: #F5F3FF;
+    --code-bg: #F3E8FF;
+    --code-bd: #C084FC;
+    --code-ink: #3B0764;
+    --btn-hi: #C4B5FD;
+    --btn-dark: #2E1065;
+    --btn-shadow: #3B0764;
+    --slide-top: #F8F5FF;
+    --banner-grad: linear-gradient(135deg, #2E1065 0%, #5B21B6 52%, #7C3AED 100%);
+    --start-grad: linear-gradient(180deg, #2E1065 0%, #7C3AED 100%);
+    --ink: #120F1A;
+    --muted: #453F52;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --err-bg: #FDE8E8;
+    --err-bd: #A80000;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  html[data-theme="green"] {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --desk-rad: #0C835E;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --accent-deep: #0B4D2C;
+    --accent-soft: #DCEFE4;
+    --accent-pale: #EDF7F1;
+    --code-bg: #E8F2EC;
+    --code-bd: #9EC4AF;
+    --code-ink: #073D24;
+    --btn-hi: #4DD08E;
+    --btn-dark: #032615;
+    --btn-shadow: #053A21;
+    --slide-top: #F6FBF8;
+    --banner-grad: linear-gradient(135deg, #073B23 0%, #0A5C36 52%, #198754 100%);
+    --start-grad: linear-gradient(180deg, #073B23 0%, #198754 100%);
+    --ink: #0F1712;
+    --muted: #3A473F;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: clamp(16px, 1.12vw, 21px);
+    line-height: 1.4;
+    color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 30% 15%, var(--desk-rad) 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    user-select: none;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide { transition: none !important; transform: none !important; }
+    .progress-fill { transition: none !important; }
+  }
+
+  #limCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 2500; pointer-events: none; display: none; touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .w95-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; color: var(--ink);
+    background: var(--win-face); padding: 4px 11px;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .w95-btn:active, .w95-btn.active {
+    border-top-color: var(--win-dark); border-left-color: var(--win-dark);
+    border-right-color: var(--win-light); border-bottom-color: var(--win-light);
+    box-shadow: inset 1px 1px 0 var(--win-shadow);
+    background: var(--accent-soft); padding: 5px 10px 3px 12px;
+  }
+  .w95-btn.accent-primary {
+    background: var(--title-a); color: #FFFFFF;
+    border-top-color: var(--btn-hi); border-left-color: var(--btn-hi);
+    border-right-color: var(--btn-dark); border-bottom-color: var(--btn-dark);
+    box-shadow: inset -1px -1px 0 var(--btn-shadow);
+  }
+  .w95-btn:disabled { color: #666; cursor: not-allowed; text-shadow: 1px 1px 0 #fff; }
+  .theme-toggle-btn { font-size: 0.72rem; padding: 2px 9px; margin-left: 6px; }
+
+  .desktop { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+  .stage-area {
+    flex: 1; min-height: 0; position: relative;
+    padding: clamp(8px, 1.3vh, 16px) clamp(10px, 1.6vw, 24px);
+    display: flex; align-items: stretch; justify-content: center;
+  }
+  .main-window {
+    flex: 1; max-width: 1460px; min-height: 0;
+    display: flex; flex-direction: column; padding: 3px;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+  }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF; padding: 4px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 800; font-size: 0.88rem; flex-shrink: 0;
+  }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .titlebar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titlebar-controls { display: flex; gap: 3px; flex-shrink: 0; }
+  .win-ctrl {
+    width: 22px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000; font-size: 0.72rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .menubar {
+    display: flex; align-items: center; gap: 14px; padding: 2px 10px;
+    font-size: 0.76rem; background: var(--win-face);
+    border-bottom: 1px solid var(--win-shadow); flex-shrink: 0;
+  }
+  .menubar span.menu-item::first-letter { text-decoration: underline; }
+  .menubar .menu-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .menubar .menu-meta {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--accent-deep); font-weight: 700;
+  }
+  .deck { flex: 1; min-height: 0; position: relative; background: #FFFFFF; margin: 3px; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(12px, 1.8vh, 22px) clamp(16px, 2.2vw, 32px);
+    display: flex; flex-direction: column; gap: clamp(8px, 1.3vh, 14px);
+    opacity: 0; pointer-events: none; transform: translateX(18px);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--slide-top) 0%, #FFFFFF 120px);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+  .statusbar {
+    display: flex; align-items: center; gap: 4px; padding: 2px 3px 0;
+    font-size: 0.72rem; color: var(--ink); flex-shrink: 0;
+  }
+  .status-pane {
+    padding: 2px 8px; background: var(--win-face);
+    border-top: 1px solid var(--win-shadow); border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light); border-bottom: 1px solid var(--win-light);
+    white-space: nowrap;
+  }
+  .status-pane.grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .progress-track {
+    width: 150px; height: 14px; background: #FFFFFF;
+    border-top: 1px solid var(--win-shadow); border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light); border-bottom: 1px solid var(--win-light);
+    padding: 1px; flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%; width: 11.1%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.25s ease;
+  }
+
+  .slide-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    border-bottom: 2px solid var(--title-a); padding-bottom: 6px; flex-shrink: 0;
+  }
+  .slide-kicker {
+    display: inline-block; background: var(--title-a); color: #fff;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 8px; margin-bottom: 3px;
+  }
+  .slide-title { font-size: clamp(1.25rem, 1.95vw, 1.82rem); font-weight: 900; color: var(--accent-deep); line-height: 1.15; }
+  .slide-ref {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    background: var(--accent-soft); border: 1px solid var(--title-a); color: var(--accent-deep);
+    padding: 3px 8px; font-weight: 700; white-space: nowrap; align-self: center;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .grid-13-7 { display: grid; grid-template-columns: 1.32fr 0.88fr; gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .grid-5, .grid-13-7 { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow); border-bottom: 2px solid var(--win-shadow);
+    padding: 10px 13px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel.accent { background: var(--accent-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.warn { background: var(--warn-bg); border: 2px solid var(--warn-bd); }
+  .panel.err { background: var(--err-bg); border: 2px solid var(--err-bd); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 { font-size: 0.94rem; font-weight: 800; color: var(--accent-deep); border-bottom: 1px solid #C8C0D6; padding-bottom: 3px; }
+  .panel.warn h3 { color: #6E5000; border-bottom-color: #E2CE8A; }
+  .panel.err h3 { color: #7F0000; border-bottom-color: #E6B3B3; }
+  .panel p, .panel li { font-size: 0.85rem; line-height: 1.36; }
+  .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  code {
+    font-family: var(--font-mono); font-size: 0.8rem;
+    background: var(--code-bg); border: 1px solid var(--code-bd); color: var(--code-ink);
+    padding: 1px 5px; font-weight: 700;
+  }
+  .en-tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.66rem;
+    background: #FFFFFF; border: 1px solid #808080; color: var(--muted);
+    padding: 0 5px; font-weight: 700; vertical-align: middle;
+  }
+
+  .cover-banner {
+    background: var(--banner-grad); color: #FFFFFF;
+    padding: clamp(16px, 2.4vh, 26px) clamp(18px, 2.4vw, 30px);
+    border-top: 3px solid var(--btn-hi); border-left: 3px solid var(--btn-hi);
+    border-right: 3px solid var(--btn-dark); border-bottom: 3px solid var(--btn-dark);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cover-badge {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    background: #FFFFFF; color: var(--accent-deep); font-family: var(--font-mono);
+    font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border: 2px solid var(--btn-dark);
+  }
+  .cover-title { font-size: clamp(1.55rem, 2.7vw, 2.35rem); font-weight: 900; line-height: 1.1; text-shadow: 2px 2px 0 rgba(0,0,0,0.45); }
+  .cover-sub { font-size: clamp(0.92rem, 1.14vw, 1.05rem); color: #F2ECFF; max-width: 84ch; }
+
+  .step-card {
+    background: #FFFFFF; border: 2px solid var(--title-a); padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 4px; box-shadow: 3px 3px 0 #D1C4E9;
+  }
+  .step-card .step-num {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 900;
+    color: #FFFFFF; background: var(--title-a); padding: 2px 7px; align-self: flex-start;
+  }
+  .step-card strong { font-size: 0.9rem; color: var(--accent-deep); }
+  .step-card span { font-size: 0.78rem; color: var(--muted); line-height: 1.28; }
+
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; background: #FFFFFF; border: 2px solid #808080; }
+  .sheet-table th { background: var(--accent-soft); color: var(--accent-deep); font-weight: 800; border: 1px solid #9AA0A8; padding: 5px 8px; text-align: left; }
+  .sheet-table td { border: 1px solid #C6C6D0; padding: 4px 8px; vertical-align: middle; }
+  .sheet-table td.num, .sheet-table th.num { text-align: right; font-family: var(--font-mono); }
+  .sheet-table td.fx { font-family: var(--font-mono); font-size: 0.74rem; color: var(--code-ink); }
+  .sheet-table td.bad { background: #FEE2E2; color: #7F1D1D; font-weight: 700; }
+  .sheet-table td.good { background: #DCFCE7; color: #064E3B; font-weight: 700; }
+
+  .shot-wrap { background: #FFFFFF; border: 2px solid #808080; overflow: hidden; line-height: 0; text-align: center; }
+  .shot-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+  .shot-stage img { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; cursor: zoom-in; }
+  .hotspot {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--title-a); color: #FFFFFF; border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 2px #000000, 0 2px 6px rgba(0,0,0,0.45);
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1; z-index: 4;
+  }
+  .hotspot:hover, .hotspot.active { background: #DC2626; transform: translate(-50%, -50%) scale(1.18); }
+  .shot-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 0.76rem; color: var(--muted); }
+
+  .demo-readout { background: #FFFFFF; border: 2px solid var(--title-a); padding: 10px 14px; display: flex; flex-direction: column; gap: 5px; }
+  .demo-big { font-family: var(--font-mono); font-size: clamp(1.15rem, 1.6vw, 1.48rem); font-weight: 900; color: var(--title-a); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .kbd { font-family: var(--font-mono); font-size: 0.76rem; background: #FFFFFF; border: 1px solid #555; border-bottom-width: 2px; padding: 1px 6px; font-weight: 800; }
+
+  .taskbar {
+    height: 44px; background: var(--win-face); border-top: 2px solid var(--win-light);
+    display: flex; align-items: center; gap: 6px; padding: 3px 8px;
+    flex-shrink: 0; z-index: 1200; position: relative;
+  }
+  .taskbar-sep { width: 2px; height: 28px; border-left: 1px solid var(--win-shadow); border-right: 1px solid var(--win-light); margin: 0 2px; }
+  .taskbar-nav { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; }
+  .slide-counter {
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 900;
+    background: #FFFFFF; padding: 3px 10px;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+    white-space: nowrap;
+  }
+  .tray {
+    display: flex; align-items: center; gap: 8px; padding: 3px 10px;
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+    background: #C0C0C0; flex-shrink: 0;
+  }
+
+  #startMenu {
+    position: fixed; left: 6px; bottom: 46px; width: 350px; max-height: 76vh;
+    z-index: 3000; display: none; padding: 3px; box-shadow: 5px 5px 0 rgba(0,0,0,0.4);
+  }
+  #startMenu.open { display: flex; }
+  .start-banner {
+    width: 30px; background: var(--start-grad); color: #FFFFFF;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    display: flex; align-items: center; justify-content: flex-start;
+    padding: 10px 4px; font-weight: 900; font-size: 0.85rem; letter-spacing: 0.08em; flex-shrink: 0;
+  }
+  .start-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; padding: 2px; }
+  .start-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    background: transparent; border: none; padding: 6px 8px; font-family: var(--font-ui);
+    font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .start-item:hover, .start-item.current { background: var(--title-a); color: #FFFFFF; }
+  .start-item .num { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.85; width: 20px; flex-shrink: 0; }
+
+  #limToolbar {
+    position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+    z-index: 3500; display: none; align-items: center; gap: 5px;
+    padding: 4px 8px; box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+  }
+  #limToolbar.show { display: flex; }
+  .lim-drag-handle { cursor: grab; padding: 0 4px; font-weight: 900; color: var(--muted); }
+  .lim-color-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
+  .lim-color-dot.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--title-a); }
+
+  dialog.win-dialog {
+    padding: 3px; border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    background: var(--win-face); box-shadow: 8px 8px 0 rgba(0,0,0,0.45); margin: auto; color: var(--ink);
+  }
+  dialog.win-dialog::backdrop { background: rgba(24, 10, 40, 0.72); }
+  #imgLightbox { width: min(94vw, 1280px); }
+  .dialog-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 82vh; overflow-y: auto; }
+  #imgLightboxEl { width: 100%; height: auto; border: 2px solid #808080; background: #fff; display: block; }
+</style>
+</head>
+<body>
+
+<canvas id="limCanvas" aria-hidden="true"></canvas>
+
+<div id="limToolbar" class="bevel-out" role="toolbar" aria-label="Strumenti lavagna LIM">
+  <span class="lim-drag-handle" title="Trascina barra">⋮⋮</span>
+  <button type="button" class="w95-btn active" id="toolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+  <button type="button" class="w95-btn" id="toolHigh" onclick="setLimTool('highlighter')">🖍️ Evid.</button>
+  <button type="button" class="w95-btn" id="toolEraser" onclick="setLimTool('eraser')">🧽 Gomma</button>
+  <button type="button" class="lim-color-dot active" style="background:#DC2626" onclick="setLimColor('#DC2626',this)" aria-label="Rosso"></button>
+  <button type="button" class="lim-color-dot" style="background:#6D28D9" onclick="setLimColor('#6D28D9',this)" aria-label="Viola"></button>
+  <button type="button" class="lim-color-dot" style="background:#0A5C36" onclick="setLimColor('#0A5C36',this)" aria-label="Verde"></button>
+  <button type="button" class="lim-color-dot" style="background:#000000" onclick="setLimColor('#000000',this)" aria-label="Nero"></button>
+  <button type="button" class="w95-btn" id="toolPass" onclick="togglePassThrough()" title="Clicca sotto l'inchiostro">👆 Passa</button>
+  <button type="button" class="w95-btn" onclick="undoLimDraw()">↩️</button>
+  <button type="button" class="w95-btn" onclick="clearLimCanvas()">🗑️</button>
+  <button type="button" class="w95-btn" onclick="toggleLimDraw()">✖</button>
+</div>
+
+<nav id="startMenu" class="bevel-out" aria-label="Indice delle slide">
+  <div class="start-banner">FOGLI · LEZ. 5</div>
+  <div class="start-list" id="startList"></div>
+</nav>
+
+<dialog id="imgLightbox" class="win-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="imgLightboxTitle">Screenshot Fogli Google</span></div>
+    <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google">
+  </div>
+</dialog>
+
+<div class="desktop">
+  <div class="stage-area">
+    <main class="main-window bevel-out" aria-label="Presentazione Lezione 5 Fogli Google">
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <span aria-hidden="true">📊</span>
+          <span class="titlebar-title" id="winTitle">Fogli Google - [Lezione 5 · Ricerca Dati, Riferimenti Misti, Formati &amp; Tabelle Pivot]</span>
+        </div>
+        <div class="titlebar-controls" aria-hidden="true">
+          <span class="win-ctrl">_</span>
+          <span class="win-ctrl">□</span>
+          <span class="win-ctrl">×</span>
+        </div>
+      </div>
+
+      <div class="menubar">
+        <span class="menu-item" aria-hidden="true">File</span>
+        <span class="menu-item" aria-hidden="true">Modifica</span>
+        <span class="menu-item" aria-hidden="true">Visualizza</span>
+        <span class="menu-item" aria-hidden="true">Inserisci</span>
+        <span class="menu-item" aria-hidden="true">Dati</span>
+        <div class="menu-right">
+          <span class="menu-meta">LEZIONE 5 · TEORIA LIM · 1 ORA</span>
+          <button type="button" class="w95-btn theme-toggle-btn" id="themeToggleBtn" onclick="toggleWinTheme()" title="Cambia tema Windows 95">🟢 Tema Verde</button>
+        </div>
+      </div>
+
+      <div class="deck" id="deck">
+
+        <!-- SLIDE 1 -->
+        <section class="slide active" data-title="Copertina e Obiettivi" aria-label="Slide 1: Copertina e Obiettivi">
+          <div class="cover-banner">
+            <span class="cover-badge">INFORMATICA · FOGLI GOOGLE · LEZIONE 5</span>
+            <h1 class="cover-title">Ricerca Dati, Riferimenti Misti, Formati &amp; Tabelle Pivot</h1>
+            <p class="cover-sub">Dalle matrici di calcolo con <code>$A1</code> e <code>A$1</code> fino alla ricerca automatica nei listini (<code>CERCA.VERT</code>, <code>INDICE</code>+<code>CONFRONTA</code>, <code>CERCA.X</code>), formati avanzati e sintesi dinamiche con le Tabelle Pivot.</p>
+          </div>
+
+          <div class="grid-4">
+            <div class="step-card">
+              <span class="step-num">FASE 1</span>
+              <strong>Riferimenti Misti</strong>
+              <span>Bloccare solo la colonna (<code>$A1</code>) o solo la riga (<code>A$1</code>) con <code>F4</code>.</span>
+            </div>
+            <div class="step-card">
+              <span class="step-num">FASE 2</span>
+              <strong>Funzioni di Ricerca</strong>
+              <span><code>CERCA.VERT</code>, <code>CERCA.ORIZZ</code>, <code>INDICE</code>+<code>CONFRONTA</code> e <code>CERCA.X</code>.</span>
+            </div>
+            <div class="step-card">
+              <span class="step-num">FASE 3</span>
+              <strong>Formati &amp; Grafici</strong>
+              <span>Contabilità, Valuta, stili cella, legenda, assi e grafici combinati.</span>
+            </div>
+            <div class="step-card">
+              <span class="step-num">FASE 4</span>
+              <strong>Tabelle Pivot</strong>
+              <span>Riepiloghi aziendali istantanei da grandi tabelle senza formule.</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel accent">
+              <h3>🎯 Obiettivi dell'ora</h3>
+              <ul>
+                <li>Usare una sola formula mista per riempire intere tabelle a doppia entrata.</li>
+                <li>Cercare prezzi e descrizioni in un listino evitando l'errore <code>#N/D</code>.</li>
+                <li>Distinguere formati <em>Numero</em>, <em>Valuta</em> e <em>Contabilità</em> e rifinire i grafici.</li>
+                <li>Costruire una Tabella Pivot con Righe, Colonne, Valori e Filtri.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>⌨️ Comandi rapidi LIM</h3>
+              <p><span class="kbd">→</span> / <span class="kbd">Spazio</span> Avanti &nbsp;·&nbsp; <span class="kbd">←</span> Indietro &nbsp;·&nbsp; <span class="kbd">F</span> Schermo intero</p>
+              <p><span class="kbd">Start</span> Indice delle 9 slide &nbsp;·&nbsp; <span class="kbd">✏️ Penna</span> Disegno libero &nbsp;·&nbsp; <span class="kbd">Esc</span> Chiudi menu</p>
+              <p style="font-size:0.8rem;color:var(--muted);">In alto a destra trovi il pulsante per passare dal tema <strong>Viola</strong> al tema <strong>Verde</strong>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide" data-title="Riferimento Misto ($A1 e A$1)" aria-label="Slide 2: Riferimento Misto">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Demo Interattiva LIM #1</span>
+              <h2 class="slide-title">Riferimento Misto (<code>$A1</code> e <code>A$1</code>)</h2>
+            </div>
+            <span class="slide-ref">Tasto F4</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>📌 I 4 tipi di riferimento (cicla con <code>F4</code>)</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Sintassi</th><th>Cosa blocca</th><th>Quando si usa</th></tr></thead>
+                <tbody>
+                  <tr><td><code>A1</code></td><td>Nulla (relativo)</td><td>Formule trascinate in una sola colonna/riga</td></tr>
+                  <tr><td><code>$A$1</code></td><td>Riga e colonna (assoluto)</td><td>Costante unica (es. aliquota IVA fissa)</td></tr>
+                  <tr><td><code>$A1</code></td><td>Solo la colonna <strong>A</strong></td><td>Prezzi fissi in colonna trascinati a destra</td></tr>
+                  <tr><td><code>A$1</code></td><td>Solo la riga <strong>1</strong></td><td>Sconti fissi in riga trascinati in basso</td></tr>
+                </tbody>
+              </table>
+              <p style="font-size:0.8rem;color:var(--muted);">Trucco: il simbolo <code>$</code> si mette <strong>subito prima</strong> dell'elemento che non deve muoversi quando copi la formula.</p>
+            </div>
+
+            <div class="panel accent">
+              <h3>🎛️ Simulatore Matrice Prezzi × Sconti</h3>
+              <div class="pill-row">
+                <button type="button" class="w95-btn" data-ref="rel" onclick="setRefMode('rel')"><code>=A2*(1-B1)</code> Relativo</button>
+                <button type="button" class="w95-btn" data-ref="abs" onclick="setRefMode('abs')"><code>=$A$2*(1-$B$1)</code> Assoluto</button>
+                <button type="button" class="w95-btn active" data-ref="mix" onclick="setRefMode('mix')"><code>=$A2*(1-B$1)</code> Misto ✅</button>
+              </div>
+              <table class="sheet-table" id="refMatrixTable" aria-label="Simulatore riferimenti misti"></table>
+              <div id="refMatrixNote" style="font-size:0.8rem;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide" data-title="Funzione CERCA.VERT" aria-label="Slide 3: Funzione CERCA.VERT">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Ricerca Verticale</span>
+              <h2 class="slide-title"><code>CERCA.VERT</code> <span class="en-tag">VLOOKUP</span></h2>
+            </div>
+            <span class="slide-ref">Screenshot Reale</span>
+          </div>
+
+          <div class="grid-13-7" style="align-items:start;">
+            <div>
+              <div class="shot-wrap">
+                <div class="shot-stage">
+                  <img src="/informatica/fogli/img/l5_cerca_vert.png" alt="CERCA.VERT su listino prodotti in Fogli Google" onclick="openImgLightbox(this.src, 'CERCA.VERT(F2; $A$3:$C$6; 2; FALSO)')">
+                  <button type="button" class="hotspot active" style="top:14%;left:22%;" onclick="showCvInfo(1,this)" aria-label="Punto 1: Barra formula">1</button>
+                  <button type="button" class="hotspot" style="top:22%;left:44%;" onclick="showCvInfo(2,this)" aria-label="Punto 2: Codice cercato">2</button>
+                  <button type="button" class="hotspot" style="top:26%;left:14%;" onclick="showCvInfo(3,this)" aria-label="Punto 3: Intervallo listino">3</button>
+                  <button type="button" class="hotspot" style="top:24%;left:48%;" onclick="showCvInfo(4,this)" aria-label="Punto 4: Risultato">4</button>
+                </div>
+              </div>
+              <div class="shot-caption">
+                <span>Clicca i numeri <strong>1–4</strong> oppure clicca l'immagine per ingrandirla.</span>
+                <span><code>=CERCA.VERT(chiave; intervallo; indice; FALSO)</code></span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="panel accent">
+                <h3 id="cvInfoTitle">1. Barra della formula</h3>
+                <p id="cvInfoDesc">La formula <code>=CERCA.VERT(F2; $A$3:$C$6; 2; FALSO)</code> cerca il codice scritto in <code>F2</code> nella prima colonna del listino e restituisce il valore della <strong>2ª colonna</strong> (Prodotto).</p>
+              </div>
+              <div class="panel warn">
+                <h3>🔑 3 Regole d'oro</h3>
+                <ul>
+                  <li>La <strong>chiave di ricerca</strong> (Codice) deve stare nella <strong>1ª colonna</strong> a sinistra dell'intervallo.</li>
+                  <li>Blocca sempre l'intervallo con <code>$</code> (<code>$A$3:$C$6</code>) se trascini la formula.</li>
+                  <li>Scrivi sempre <code>FALSO</code> come 4° argomento per cercare la <strong>corrispondenza esatta</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide" data-title="CERCA.ORIZZ, INDICE+CONFRONTA e CERCA.X" aria-label="Slide 4: Altre funzioni di ricerca">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Demo Interattiva LIM #2</span>
+              <h2 class="slide-title"><code>CERCA.ORIZZ</code>, <code>INDICE+CONFRONTA</code> &amp; <code>CERCA.X</code></h2>
+            </div>
+            <span class="slide-ref">Ricerca Avanzata</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>🧭 Quale funzione scegliere?</h3>
+              <ul>
+                <li><strong><code>CERCA.ORIZZ(chiave; tabella; riga; FALSO)</code></strong> <span class="en-tag">HLOOKUP</span>: come <code>CERCA.VERT</code>, ma su tabelle sviluppate in <strong>orizzontale</strong> (cerca nella 1ª riga).</li>
+                <li><strong><code>INDICE(col_risultato; CONFRONTA(chiave; col_chiave; 0))</code></strong> <span class="en-tag">INDEX / MATCH</span>: cerca in <strong>qualsiasi direzione</strong>, anche a sinistra della chiave!</li>
+                <li><strong><code>CERCA.X(chiave; col_chiave; col_risultato; "Non trovato")</code></strong> <span class="en-tag">XLOOKUP</span>: la più moderna e leggibile, con messaggio integrato se il codice non esiste.</li>
+              </ul>
+              <p style="font-size:0.79rem;color:var(--muted);">Con <code>CERCA.VERT</code>, per sostituire <code>#N/D</code> si avvolge in <code>=SE.ERRORE(...; "Non trovato")</code>.</p>
+            </div>
+
+            <div class="panel accent">
+              <h3>🎛️ Simulatore Ricerca su Listino</h3>
+              <div class="pill-row">
+                <span style="font-size:0.8rem;font-weight:700;">Codice:</span>
+                <button type="button" class="w95-btn" data-code="A101" onclick="setLookupCode('A101')">A101</button>
+                <button type="button" class="w95-btn" data-code="A102" onclick="setLookupCode('A102')">A102</button>
+                <button type="button" class="w95-btn active" data-code="A103" onclick="setLookupCode('A103')">A103</button>
+                <button type="button" class="w95-btn" data-code="A104" onclick="setLookupCode('A104')">A104</button>
+                <button type="button" class="w95-btn" data-code="A999" onclick="setLookupCode('A999')">A999</button>
+              </div>
+              <div class="pill-row">
+                <span style="font-size:0.8rem;font-weight:700;">Metodo:</span>
+                <button type="button" class="w95-btn active" data-meth="cv" onclick="setLookupMeth('cv')">CERCA.VERT</button>
+                <button type="button" class="w95-btn" data-meth="im" onclick="setLookupMeth('im')">INDICE+CONFRONTA</button>
+                <button type="button" class="w95-btn" data-meth="cx" onclick="setLookupMeth('cx')">CERCA.X</button>
+              </div>
+              <div class="demo-readout" id="lookupReadout"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide" data-title="Formati Numerici e Stili Cella" aria-label="Slide 5: Formati Numerici e Stili Cella">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Presentazione Professionale</span>
+              <h2 class="slide-title">Formati Numerici &amp; Stili Cella</h2>
+            </div>
+            <span class="slide-ref">Formato → Numero</span>
+          </div>
+
+          <table class="sheet-table">
+            <thead><tr><th>Formato</th><th>Esempio positivo</th><th>Esempio zero</th><th>Quando usarlo</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Numero</strong></td><td class="num">1.250,50</td><td class="num">0,00</td><td>Quantità, pesi, misurazioni generiche</td></tr>
+              <tr><td><strong>Valuta</strong></td><td class="num">€ 1.250,50</td><td class="num">€ 0,00</td><td>Prezzi unitari, scontrini, tabelle compatte</td></tr>
+              <tr><td><strong>Contabilità</strong></td><td class="num">€ &nbsp;&nbsp;&nbsp;1.250,50</td><td class="num">€ &nbsp;&nbsp;&nbsp;&nbsp;–&nbsp;&nbsp;&nbsp;&nbsp;</td><td>Bilanci e prospetti aziendali: simboli <code>€</code> incolonnati a sinistra</td></tr>
+            </tbody>
+          </table>
+
+          <div class="grid-3">
+            <div class="panel accent">
+              <h3>🎨 Colori alternati</h3>
+              <p>Menu <strong>Formato → Colori alternati</strong>: applica in un clic intestazione colorata, righe zebra leggibili e riga totale coordinata.</p>
+            </div>
+            <div class="panel">
+              <h3>🖌️ Tema &amp; Copia formato</h3>
+              <p><strong>Formato → Tema</strong> uniforma font e colori di tutto il file. L'icona <strong>rullo</strong> (<em>Copia formato</em>) duplica lo stile esatto da una cella all'altra.</p>
+            </div>
+            <div class="panel ok">
+              <h3>🧠 Codifica visiva</h3>
+              <p>Una buona tabella usa colori coerenti: <strong>input</strong> leggermente evidenziati, <strong>formule</strong> su fondo neutro, <strong>totali</strong> in grassetto.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section class="slide" data-title="Grafici Avanzati e Legenda" aria-label="Slide 6: Grafici Avanzati">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Visualizzazione Dati</span>
+              <h2 class="slide-title">Grafici Avanzati: Legenda, Assi &amp; Combinati</h2>
+            </div>
+            <span class="slide-ref">Editor Grafici</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel accent">
+              <h3>🏷️ Rifinire da <em>Personalizza</em></h3>
+              <ul>
+                <li><strong>Legenda:</strong> posizionala <em>In alto</em> o <em>In basso</em> per lasciare più larghezza alle colonne; usa intestazioni brevi e chiare.</li>
+                <li><strong>Etichette dati:</strong> attiva <em>Serie → Etichette dati</em> per mostrare il valore esatto sopra ogni barra senza costringere a stimarlo.</li>
+                <li><strong>Linea di tendenza:</strong> mostra la direzione media di crescita o calo nel tempo.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>📐 Assi corretti &amp; Grafico combinato</h3>
+              <ul>
+                <li><strong>Attenzione all'asse Y:</strong> un asse dei grafici a colonne che parte da 90 invece che da 0 esagera visivamente piccole differenze!</li>
+                <li><strong>Grafico combinato:</strong> unisce <strong>Colonne</strong> (es. fatturato in €) e <strong>Linea</strong> (es. margine in %) usando un <strong>asse destro</strong> dedicato.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel warn">
+            <h3>💡 Regola di leggibilità per la stampa e la LIM</h3>
+            <p>Un grafico efficace risponde a una domanda in <strong>3 secondi</strong>: titolo parlante (<em>Cosa, chi, quando</em>), colori ad alto contrasto, nessuna legenda ridondante se c'è una sola serie.</p>
+          </div>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide" data-title="Tabelle Pivot: Anatomia" aria-label="Slide 7: Tabelle Pivot Anatomia">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Analisi Dati</span>
+              <h2 class="slide-title">Tabelle Pivot: Anatomia</h2>
+            </div>
+            <span class="slide-ref">Screenshot Reale</span>
+          </div>
+
+          <div class="grid-13-7" style="align-items:start;">
+            <div>
+              <div class="shot-wrap">
+                <div class="shot-stage">
+                  <img src="/informatica/fogli/img/l5_tabella_pivot.png" alt="Tabella Pivot ed Editor in Fogli Google" onclick="openImgLightbox(this.src, 'Inserisci → Tabella pivot ed Editor laterale')">
+                  <button type="button" class="hotspot active" style="top:5%;left:20%;" onclick="showPvInfo(1,this)" aria-label="Punto 1: Menu Inserisci">1</button>
+                  <button type="button" class="hotspot" style="top:32%;left:72%;" onclick="showPvInfo(2,this)" aria-label="Punto 2: Area Righe">2</button>
+                  <button type="button" class="hotspot" style="top:53%;left:72%;" onclick="showPvInfo(3,this)" aria-label="Punto 3: Colonne e Valori">3</button>
+                  <button type="button" class="hotspot" style="top:93%;left:72%;" onclick="showPvInfo(4,this)" aria-label="Punto 4: Area Filtri">4</button>
+                </div>
+              </div>
+              <div class="shot-caption">
+                <span>Clicca i numeri <strong>1–4</strong> oppure clicca l'immagine per ingrandirla.</span>
+                <span>Menu: <code>Inserisci → Tabella pivot</code></span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="panel accent">
+                <h3 id="pvInfoTitle">1. Menu Inserisci → Tabella pivot</h3>
+                <p id="pvInfoDesc">Seleziona la tabella sorgente (es. <code>A1:D9</code>) e scegli <strong>Inserisci → Tabella pivot</strong> su un nuovo foglio: ottieni subito un riepilogo dinamico senza scrivere formule.</p>
+              </div>
+              <div class="panel warn">
+                <h3>🧹 3 Regole della tabella sorgente</h3>
+                <ul>
+                  <li>Prima riga con <strong>intestazioni uniche</strong> (nessuna cella unita).</li>
+                  <li><strong>Nessuna riga o colonna vuota</strong> in mezzo ai dati.</li>
+                  <li><strong>Nessun subtotale</strong> già mescolato nelle righe dei dati grezzi.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section class="slide" data-title="Tabelle Pivot: Le 4 Aree e Casi" aria-label="Slide 8: Tabelle Pivot Casi Aziendali">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Business Analysis</span>
+              <h2 class="slide-title">Le 4 Aree Pivot &amp; Casi Aziendali</h2>
+            </div>
+            <span class="slide-ref">Zero Formule</span>
+          </div>
+
+          <div class="grid-4">
+            <div class="step-card"><span class="step-num">RIGHE</span><strong>Raggruppa in verticale</strong><span>Es. <code>Area</code>, <code>Cliente</code>, <code>Mese</code>.</span></div>
+            <div class="step-card"><span class="step-num">COLONNE</span><strong>Confronta in orizzontale</strong><span>Es. <code>Categoria</code>, <code>Trimestre</code>, <code>Anno</code>.</span></div>
+            <div class="step-card"><span class="step-num">VALORI</span><strong>Cosa calcolare</strong><span><code>SUM</code>, <code>COUNTA</code>, <code>AVERAGE</code>, <code>% del totale</code>.</span></div>
+            <div class="step-card"><span class="step-num">FILTRI</span><strong>Escludi o isola</strong><span>Es. mostra solo <code>Trimestre = T1</code>.</span></div>
+          </div>
+
+          <table class="sheet-table">
+            <thead><tr><th>Domanda aziendale</th><th>Righe</th><th>Colonne</th><th>Valori</th><th>Filtri</th></tr></thead>
+            <tbody>
+              <tr><td>Quanto abbiamo venduto per area e categoria?</td><td><code>Area</code></td><td><code>Categoria</code></td><td><code>SOMMA(Importo)</code></td><td>—</td></tr>
+              <tr><td>Quanti ordini ha fatto ogni cliente nel T1?</td><td><code>Cliente</code></td><td>—</td><td><code>CONTA.VALORI(Ordine)</code></td><td><code>Trimestre = T1</code></td></tr>
+              <tr><td>Qual è la media vendite di Hardware per area?</td><td><code>Area</code></td><td><code>Trimestre</code></td><td><code>MEDIA(Importo)</code></td><td><code>Categoria = Hardware</code></td></tr>
+              <tr><td>Quale area pesa di più sul totale annuo?</td><td><code>Area</code></td><td>—</td><td><code>% della colonna</code></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- SLIDE 9 -->
+        <section class="slide" data-title="Errori Comuni, Sintesi e Ponte al Lab 5" aria-label="Slide 9: Sintesi e Ponte al Lab 5">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">Chiusura Lezione</span>
+              <h2 class="slide-title">5 Trappole da Evitare, Sintesi &amp; Ponte al Lab 5</h2>
+            </div>
+            <span class="slide-ref">Sintesi Operativa</span>
+          </div>
+
+          <div class="grid-5">
+            <div class="panel err"><h3>1. Senza <code>FALSO</code></h3><p>In <code>CERCA.VERT</code> omettere <code>FALSO</code> porta a risultati approssimati errati.</p></div>
+            <div class="panel err"><h3>2. Cerca a sinistra</h3><p><code>CERCA.VERT</code> legge solo verso destra: usa <code>INDICE+CONFRONTA</code> o <code>CERCA.X</code>.</p></div>
+            <div class="panel err"><h3>3. <code>#N/D</code> grezzo</h3><p>Gestisci i codici mancanti con <code>SE.ERRORE</code> o col 4° parametro di <code>CERCA.X</code>.</p></div>
+            <div class="panel err"><h3>4. <code>$A1</code> vs <code>A$1</code></h3><p>Ricorda: il <code>$</code> sta davanti a ciò che deve restare fermo.</p></div>
+            <div class="panel err"><h3>5. Pivot sporca</h3><p>Righe vuote o subtotali nei dati sorgente falsano i totali della Pivot.</p></div>
+          </div>
+
+          <div class="grid-13-7">
+            <div class="panel">
+              <h3>🗂️ Tabella tascabile della lezione</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Strumento / Funzione</th><th>A cosa serve</th></tr></thead>
+                <tbody>
+                  <tr><td><code>$A1</code> / <code>A$1</code> (<code>F4</code>)</td><td>Blocca solo colonna o solo riga nelle matrici</td></tr>
+                  <tr><td><code>CERCA.VERT</code> / <code>CERCA.ORIZZ</code></td><td>Ricerca esatta verticale/orizzontale in listini</td></tr>
+                  <tr><td><code>INDICE</code> + <code>CONFRONTA</code> / <code>CERCA.X</code></td><td>Ricerca in qualsiasi direzione senza limiti</td></tr>
+                  <tr><td>Contabilità &amp; Colori alternati</td><td>Allineamento professionale di simboli e tabelle</td></tr>
+                  <tr><td><strong>Tabella Pivot</strong></td><td>Analisi e totali incrociati senza scrivere formule</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel accent" style="justify-content:space-between;">
+              <div>
+                <h3>🧪 Prossima ora: Laboratorio 5 al PC</h3>
+                <p>Metterai in pratica matrice con riferimenti misti, listino dinamico con <code>CERCA.VERT</code> / <code>CERCA.X</code>, grafico combinato e una vera <strong>Tabella Pivot</strong> aziendale.</p>
+              </div>
+              <p style="font-size:0.8rem;color:var(--accent-deep);font-weight:700;">Usa il pulsante in alto se preferisci passare al tema Verde Win95.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="statusbar">
+        <div class="status-pane grow" id="statusText">Pronto · Lezione 5: Fogli Google — Ricerca Dati, Riferimenti Misti &amp; Tabelle Pivot</div>
+        <div class="status-pane" id="statusClass">Fogli Google</div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="taskbar" role="navigation" aria-label="Controlli presentazione">
+    <button type="button" class="w95-btn" id="startBtn" onclick="toggleStartMenu()" aria-expanded="false" aria-controls="startMenu">
+      <span aria-hidden="true">🪟</span> <strong>Start</strong>
+    </button>
+    <div class="taskbar-sep" aria-hidden="true"></div>
+    <div class="taskbar-nav">
+      <button type="button" class="w95-btn" id="prevBtn" onclick="prevSlide()">◀ Indietro</button>
+      <span class="slide-counter" id="slideCounter">1 / 9</span>
+      <button type="button" class="w95-btn accent-primary" id="nextBtn" onclick="nextSlide()">Avanti ▶</button>
+      <div class="taskbar-sep" aria-hidden="true"></div>
+      <button type="button" class="w95-btn" id="drawBtn" onclick="toggleLimDraw()" title="Penna lavagna LIM">✏️ Penna</button>
+      <button type="button" class="w95-btn" onclick="toggleFullscreen()" title="Schermo intero (F)">⛶ Full</button>
+      <a href="/#3l-relazioni-internazionali" class="w95-btn" id="backLink">← Classe</a>
+    </div>
+    <div class="tray" aria-label="Orologio">
+      <span aria-hidden="true">🔊</span>
+      <span id="trayClock">--:--</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // Toggle Tema Viola <-> Verde
+  const THEME_KEY = 'tm_lez5_theme';
+  const themeBtn = document.getElementById('themeToggleBtn');
+  function applyTheme(theme) {
+    const t = theme === 'green' ? 'green' : 'purple';
+    document.documentElement.dataset.theme = t;
+    themeBtn.textContent = t === 'green' ? '🟣 Tema Viola' : '🟢 Tema Verde';
+    try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+  }
+  window.toggleWinTheme = function() {
+    applyTheme(document.documentElement.dataset.theme === 'green' ? 'purple' : 'green');
+  };
+  try { applyTheme(localStorage.getItem(THEME_KEY) || 'purple'); } catch (_) { applyTheme('purple'); }
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const winTitle = document.getElementById('winTitle');
+  const slideCounter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const statusText = document.getElementById('statusText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const startMenu = document.getElementById('startMenu');
+  const startBtn = document.getElementById('startBtn');
+  const startList = document.getElementById('startList');
+  const imgLightbox = document.getElementById('imgLightbox');
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() { if (imgLightbox.open) imgLightbox.close(); };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeImgLightbox();
+  });
+
+  slides.forEach((s, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'start-item';
+    btn.innerHTML = `<span class="num">${idx + 1}.</span><span>${s.dataset.title || ('Slide ' + (idx + 1))}</span>`;
+    btn.addEventListener('click', () => { goSlide(idx); closeStartMenu(); });
+    startList.appendChild(btn);
+  });
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    const title = slides[current].dataset.title || '';
+    winTitle.textContent = `Fogli Google - [Lezione 5 · Slide ${current + 1}: ${title}]`;
+    slideCounter.textContent = `${current + 1} / ${total}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    statusText.textContent = `Slide ${current + 1} di ${total} · ${title}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    Array.from(startList.children).forEach((el, i) => el.classList.toggle('current', i === current));
+    slides[current].scrollTop = 0;
+  }
+
+  window.goSlide = function(idx) { current = Math.max(0, Math.min(total - 1, idx)); updateUI(); };
+  window.nextSlide = function() { if (current < total - 1) { current++; updateUI(); } };
+  window.prevSlide = function() { if (current > 0) { current--; updateUI(); } };
+
+  function closeStartMenu() {
+    startMenu.classList.remove('open');
+    startBtn.classList.remove('active');
+    startBtn.setAttribute('aria-expanded', 'false');
+  }
+  window.toggleStartMenu = function() {
+    const willOpen = !startMenu.classList.contains('open');
+    startMenu.classList.toggle('open', willOpen);
+    startBtn.classList.toggle('active', willOpen);
+    startBtn.setAttribute('aria-expanded', String(willOpen));
+  };
+  document.addEventListener('click', (e) => {
+    if (startMenu.classList.contains('open') && !startMenu.contains(e.target) && !startBtn.contains(e.target)) closeStartMenu();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (imgLightbox.open) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Home') goSlide(0);
+    else if (e.key === 'End') goSlide(total - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else if (e.key === 'Escape') { closeStartMenu(); if (limActive) toggleLimDraw(); }
+  });
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('trayClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  window.toggleFullscreen = function() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+
+  // Lavagna Penna LIM
+  const limCanvas = document.getElementById('limCanvas');
+  const limCtx = limCanvas.getContext('2d');
+  const limToolbar = document.getElementById('limToolbar');
+  const drawBtn = document.getElementById('drawBtn');
+  let limActive = false, limTool = 'pen', limColor = '#DC2626', isDrawing = false, passThrough = false, history = [], stroke = [];
+
+  function resizeCanvas() { limCanvas.width = window.innerWidth; limCanvas.height = window.innerHeight; redraw(); }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  window.toggleLimDraw = function() {
+    limActive = !limActive;
+    limCanvas.classList.toggle('active', limActive);
+    limToolbar.classList.toggle('show', limActive);
+    drawBtn.classList.toggle('active', limActive);
+    if (!limActive) { passThrough = false; limCanvas.classList.remove('pass-through'); }
+  };
+  window.setLimTool = function(t) {
+    limTool = t;
+    ['toolPen', 'toolHigh', 'toolEraser'].forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById(t === 'pen' ? 'toolPen' : t === 'highlighter' ? 'toolHigh' : 'toolEraser').classList.add('active');
+  };
+  window.setLimColor = function(col, el) {
+    limColor = col;
+    document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+    if (el) el.classList.add('active');
+  };
+  window.togglePassThrough = function() {
+    passThrough = !passThrough;
+    limCanvas.classList.toggle('pass-through', passThrough);
+    document.getElementById('toolPass').classList.toggle('active', passThrough);
+  };
+  function drawSeg(a, b) {
+    limCtx.save(); limCtx.lineCap = 'round'; limCtx.lineJoin = 'round';
+    if (b.tool === 'eraser') { limCtx.globalCompositeOperation = 'destination-out'; limCtx.lineWidth = 24; }
+    else if (b.tool === 'highlighter') { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = b.color + '55'; limCtx.lineWidth = 18; }
+    else { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = b.color; limCtx.lineWidth = 4; }
+    limCtx.beginPath(); limCtx.moveTo(a.x, a.y); limCtx.lineTo(b.x, b.y); limCtx.stroke(); limCtx.restore();
+  }
+  function redraw() {
+    limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+    for (const s of history) for (let i = 1; i < s.length; i++) drawSeg(s[i - 1], s[i]);
+  }
+  window.undoLimDraw = function() { history.pop(); redraw(); };
+  window.clearLimCanvas = function() { history = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); };
+
+  limCanvas.addEventListener('pointerdown', (e) => {
+    if (!limActive || passThrough) return;
+    isDrawing = true; stroke = [{ x: e.clientX, y: e.clientY, tool: limTool, color: limColor }];
+    limCanvas.setPointerCapture?.(e.pointerId);
+  });
+  limCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    const pt = { x: e.clientX, y: e.clientY, tool: limTool, color: limColor };
+    drawSeg(stroke[stroke.length - 1], pt); stroke.push(pt);
+  });
+  window.addEventListener('pointerup', () => {
+    if (isDrawing) { isDrawing = false; if (stroke.length > 1) history.push(stroke); stroke = []; }
+  });
+
+  const dragHandle = document.querySelector('.lim-drag-handle');
+  let draggingTb = false, sx = 0, sy = 0, il = 0, it = 0;
+  dragHandle.addEventListener('pointerdown', (e) => {
+    draggingTb = true;
+    const r = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none'; limToolbar.style.left = r.left + 'px'; limToolbar.style.top = r.top + 'px'; limToolbar.style.bottom = 'auto';
+    sx = e.clientX; sy = e.clientY; il = r.left; it = r.top;
+    dragHandle.setPointerCapture?.(e.pointerId); e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!draggingTb) return;
+    limToolbar.style.left = Math.max(8, Math.min(window.innerWidth - limToolbar.offsetWidth - 8, il + e.clientX - sx)) + 'px';
+    limToolbar.style.top = Math.max(8, Math.min(window.innerHeight - limToolbar.offsetHeight - 8, it + e.clientY - sy)) + 'px';
+  });
+  window.addEventListener('pointerup', () => { draggingTb = false; });
+
+  // Slide 2: Simulatore Matrice Riferimenti Misti
+  const prices = [100, 200, 500];
+  const discs = [5, 10, 20];
+  const cols = ['B', 'C', 'D'];
+  window.setRefMode = function(mode) {
+    document.querySelectorAll('[data-ref]').forEach(b => b.classList.toggle('active', b.dataset.ref === mode));
+    let html = `<thead><tr><th>Prezzo \\ Sconto</th>${discs.map(d => `<th class="num">${d}%</th>`).join('')}</tr></thead><tbody>`;
+    prices.forEach((p, rIdx) => {
+      const r = rIdx + 2;
+      html += `<tr><td><strong>${p} €</strong></td>`;
+      discs.forEach((d, cIdx) => {
+        const c = cols[cIdx];
+        if (mode === 'mix') {
+          const val = (p * (1 - d / 100)).toFixed(0);
+          html += `<td class="good num">${val} €<br><span class="fx">=$A${r}*(1-${c}$1)</span></td>`;
+        } else if (mode === 'abs') {
+          html += `<td class="${rIdx===0&&cIdx===0?'good':'bad'} num">95 €<br><span class="fx">=$A$2*(1-$B$1)</span></td>`;
+        } else {
+          const fx = `=${cIdx===0?'A':cols[cIdx-1]}${r}*(1-${c}${r-1})`;
+          html += `<td class="${rIdx===0&&cIdx===0?'good':'bad'} num">${rIdx===0&&cIdx===0?'95 €':'ERR'}<br><span class="fx">${fx}</span></td>`;
+        }
+      });
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    document.getElementById('refMatrixTable').innerHTML = html;
+    document.getElementById('refMatrixNote').innerHTML =
+      mode === 'mix' ? '✅ <strong>Perfetto:</strong> <code>$A2</code> blocca la colonna dei prezzi e <code>B$1</code> blocca la riga degli sconti.' :
+      mode === 'abs' ? '❌ <strong>Bloccato:</strong> ogni cella ripete sempre <code>100 €</code> con il <code>5%</code> di sconto.' :
+      '❌ <strong>Si sposta tutto:</strong> già dalla seconda cella punta alle celle sbagliate!';
+  };
+  setRefMode('mix');
+
+  // Slide 3: Hotspot CERCA.VERT
+  const cvInfo = {
+    1: { t: "1. Barra della formula", d: "<code>=CERCA.VERT(F2; $A$3:$C$6; 2; FALSO)</code> cerca il codice di <code>F2</code> nella 1ª colonna del listino e restituisce la <strong>2ª colonna</strong>." },
+    2: { t: "2. Codice cercato (F2)", d: "Cambiando <code>A103</code> in un altro codice (es. <code>A101</code> o <code>A104</code>), sia il Prodotto sia il Prezzo si aggiornano da soli." },
+    3: { t: "3. Intervallo listino ($A$3:$C$6)", d: "Bloccato con <code>$</code> così non slitta trascinando la formula. Il codice deve stare nella <strong>1ª colonna</strong>." },
+    4: { t: "4. Risultato restituito (F3)", d: "Restituisce <code>Cuffie Studio</code>. In <code>F4</code> la stessa formula con indice <code>3</code> restituisce <code>€ 45,00</code>." }
+  };
+  window.showCvInfo = function(id, btn) {
+    document.getElementById('cvInfoTitle').textContent = cvInfo[id].t;
+    document.getElementById('cvInfoDesc').innerHTML = cvInfo[id].d;
+    btn.closest('.shot-wrap').querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  // Slide 4: Simulatore Ricerca
+  const catalog = {
+    A101: { prod: 'Mouse Wi-Fi', price: '€ 19,90' },
+    A102: { prod: 'Tastiera USB', price: '€ 29,50' },
+    A103: { prod: 'Cuffie Studio', price: '€ 45,00' },
+    A104: { prod: 'Webcam HD', price: '€ 59,00' }
+  };
+  let lkCode = 'A103', lkMeth = 'cv';
+  function renderLookup() {
+    document.querySelectorAll('[data-code]').forEach(b => b.classList.toggle('active', b.dataset.code === lkCode));
+    document.querySelectorAll('[data-meth]').forEach(b => b.classList.toggle('active', b.dataset.meth === lkMeth));
+    const item = catalog[lkCode];
+    let formula = '', res = '';
+    if (lkMeth === 'cv') {
+      formula = `=SE.ERRORE(CERCA.VERT("${lkCode}"; $A$3:$C$6; 2; FALSO); "Non trovato")`;
+      res = item ? `${item.prod} · ${item.price}` : '#N/D → gestito con "Non trovato"';
+    } else if (lkMeth === 'im') {
+      formula = `=INDICE($B$3:$B$6; CONFRONTA("${lkCode}"; $A$3:$A$6; 0))`;
+      res = item ? `${item.prod} · ${item.price}` : '#N/D (codice assente)';
+    } else {
+      formula = `=CERCA.X("${lkCode}"; $A$3:$A$6; $B$3:$B$6; "Non trovato")`;
+      res = item ? `${item.prod} · ${item.price}` : 'Non trovato (integrato!)';
+    }
+    document.getElementById('lookupReadout').innerHTML = `
+      <div style="font-family:var(--font-mono);font-size:0.78rem;"><code>${formula}</code></div>
+      <div class="demo-big">${res}</div>
+    `;
+  }
+  window.setLookupCode = function(c) { lkCode = c; renderLookup(); };
+  window.setLookupMeth = function(m) { lkMeth = m; renderLookup(); };
+  renderLookup();
+
+  // Slide 7: Hotspot Pivot
+  const pvInfo = {
+    1: { t: "1. Menu Inserisci → Tabella pivot", d: "Seleziona i dati puliti (<code>A1:D9</code>) e crea la Tabella Pivot su un nuovo foglio." },
+    2: { t: "2. Area Righe (Area)", d: "Genera una riga per ogni area geografica (<code>Centro</code>, <code>Nord</code>, <code>Sud</code>) con il totale generale." },
+    3: { t: "3. Aree Colonne e Valori", d: "<code>Categoria</code> crea le colonne (<code>Hardware</code>, <code>Software</code>); <code>Importo</code> somma automaticamente i valori." },
+    4: { t: "4. Area Filtri", d: "Permette di isolare un sottoinsieme (es. vedere solo i dati del trimestre <code>T1</code>) senza toccare i dati originali." }
+  };
+  window.showPvInfo = function(id, btn) {
+    document.getElementById('pvInfoTitle').textContent = pvInfo[id].t;
+    document.getElementById('pvInfoDesc').innerHTML = pvInfo[id].d;
+    btn.closest('.shot-wrap').querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  // Gestione dinamica ?classe=
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const sc = document.getElementById('statusClass');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; sc.textContent = '3°L RIM'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; sc.textContent = '2H AFM'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; sc.textContent = '2G AFM'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
