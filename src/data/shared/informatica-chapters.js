@@ -185,6 +185,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "📊 Lezione 5: Teoria LIM — Fogli Google (Ricerca CERCA.VERT/INDICE/CERCA.X, Riferimenti Misti, Formati & Tabelle Pivot)",
         "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 viola con toggle rapido al verde, senza laser): riferimenti misti ($A1/A$1) con simulatore matrice, CERCA.VERT con screenshot reale, CERCA.ORIZZ, INDICE+CONFRONTA e CERCA.X con simulatore listino, formati Numero/Valuta/Contabilità e stili cella, grafici avanzati (legenda, etichette, combinati), Tabelle Pivot con screenshot reale e ponte al Lab 5.",
         "url": `/informatica/fogli/lezione-5-fogli-google-ricerca-pivot.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 5: Fogli Google al PC — Ricerca Dati, Riferimenti Misti, Formati & Tabelle Pivot",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 viola (con toggle al verde) e 4 screenshot reali: Esercizio 1 guidato passo-passo (Listino e modulo ordine con CERCA.VERT, SE.ERRORE, Contabilità e Colori alternati), Esercizio 2 (Matrice sconti con riferimenti misti e grafico avanzato), Esercizio 3 (INDICE+CONFRONTA, CERCA.X, CERCA.ORIZZ e grafico combinato), Esercizio 4 (Tabella Pivot vendite per Articolo/Venditore/Città) e guida consegna su Google Classroom.",
+        "url": `/informatica/fogli/laboratorio-5-fogli-google.html?classe=${classe}`
       }
     ]
   };

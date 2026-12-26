@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="purple">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio 5: Fogli Google al PC — Ricerca Dati, Riferimenti Misti, Formati &amp; Tabelle Pivot</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --desk-bg: #4A1D6B;
+    --desk-bg-dark: #2E0F47;
+    --desk-rad: #6B2D96;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #4C1D95;
+    --title-b: #8B5CF6;
+    --accent-deep: #3B0764;
+    --accent-soft: #EDE9FE;
+    --accent-pale: #F5F3FF;
+    --code-bg: #F3E8FF;
+    --code-bd: #C084FC;
+    --code-ink: #3B0764;
+    --btn-hi: #C4B5FD;
+    --btn-dark: #2E1065;
+    --btn-shadow: #3B0764;
+    --banner-grad: linear-gradient(135deg, #2E1065 0%, #5B21B6 55%, #7C3AED 100%);
+    --ink: #120F1A;
+    --muted: #453F52;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  html[data-theme="green"] {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --desk-rad: #0C835E;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --accent-deep: #0B4D2C;
+    --accent-soft: #DCEFE4;
+    --accent-pale: #EDF7F1;
+    --code-bg: #E8F2EC;
+    --code-bd: #9EC4AF;
+    --code-ink: #073D24;
+    --btn-hi: #4DD08E;
+    --btn-dark: #032615;
+    --btn-shadow: #053A21;
+    --banner-grad: linear-gradient(135deg, #073B23 0%, #0A5C36 55%, #198754 100%);
+    --ink: #0F1712;
+    --muted: #3A473F;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 25% 10%, var(--desk-rad) 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    min-height: 100vh; padding-bottom: 48px;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .w95-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font-ui); font-size: 0.84rem; font-weight: 700; color: var(--ink);
+    background: var(--win-face); padding: 5px 11px;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .w95-btn:active {
+    border-top-color: var(--win-dark); border-left-color: var(--win-dark);
+    border-right-color: var(--win-light); border-bottom-color: var(--win-light);
+    padding: 6px 10px 4px 12px;
+  }
+  .w95-btn.accent-primary {
+    background: var(--title-a); color: #FFFFFF;
+    border-top-color: var(--btn-hi); border-left-color: var(--btn-hi);
+    border-right-color: var(--btn-dark); border-bottom-color: var(--btn-dark);
+    box-shadow: inset -1px -1px 0 var(--btn-shadow);
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 1000;
+    background: var(--win-face); border-bottom: 2px solid var(--win-dark);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.28); padding: 7px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; color: var(--accent-deep); }
+  .progress-track {
+    width: 140px; height: 16px; background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); padding: 1px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.2s ease;
+  }
+
+  .wrap { max-width: 1120px; margin: 18px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
+  .win { padding: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,0.32); }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF; padding: 5px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 800; font-size: 0.9rem;
+  }
+  .titlebar.red { background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 100%); }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; }
+  .win-ctrls { display: flex; gap: 3px; }
+  .win-ctrl {
+    width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000; font-size: 0.7rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .win-body { background: #FFFFFF; padding: 16px 18px; margin: 2px; display: flex; flex-direction: column; gap: 12px; }
+  .win-body.grey { background: #F5F4F8; }
+
+  .hero-banner {
+    background: var(--banner-grad); color: #FFFFFF; padding: 18px 22px;
+    border-top: 3px solid var(--btn-hi); border-left: 3px solid var(--btn-hi);
+    border-right: 3px solid var(--btn-dark); border-bottom: 3px solid var(--btn-dark);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .hero-banner h1 { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 900; line-height: 1.15; }
+  .hero-banner p { color: #F2ECFF; font-size: 0.95rem; max-width: 78ch; }
+  .badge {
+    display: inline-block; align-self: flex-start; background: #FFFFFF; color: var(--accent-deep);
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900; padding: 2px 8px; border: 2px solid var(--btn-dark);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow); border-bottom: 2px solid var(--win-shadow);
+    padding: 11px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel.accent { background: var(--accent-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 { font-size: 0.96rem; font-weight: 800; color: var(--accent-deep); }
+  .panel ul, .panel ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+
+  code {
+    font-family: var(--font-mono); font-size: 0.85em;
+    background: var(--code-bg); border: 1px solid var(--code-bd); color: var(--code-ink);
+    padding: 1px 5px; font-weight: 700;
+  }
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; background: #FFFFFF; border: 2px solid #808080; }
+  .sheet-table th { background: var(--accent-soft); color: var(--accent-deep); font-weight: 800; border: 1px solid #9AA0A8; padding: 5px 8px; text-align: left; }
+  .sheet-table td { border: 1px solid #C6C6D0; padding: 4px 8px; }
+  .sheet-table td.num, .sheet-table th.num { text-align: right; font-family: var(--font-mono); font-weight: 700; }
+  .sheet-table td.fx { font-family: var(--font-mono); font-size: 0.78rem; color: var(--title-a); font-weight: 700; }
+
+  .alert-red { background: #FEE2E2; border: 3px solid #991B1B; color: #7F1D1D; padding: 12px 15px; display: flex; flex-direction: column; gap: 6px; }
+  .alert-red strong { font-size: 0.98rem; }
+
+  .step-block { background: #FFFFFF; border: 2px solid var(--code-bd); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid var(--accent-soft); padding-bottom: 6px; }
+  .step-pill { background: var(--title-a); color: #FFFFFF; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900; padding: 2px 8px; }
+  .shot-box { border: 2px solid #808080; background: #F8F7FA; padding: 6px; text-align: center; }
+  .shot-box img { max-width: 100%; height: auto; display: block; margin: 0 auto; border: 1px solid #9AA0A8; cursor: zoom-in; }
+  .shot-cap { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 8px; background: var(--accent-pale);
+    border: 1px solid var(--code-bd); padding: 7px 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  }
+  .check-row input { width: 17px; height: 17px; accent-color: var(--title-a); cursor: pointer; }
+
+  .help-lock-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: #FFF6D6; border: 2px dashed #B58900; padding: 10px 14px; font-weight: 700; color: #6E5000;
+  }
+  .help-content {
+    display: none; background: var(--accent-pale); border: 2px solid var(--title-a);
+    padding: 11px 14px; flex-direction: column; gap: 6px; font-size: 0.88rem;
+  }
+  .help-content.unlocked { display: flex; }
+  .help-content h4 { color: var(--accent-deep); font-size: 0.92rem; }
+
+  dialog.win-dialog {
+    padding: 3px; border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    background: var(--win-face); box-shadow: 8px 8px 0 rgba(0,0,0,0.45); margin: auto; color: var(--ink);
+  }
+  dialog.win-dialog::backdrop { background: rgba(24, 10, 40, 0.72); }
+  #imgLightbox { width: min(94vw, 1280px); }
+  #pwDialog { width: min(92vw, 390px); }
+  .dialog-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 84vh; overflow-y: auto; }
+  #imgLightboxEl { width: 100%; height: auto; border: 2px solid #808080; background: #fff; display: block; }
+  .pw-input {
+    width: 100%; padding: 7px 10px; font-size: 0.95rem; font-family: var(--font-mono);
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" role="banner">
+  <div class="topbar-left">
+    <a href="/#informatica" class="w95-btn" id="backLink">← Torna alla Classe</a>
+    <a href="/informatica/fogli/lezione-5-fogli-google-ricerca-pivot.html" class="w95-btn" id="theoryLink">📊 Slide Teoria 5</a>
+    <a href="https://docs.google.com/spreadsheets/create" target="_blank" rel="noopener" class="w95-btn accent-primary">➕ Apri Nuovo Foglio Google</a>
+    <button type="button" class="w95-btn" id="themeToggleBtn" onclick="toggleWinTheme()" title="Cambia tema Windows 95">🟢 Tema Verde</button>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-wrap">
+      <span id="progressText">Progresso: 0 / 8</span>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button type="button" class="w95-btn" id="btnResetChecks">↺ Azzera spunte</button>
+  </div>
+</header>
+
+<dialog id="imgLightbox" class="win-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="imgLightboxTitle">Screenshot Fogli Google</span></div>
+    <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google">
+  </div>
+</dialog>
+
+<dialog id="pwDialog" class="win-dialog" aria-labelledby="pwDialogTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="pwDialogTitle">🔑 Area Riservata Docente</span></div>
+    <button type="button" class="win-ctrl" onclick="closePwDialog()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <p style="font-size:0.88rem;">Inserisci la password docente per sbloccare gli aiuti e i risultati attesi di tutti gli esercizi:</p>
+    <input type="password" id="pwInput" class="pw-input" placeholder="Password..." aria-label="Password docente">
+    <p id="pwErr" style="display:none;color:#991B1B;font-size:0.82rem;font-weight:700;">Password non corretta.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="w95-btn" onclick="closePwDialog()">Annulla</button>
+      <button type="button" class="w95-btn accent-primary" onclick="submitTeacherPw()">Sblocca</button>
+    </div>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="win bevel-out">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧪</span><span>Laboratorio 5 — Fogli Google al PC</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div class="hero-banner">
+        <span class="badge">LABORATORIO PRATICO INDIVIDUALE</span>
+        <h1>Ricerca Dati, Riferimenti Misti, Formati &amp; Tabelle Pivot</h1>
+        <p>Automazione di un modulo ordine con <code>CERCA.VERT</code> e <code>SE.ERRORE</code>, matrice sconti con riferimenti misti, ricerche bidirezionali con <code>INDICE+CONFRONTA</code>/<code>CERCA.X</code>/<code>CERCA.ORIZZ</code> e riepilogo dinamico con <strong>Tabelle Pivot</strong>.</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel accent">
+          <h3>📁 Nome file obbligatorio</h3>
+          <p><code>Lab5_FogliGoogle_Cognome_Nome_Classe</code></p>
+          <p style="font-size:0.82rem;color:var(--muted);">Un solo file Google Fogli con tutte le schede richieste.</p>
+        </div>
+        <div class="panel">
+          <h3>🗂️ Schede da creare nel file</h3>
+          <ul>
+            <li><code>Es1_ListinoCerca</code> (guidata)</li>
+            <li><code>Es2_MatriceSconti</code> (autonoma)</li>
+            <li><code>Es3_RicercaAvanzata</code> (autonoma)</li>
+            <li><code>Es4_VenditePivot</code> + <code>Es4_TabellaPivot</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVVISO CRITICO -->
+  <section class="win bevel-out">
+    <div class="titlebar red">
+      <div class="titlebar-left"><span>⛔</span><span>AVVISO CRITICO — Lavoro Individuale</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div class="alert-red">
+        <strong>È SEVERAMENTE VIETATO condividere il proprio file con altri compagni o copiare file altrui.</strong>
+        <p style="font-size:0.9rem;">Ogni elaborato deve essere realizzato interamente in autonomia sul proprio account Google. Google Drive registra automaticamente autore, data e ora di ogni modifica nella <strong>Cronologia versioni</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTE A: ESERCIZIO 1 GUIDATO -->
+  <section class="win bevel-out" id="parte-a">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧭</span><span>Parte A — Esercizio 1 (Guidato Passo-Passo): Es1_ListinoCerca</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <p>Crea un nuovo Foglio Google, rinominalo <code>Lab5_FogliGoogle_Cognome_Nome_Classe</code> e rinomina la prima scheda in <code>Es1_ListinoCerca</code>. Segui i 4 step (clicca gli screenshot per ingrandirli).</p>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 1</span><strong>Inserisci Listino prodotti e Modulo Ordine</strong></div>
+        <div class="grid-2">
+          <table class="sheet-table">
+            <thead><tr><th>A: Codice</th><th>B: Prodotto</th><th class="num">C: Prezzo</th></tr></thead>
+            <tbody>
+              <tr><td>P101</td><td>Mouse Wireless</td><td class="num">19,90</td></tr>
+              <tr><td>P102</td><td>Tastiera Meccanica</td><td class="num">54,00</td></tr>
+              <tr><td>P103</td><td>Cuffie Studio</td><td class="num">45,00</td></tr>
+              <tr><td>P104</td><td>Webcam Full HD</td><td class="num">59,50</td></tr>
+              <tr><td>P105</td><td>Hub USB-C 7 porte</td><td class="num">32,00</td></tr>
+            </tbody>
+          </table>
+          <table class="sheet-table">
+            <thead><tr><th>E: Codice</th><th class="num">F: Q.tà</th><th>G: Prodotto</th><th>H: Prezzo unit.</th><th>I: Totale riga</th></tr></thead>
+            <tbody>
+              <tr><td>P103</td><td class="num">2</td><td class="fx">step 2</td><td class="fx">step 2</td><td class="fx">step 3</td></tr>
+              <tr><td>P101</td><td class="num">5</td><td class="fx">step 2</td><td class="fx">step 2</td><td class="fx">step 3</td></tr>
+              <tr><td>P104</td><td class="num">1</td><td class="fx">step 2</td><td class="fx">step 2</td><td class="fx">step 3</td></tr>
+              <tr><td>P999</td><td class="num">1</td><td class="fx">step 2</td><td class="fx">step 2</td><td class="fx">step 3</td></tr>
+              <tr><td></td><td></td><td></td><td><strong>Totale ordine</strong></td><td class="fx">I7</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab5_step1_listino.png" alt="Step 1: listino prodotti e modulo ordine" onclick="openImgLightbox(this.src, 'Step 1 — Listino e codici ordine in Es1_ListinoCerca')">
+          <div class="shot-cap">Clicca l'immagine per ingrandirla · Allarga la colonna B per leggere i nomi completi.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s1"> Step 1 completato: listino e righe ordine inseriti</label>
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 2</span><strong>Ricerca automatica con <code>CERCA.VERT</code> e <code>SE.ERRORE</code></strong></div>
+        <ul>
+          <li>In <code>G3</code>: <code>=SE.ERRORE(CERCA.VERT(E3; $A$3:$C$7; 2; FALSO); "Codice inesistente")</code> → trascina fino a <code>G6</code>.</li>
+          <li>In <code>H3</code>: <code>=SE.ERRORE(CERCA.VERT(E3; $A$3:$C$7; 3; FALSO); 0)</code> → trascina fino a <code>H6</code>.</li>
+        </ul>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab5_step2_cerca_vert.png" alt="Step 2: formula CERCA.VERT con SE.ERRORE" onclick="openImgLightbox(this.src, 'Step 2 — CERCA.VERT e gestione codice inesistente P999')">
+          <div class="shot-cap">Osserva come <code>P999</code> mostra <em>Codice inesistente</em> invece dell'errore <code>#N/D</code>.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s2"> Step 2 completato: prodotti e prezzi cercati automaticamente</label>
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 3</span><strong>Calcolo totali di riga e Totale ordine</strong></div>
+        <ul>
+          <li>In <code>I3</code>: <code>=F3*H3</code> → trascina fino a <code>I6</code> (<code>90,00</code> · <code>99,50</code> · <code>59,50</code> · <code>0,00</code>).</li>
+          <li>In <code>I7</code>: <code>=SOMMA(I3:I6)</code> → <strong>249,00</strong>.</li>
+        </ul>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab5_step3_errore_totale.png" alt="Step 3: totali di riga e totale ordine 249" onclick="openImgLightbox(this.src, 'Step 3 — Totali di riga e SOMMA in I7')">
+          <div class="shot-cap">Totale ordine atteso in <code>I7</code>: <strong>249,00</strong>.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s3"> Step 3 completato: totali calcolati senza errori</label>
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 4</span><strong>Formato Contabilità e Colori alternati</strong></div>
+        <ul>
+          <li>Seleziona <code>C3:C7</code> e <code>H3:I7</code>, poi applica <strong>Formato → Numero → Contabilità</strong>.</li>
+          <li>Applica <strong>Formato → Colori alternati</strong> ad <code>A2:C7</code> e ad <code>E2:I7</code> (attiva anche la <em>Riga piè di pagina</em>).</li>
+        </ul>
+        <div class="shot-box">
+          <img src="/informatica/fogli/img/lab5_step4_contabilita_stili.png" alt="Step 4: formato Contabilità e colori alternati" onclick="openImgLightbox(this.src, 'Step 4 — Formato Contabilità e stile viola coordinato')">
+          <div class="shot-cap">Nota i simboli <code>€</code> incolonnati a sinistra e lo zero mostrato come <code>€ -</code>.</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s4"> Step 4 completato: formato Contabilità e stili applicati</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 2 -->
+  <section class="win bevel-out" id="es2">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📐</span><span>Parte B — Esercizio 2: Es2_MatriceSconti</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Crea la scheda <code>Es2_MatriceSconti</code> con la tabella in <code>A3:F7</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>A: Articolo</th><th class="num">B: Prezzo base</th><th class="num">C: 5%</th><th class="num">D: 10%</th><th class="num">E: 15%</th><th class="num">F: 25%</th></tr></thead>
+        <tbody>
+          <tr><td>Monitor 24"</td><td class="num">160,00</td><td class="fx">=$B4*(1-C$3)</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Stampante Laser</td><td class="num">220,00</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Notebook 15"</td><td class="num">640,00</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+          <tr><td>Tablet Pro</td><td class="num">380,00</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td><td class="fx">trascina</td></tr>
+        </tbody>
+      </table>
+      <div class="panel accent">
+        <ul>
+          <li>Scrivi <strong>una sola formula</strong> con riferimenti misti in <code>C4</code> e trascinala su tutto <code>C4:F7</code>.</li>
+          <li>Applica il formato <strong>Contabilità</strong> e <strong>Colori alternati</strong>.</li>
+          <li>Crea un <strong>Grafico a colonne</strong> da <code>A3:F7</code> con <strong>legenda in alto</strong>, <strong>etichette dati</strong> attive e titolo <em>Confronto prezzi per fascia di sconto</em>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Monitor: <code>152 | 144 | 136 | 120 €</code> · Stampante: <code>209 | 198 | 187 | 165 €</code></p>
+        <p>Notebook: <code>608 | 576 | 544 | 480 €</code> · Tablet: <code>361 | 342 | 323 | 285 €</code></p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es2-done"> Esercizio 2 completato: matrice mista e grafico avanzato</label>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 3 -->
+  <section class="win bevel-out" id="es3">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🔍</span><span>Parte B — Esercizio 3: Es3_RicercaAvanzata</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Crea la scheda <code>Es3_RicercaAvanzata</code> con le due tabelle seguenti:</p>
+      <div class="grid-2">
+        <table class="sheet-table">
+          <thead><tr><th>A: Reparto</th><th>B: Prodotto</th><th>C: Codice</th></tr></thead>
+          <tbody>
+            <tr><td>Informatica</td><td>Laptop Air</td><td>K-201</td></tr>
+            <tr><td>Audio</td><td>Cassa Bluetooth</td><td>K-202</td></tr>
+            <tr><td>Ufficio</td><td>Seduta Ergonomica</td><td>K-203</td></tr>
+            <tr><td>Telefonia</td><td>Smartphone 5G</td><td>K-204</td></tr>
+          </tbody>
+        </table>
+        <table class="sheet-table">
+          <thead><tr><th>A: Trimestre</th><th class="num">T1</th><th class="num">T2</th><th class="num">T3</th><th class="num">T4</th></tr></thead>
+          <tbody>
+            <tr><td>Fatturato (€)</td><td class="num">12000</td><td class="num">15000</td><td class="num">14000</td><td class="num">18000</td></tr>
+            <tr><td>Margine (%)</td><td class="num">18%</td><td class="num">22%</td><td class="num">20%</td><td class="num">25%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel accent">
+        <ul>
+          <li>Con codice cercato <code>K-203</code> in <code>F2</code>, estrai il <strong>Prodotto</strong> con <code>INDICE</code>+<code>CONFRONTA</code> e il <strong>Reparto</strong> con <code>CERCA.X</code> (messaggio <code>"Non trovato"</code> se il codice è <code>K-999</code>).</li>
+          <li>Dalla tabella orizzontale, estrai Fatturato e Margine di <strong><code>T3</code></strong> con <code>CERCA.ORIZZ</code>.</li>
+          <li>Crea un <strong>Grafico combinato</strong> (Colonne = Fatturato su asse sinistro, Linea = Margine su <strong>asse destro</strong>).</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Per <code>K-203</code>: <strong>Seduta Ergonomica</strong> e <strong>Ufficio</strong> · Per <code>K-999</code>: <strong>Non trovato</strong>.</p>
+        <p>Con <code>CERCA.ORIZZ</code> su <code>T3</code>: Fatturato <strong>14.000,00 €</strong> · Margine <strong>20%</strong>.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es3-done"> Esercizio 3 completato: ricerche avanzate e grafico combinato</label>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 4 -->
+  <section class="win bevel-out" id="es4">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📊</span><span>Parte B — Esercizio 4: Es4_VenditePivot &amp; Es4_TabellaPivot</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <p>Crea la scheda <code>Es4_VenditePivot</code> e inserisci questi 10 record di vendita in <code>A2:F12</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>Venditore</th><th>Città</th><th>Articolo</th><th class="num">Gen</th><th class="num">Feb</th><th class="num">Mar</th></tr></thead>
+        <tbody>
+          <tr><td>Gobetti</td><td>Como</td><td>Martello AB1</td><td class="num">101</td><td class="num">98</td><td class="num">76</td></tr>
+          <tr><td>Gobetti</td><td>Varese</td><td>Pinza CD2</td><td class="num">21</td><td class="num">102</td><td class="num">0</td></tr>
+          <tr><td>Astolfi</td><td>Torino</td><td>Cacciavite XD3</td><td class="num">145</td><td class="num">132</td><td class="num">122</td></tr>
+          <tr><td>Astolfi</td><td>Torino</td><td>Martello BD3</td><td class="num">23</td><td class="num">45</td><td class="num">56</td></tr>
+          <tr><td>Linetti</td><td>Verona</td><td>Cacciavite XD3</td><td class="num">23</td><td class="num">34</td><td class="num">32</td></tr>
+          <tr><td>Marelli</td><td>Padova</td><td>Martello AB1</td><td class="num">21</td><td class="num">23</td><td class="num">23</td></tr>
+          <tr><td>Linetti</td><td>Verona</td><td>Pinza CD2</td><td class="num">21</td><td class="num">102</td><td class="num">0</td></tr>
+          <tr><td>Marelli</td><td>Padova</td><td>Forbice CX1</td><td class="num">89</td><td class="num">87</td><td class="num">76</td></tr>
+          <tr><td>Gobetti</td><td>Varese</td><td>Martello AB1</td><td class="num">27</td><td class="num">25</td><td class="num">26</td></tr>
+          <tr><td>D'Anna</td><td>Napoli</td><td>Cacciavite XD3</td><td class="num">21</td><td class="num">23</td><td class="num">23</td></tr>
+        </tbody>
+      </table>
+      <div class="panel accent">
+        <ul>
+          <li>Seleziona <code>A2:F12</code>, clicca <strong>Inserisci → Tabella pivot</strong> su un <strong>nuovo foglio</strong> e rinominalo <code>Es4_TabellaPivot</code>.</li>
+          <li>Configura l'Editor: <strong>Righe:</strong> <code>Articolo</code> · <strong>Colonne:</strong> <code>Venditore</code> · <strong>Valori:</strong> <code>Gen</code> (prima <code>SOMMA</code>, poi prova <code>MEDIA</code>) · <strong>Filtri:</strong> <code>Città</code>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p>Totale generale <code>Gen</code>: <strong>492</strong> (<code>Cacciavite XD3</code> 189 · <code>Forbice CX1</code> 89 · <code>Martello AB1</code> 149 · <code>Martello BD3</code> 23 · <code>Pinza CD2</code> 42).</p>
+        <p>Per venditore: Astolfi <strong>168</strong> · D'Anna <strong>21</strong> · Gobetti <strong>149</strong> · Linetti <strong>44</strong> · Marelli <strong>110</strong>. Media complessiva <code>Gen</code>: <strong>49,20</strong>.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es4-done"> Esercizio 4 completato: Tabella Pivot creata e configurata</label>
+    </div>
+  </section>
+
+  <!-- PARTE C: CONSEGNA -->
+  <section class="win bevel-out" id="consegna">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📤</span><span>Parte C — Procedura Guidata di Consegna su Google Classroom</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <div class="grid-2">
+        <div class="panel ok">
+          <h3>✅ Controllo Finale prima di consegnare</h3>
+          <label class="check-row"><input type="checkbox" data-check="fin-name"> Il file si chiama <code>Lab5_FogliGoogle_Cognome_Nome_Classe</code> e contiene tutte le schede richieste</label>
+        </div>
+        <div class="panel">
+          <h3>🚀 4 Passi per consegnare</h3>
+          <ol>
+            <li>Apri il compito <strong>Laboratorio 5 — Fogli Google</strong> su Google Classroom.</li>
+            <li>Clicca <strong>«+ Aggiungi o crea» → «Google Drive»</strong>.</li>
+            <li>Seleziona il file <code>Lab5_FogliGoogle_Cognome_Nome_Classe</code> dal tuo Drive.</li>
+            <li>Premi <strong>Consegna</strong> e conferma la finestra di invio.</li>
+          </ol>
+          <p style="font-size:0.8rem;color:#991B1B;font-weight:700;">Non condividere il file con altri compagni via link o email!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const THEME_KEY = 'tm_lez5_theme';
+  const themeBtn = document.getElementById('themeToggleBtn');
+  function applyTheme(theme) {
+    const t = theme === 'green' ? 'green' : 'purple';
+    document.documentElement.dataset.theme = t;
+    themeBtn.textContent = t === 'green' ? '🟣 Tema Viola' : '🟢 Tema Verde';
+    try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+  }
+  window.toggleWinTheme = function() {
+    applyTheme(document.documentElement.dataset.theme === 'green' ? 'purple' : 'green');
+  };
+  try { applyTheme(localStorage.getItem(THEME_KEY) || 'purple'); } catch (_) { applyTheme('purple'); }
+
+  const STORAGE_KEY = 'tm_lab5_fogli_checks';
+  const HELP_KEY = 'tm_lab5_fogli_teacher';
+  const checkboxes = Array.from(document.querySelectorAll('input[data-check]'));
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+  const imgLightbox = document.getElementById('imgLightbox');
+  const pwDialog = document.getElementById('pwDialog');
+  const pwInput = document.getElementById('pwInput');
+  const pwErr = document.getElementById('pwErr');
+
+  function applyHelpUnlocked(unlocked) {
+    document.querySelectorAll('[data-lock-box]').forEach(el => { el.style.display = unlocked ? 'none' : 'flex'; });
+    document.querySelectorAll('[data-help-content]').forEach(el => { el.classList.toggle('unlocked', unlocked); });
+  }
+  window.openPwDialog = function() {
+    pwInput.value = ''; pwErr.style.display = 'none';
+    if (!pwDialog.open) pwDialog.showModal();
+    setTimeout(() => pwInput.focus(), 40);
+  };
+  window.closePwDialog = function() { if (pwDialog.open) pwDialog.close(); };
+  window.submitTeacherPw = function() {
+    if (pwInput.value.trim() === 'Thomas') {
+      try { sessionStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+      applyHelpUnlocked(true); closePwDialog();
+    } else {
+      pwErr.style.display = 'block'; pwInput.select();
+    }
+  };
+  pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); window.submitTeacherPw(); } });
+  pwDialog.addEventListener('click', (e) => {
+    const r = pwDialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePwDialog();
+  });
+  try { if (sessionStorage.getItem(HELP_KEY) === '1') applyHelpUnlocked(true); } catch (_) {}
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checkboxes.forEach(cb => { cb.checked = Boolean(saved[cb.dataset.check]); });
+    } catch (_) {}
+  }
+  function saveState() {
+    const state = {};
+    checkboxes.forEach(cb => { if (cb.checked) state[cb.dataset.check] = true; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    updateProgress();
+  }
+  function updateProgress() {
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const total = checkboxes.length;
+    progressText.textContent = `Progresso: ${done} / ${total}`;
+    progressFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  }
+  checkboxes.forEach(cb => cb.addEventListener('change', saveState));
+  document.getElementById('btnResetChecks').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutte le spunte di avanzamento del laboratorio?')) return;
+    checkboxes.forEach(cb => { cb.checked = false; });
+    saveState();
+  });
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() { if (imgLightbox.open) imgLightbox.close(); };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeImgLightbox();
+  });
+
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const th = document.getElementById('theoryLink');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; back.textContent = '← Torna a 3°L RIM'; th.href = '/informatica/fogli/lezione-5-fogli-google-ricerca-pivot.html?classe=3l'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; back.textContent = '← Torna a 2H AFM'; th.href = '/informatica/fogli/lezione-5-fogli-google-ricerca-pivot.html?classe=2h'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; back.textContent = '← Torna a 2G AFM'; th.href = '/informatica/fogli/lezione-5-fogli-google-ricerca-pivot.html?classe=2g'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  loadState();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
