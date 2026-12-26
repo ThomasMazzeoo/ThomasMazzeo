@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio 6: Fogli Google al PC — Analisi What-If, RATA, Ricerca Obiettivo &amp; Scenari</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --desk-rad: #0C835E;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --accent-deep: #0B4D2C;
+    --accent-soft: #DCEFE4;
+    --accent-pale: #EDF7F1;
+    --code-bg: #E8F2EC;
+    --code-bd: #9EC4AF;
+    --code-ink: #073D24;
+    --btn-hi: #4DD08E;
+    --btn-dark: #032615;
+    --btn-shadow: #053A21;
+    --banner-grad: linear-gradient(135deg, #073B23 0%, #0A5C36 55%, #198754 100%);
+    --ink: #0F1712;
+    --muted: #3A473F;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 25% 10%, var(--desk-rad) 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    min-height: 100vh; padding-bottom: 48px;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .w95-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font-ui); font-size: 0.84rem; font-weight: 700; color: var(--ink);
+    background: var(--win-face); padding: 5px 11px;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .w95-btn:active {
+    border-top-color: var(--win-dark); border-left-color: var(--win-dark);
+    border-right-color: var(--win-light); border-bottom-color: var(--win-light);
+    padding: 6px 10px 4px 12px;
+  }
+  .w95-btn.accent-primary {
+    background: var(--title-a); color: #FFFFFF;
+    border-top-color: var(--btn-hi); border-left-color: var(--btn-hi);
+    border-right-color: var(--btn-dark); border-bottom-color: var(--btn-dark);
+    box-shadow: inset -1px -1px 0 var(--btn-shadow);
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 1000;
+    background: var(--win-face); border-bottom: 2px solid var(--win-dark);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.28); padding: 7px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; color: var(--accent-deep); }
+  .progress-track {
+    width: 140px; height: 16px; background: #FFFFFF;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); padding: 1px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.2s ease;
+  }
+
+  .wrap { max-width: 1120px; margin: 18px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
+  .win { padding: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,0.32); }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF; padding: 5px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 800; font-size: 0.9rem;
+  }
+  .titlebar.red { background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 100%); }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; }
+  .win-ctrls { display: flex; gap: 3px; }
+  .win-ctrl {
+    width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000; font-size: 0.7rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .win-body { background: #FFFFFF; padding: 16px 18px; margin: 2px; display: flex; flex-direction: column; gap: 12px; }
+  .win-body.grey { background: #F4F6F5; }
+
+  .hero-banner {
+    background: var(--banner-grad); color: #FFFFFF; padding: 18px 22px;
+    border-top: 3px solid var(--btn-hi); border-left: 3px solid var(--btn-hi);
+    border-right: 3px solid var(--btn-dark); border-bottom: 3px solid var(--btn-dark);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .hero-banner h1 { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 900; line-height: 1.15; }
+  .hero-banner p { color: #E2F6EB; font-size: 0.95rem; max-width: 78ch; }
+  .badge {
+    display: inline-block; align-self: flex-start; background: #FFFFFF; color: var(--accent-deep);
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900; padding: 2px 8px; border: 2px solid var(--btn-dark);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow); border-bottom: 2px solid var(--win-shadow);
+    padding: 11px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel.accent { background: var(--accent-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 { font-size: 0.96rem; font-weight: 800; color: var(--accent-deep); }
+  .panel ul, .panel ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+
+  code {
+    font-family: var(--font-mono); font-size: 0.85em;
+    background: var(--code-bg); border: 1px solid var(--code-bd); color: var(--code-ink);
+    padding: 1px 5px; font-weight: 700;
+  }
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; background: #FFFFFF; border: 2px solid #808080; }
+  .sheet-table th { background: var(--accent-soft); color: var(--accent-deep); font-weight: 800; border: 1px solid #9AA0A8; padding: 5px 8px; text-align: left; }
+  .sheet-table td { border: 1px solid #C6C6D0; padding: 4px 8px; }
+  .sheet-table td.num, .sheet-table th.num { text-align: right; font-family: var(--font-mono); font-weight: 700; }
+  .sheet-table td.fx { font-family: var(--font-mono); font-size: 0.78rem; color: var(--title-a); font-weight: 700; }
+
+  .alert-red { background: #FEE2E2; border: 3px solid #991B1B; color: #7F1D1D; padding: 12px 15px; display: flex; flex-direction: column; gap: 6px; }
+  .alert-red strong { font-size: 0.98rem; }
+
+  .step-block { background: #FFFFFF; border: 2px solid var(--code-bd); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid var(--accent-soft); padding-bottom: 6px; }
+  .step-pill { background: var(--title-a); color: #FFFFFF; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900; padding: 2px 8px; }
+  .shot-box { border: 2px solid #808080; background: #F8F7FA; padding: 6px; text-align: center; }
+  .shot-box img { max-width: 100%; height: auto; display: block; margin: 0 auto; border: 1px solid #9AA0A8; cursor: zoom-in; }
+  .shot-cap { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 8px; background: var(--accent-pale);
+    border: 1px solid var(--code-bd); padding: 7px 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  }
+  .check-row input { width: 17px; height: 17px; accent-color: var(--title-a); cursor: pointer; }
+
+  .help-lock-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: #FFF6D6; border: 2px dashed #B58900; padding: 10px 14px; font-weight: 700; color: #6E5000;
+  }
+  .help-content {
+    display: none; background: var(--accent-pale); border: 2px solid var(--title-a);
+    padding: 11px 14px; flex-direction: column; gap: 6px; font-size: 0.88rem;
+  }
+  .help-content.unlocked { display: flex; }
+  .help-content h4 { color: var(--accent-deep); font-size: 0.92rem; }
+
+  dialog.win-dialog {
+    padding: 3px; border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    background: var(--win-face); box-shadow: 8px 8px 0 rgba(0,0,0,0.45); margin: auto; color: var(--ink);
+  }
+  dialog.win-dialog::backdrop { background: rgba(0, 40, 28, 0.72); }
+  #imgLightbox { width: min(94vw, 1280px); }
+  #pwDialog { width: min(92vw, 390px); }
+  .dialog-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 84vh; overflow-y: auto; }
+  #imgLightboxEl { width: 100%; height: auto; border: 2px solid #808080; background: #fff; display: block; }
+  .pw-input {
+    width: 100%; padding: 7px 10px; font-size: 0.95rem; font-family: var(--font-mono);
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" role="banner">
+  <div class="topbar-left">
+    <a href="/#informatica" class="w95-btn" id="backLink">← Torna alla Classe</a>
+    <a href="/informatica/fogli/lezione-6-fogli-google-simulazione-scenari.html" class="w95-btn" id="theoryLink">📊 Slide Teoria 6</a>
+    <a href="https://docs.google.com/spreadsheets/create" target="_blank" rel="noopener" class="w95-btn accent-primary">➕ Apri Nuovo Foglio Google</a>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-wrap">
+      <span id="progressText">Progresso: 0 / 8</span>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button type="button" class="w95-btn" id="btnResetChecks">↺ Azzera spunte</button>
+  </div>
+</header>
+
+<dialog id="imgLightbox" class="win-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="imgLightboxTitle">Screenshot guidato</span></div>
+    <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google">
+  </div>
+</dialog>
+
+<dialog id="pwDialog" class="win-dialog" aria-labelledby="pwDialogTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="pwDialogTitle">🔑 Area Docente — Sblocca Aiuti</span></div>
+    <button type="button" class="win-ctrl" onclick="closePwDialog()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <p style="font-size:0.88rem;">Inserisci la password del docente per visualizzare gli aiuti e i risultati attesi di tutti gli esercizi autonomi.</p>
+    <input type="password" id="pwInput" class="pw-input" placeholder="Password docente" aria-label="Password docente">
+    <p id="pwErr" style="display:none;color:#991B1B;font-size:0.82rem;font-weight:700;">Password non corretta. Riprova.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="w95-btn" onclick="closePwDialog()">Annulla</button>
+      <button type="button" class="w95-btn accent-primary" onclick="submitTeacherPw()">Sblocca</button>
+    </div>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="win bevel-out">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🧪</span><span>Laboratorio 6 — Fogli Google al PC</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body">
+      <div class="hero-banner">
+        <span class="badge">LABORATORIO PRATICO INDIVIDUALE</span>
+        <h1>Analisi What-If, Funzione RATA, Ricerca Obiettivo &amp; Scenari</h1>
+        <p>Crea un unico file su Fogli Google con <strong>4 schede</strong>: 1 esercizio guidato passo-passo con screenshot reali e 3 esercizi autonomi su matrici di utile, punto di pareggio (Break-Even) e gestione scenari dinamica.</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel accent">
+          <h3>📁 Nome file obbligatorio</h3>
+          <p><code style="font-size:0.94rem;">Lab6_FogliGoogle_Cognome_Nome_Classe</code></p>
+          <p style="font-size:0.84rem;color:var(--muted);">Esempio: <code>Lab6_FogliGoogle_Rossi_Marco_3L</code></p>
+        </div>
+        <div class="panel">
+          <h3>🗂️ Schede richieste nel file</h3>
+          <ul>
+            <li><code>Es1_Finanziamento</code> — Guidato (<code>RATA</code>, tabella 1D e matrice 2D)</li>
+            <li><code>Es2_RicaviMatrice</code> — Matrici utili 2D &amp; formattazione condizionale</li>
+            <li><code>Es3_ObiettivoBEP</code> — Ricerca Obiettivo, Break-Even &amp; grafico</li>
+            <li><code>Es4_ScenariCorsi</code> — Gestione Scenari dinamica con menu a discesa</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVVISO CRITICO -->
+  <section class="win bevel-out">
+    <div class="titlebar red">
+      <div class="titlebar-left"><span>⚠️</span><span>Regola Obbligatoria — Lavoro Individuale</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">!</span></div>
+    </div>
+    <div class="win-body">
+      <div class="alert-red">
+        <strong>È SEVERAMENTE VIETATO condividere il proprio file con altri compagni o copiare file altrui.</strong>
+        <p>Ogni studente deve creare e compilare il file autonomamente sul proprio PC. Ricorda che <strong>Google Drive registra autore, data e ora di ogni singola modifica</strong> nella <em>Cronologia versioni</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTE A: ESERCIZIO 1 GUIDATO -->
+  <section class="win bevel-out" id="es1">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📊</span><span>Parte A — Esercizio 1 (Guidato passo-passo): Ago &amp; Filo S.p.A. — Finanziamento</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 1</span><strong>Prepara i dati di partenza del finanziamento</strong></div>
+        <p>Apri un nuovo Foglio Google, rinominalo <code>Lab6_FogliGoogle_Cognome_Nome_Classe</code> e rinomina la prima scheda in <code>Es1_Finanziamento</code>. Inserisci in <code>A1:B5</code> i parametri: <code>Capitale = 120000</code> (formato Valuta <code>€</code>), <code>Tasso annuo = 10%</code> (formato Percentuale), <code>Durata (mesi) = 48</code>. Lascia <code>B5</code> vuota per il prossimo step.</p>
+        <div class="shot-box">
+          <img src="img/lab6_step1_dati.png" alt="Step 1: dati iniziali Ago & Filo S.p.A. in Fogli Google" onclick="openImgLightbox(this.src,'Es1 · Step 1 — Dati di partenza')">
+          <div class="shot-cap">Clicca l'immagine per ingrandire</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s1"> Step 1 completato: scheda rinominata e parametri inseriti</label>
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 2</span><strong>Calcola la rata mensile con <code>RATA</code></strong></div>
+        <p>In <code>B5</code> inserisci <code>=RATA(B3/12; B4; -B2)</code>: dividi il tasso annuo per <code>12</code> e metti il segno <code>-</code> davanti al capitale per ottenere la rata positiva (<strong>€ 3.043,51</strong>). Evidenzia <code>B5</code> in grassetto con sfondo verde chiaro.</p>
+        <div class="shot-box">
+          <img src="img/lab6_step2_rata.png" alt="Step 2: funzione RATA inserita in B5" onclick="openImgLightbox(this.src,'Es1 · Step 2 — Funzione RATA')">
+          <div class="shot-cap">Clicca l'immagine per ingrandire</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s2"> Step 2 completato: rata mensile calcolata (€ 3.043,51)</label>
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 3</span><strong>Crea la simulazione a 1 variabile (Durata in mesi)</strong></div>
+        <p>Unisci <code>D1:L1</code> con titolo <em>Simulazione 1 Variabile — Rata al variare dei mesi</em>. In <code>E2:L2</code> inserisci le durate <code>12, 24, 36, 48, 60, 72, 84, 96</code>. In <code>E3</code> scrivi <code>=RATA($B$3/12; E2; -$B$2)</code> e trascina fino a <code>L3</code>. Formatta in Valuta <code>€</code>.</p>
+        <div class="shot-box">
+          <img src="img/lab6_step3_tabella1d.png" alt="Step 3: simulazione 1 variabile da 12 a 96 mesi" onclick="openImgLightbox(this.src,'Es1 · Step 3 — Simulazione 1 variabile')">
+          <div class="shot-cap">Clicca l'immagine per ingrandire</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s3"> Step 3 completato: simulazione 1 variabile da 12 a 96 mesi</label>
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-pill">STEP 4</span><strong>Costruisci la matrice a 2 variabili (Durata × Tasso annuo)</strong></div>
+        <p>Unisci <code>D5:H5</code> con titolo <em>Matrice 2 Variabili — Durata × Tasso annuo</em>. In <code>E6:H6</code> inserisci i tassi <code>8%, 10%, 12%, 14%</code>; in <code>D7:D10</code> inserisci le durate <code>24, 36, 48, 60</code>. In <code>E7</code> scrivi <code>=RATA(E$6/12; $D7; -$B$2)</code>, trascina su tutta la matrice 4×4 e formatta in Valuta <code>€</code>. Controlla che <code>F9</code> (48 mesi × 10%) dia <strong>€ 3.043,51</strong>.</p>
+        <div class="shot-box">
+          <img src="img/lab6_step4_matrice2d.png" alt="Step 4: matrice 2 variabili Durata × Tasso annuo" onclick="openImgLightbox(this.src,'Es1 · Step 4 — Matrice 2 variabili')">
+          <div class="shot-cap">Clicca l'immagine per ingrandire</div>
+        </div>
+        <label class="check-row"><input type="checkbox" data-check="es1-s4"> Step 4 completato: matrice 2D completa e formattata in €</label>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 2 -->
+  <section class="win bevel-out" id="es2">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📈</span><span>Parte B — Esercizio 2: Inventio S.r.L. — Matrici Utile a 2 Variabili</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <p>Crea una nuova scheda chiamata <code>Es2_RicaviMatrice</code>. Inserisci in <code>A1:B6</code> i parametri di partenza dell'azienda:</p>
+      <table class="sheet-table">
+        <thead><tr><th>A (Parametro)</th><th class="num">B (Valore)</th><th>Nota</th></tr></thead>
+        <tbody>
+          <tr><td>Ricavo unitario mensile (<code>B2</code>)</td><td class="num">€ 15,00</td><td>Prezzo incassato per cliente al mese</td></tr>
+          <tr><td>Costo unitario mensile (<code>B3</code>)</td><td class="num">€ 8,00</td><td>Costo diretto per cliente al mese</td></tr>
+          <tr><td>Spese annuali fisse (<code>B4</code>)</td><td class="num">€ 125,00</td><td>Costi fissi annui di gestione</td></tr>
+          <tr><td>Clienti (<code>B5</code>)</td><td class="num">10</td><td>Numero base clienti</td></tr>
+          <tr><td><strong>Utile annuo (<code>B6</code>)</strong></td><td class="fx">=((B2-B3)*B5*12)-B4</td><td>Risultato base: <strong>€ 715,00</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="panel accent">
+        <ul>
+          <li><strong>Tabella A (Clienti × Spese annuali):</strong> in <code>E2:H2</code> inserisci i clienti <code>8, 16, 24, 32</code>; in <code>D3:D7</code> inserisci le spese <code>€ 100, € 120, € 140, € 160, € 180</code>. In <code>E3</code> usa <code>=(($B$2-$B$3)*E$2*12)-$D3</code> e trascina su tutta la griglia.</li>
+          <li><strong>Tabella B (Ricavo unitario × Clienti):</strong> in <code>E10:H10</code> inserisci i ricavi <code>€ 5, € 10, € 15, € 20</code>; in <code>D11:D14</code> inserisci i clienti <code>10, 15, 20, 25</code>. In <code>E11</code> usa <code>=((E$10-$B$3)*$D11*12)-$B$4</code> e trascina.</li>
+          <li>Applica la <strong>Formattazione condizionale</strong> a entrambe le matrici: <strong>rosso</strong> se <code>&lt; 0</code> (perdita), <strong>verde</strong> se <code>&ge; 0</code> (utile).</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p><strong>Tabella A (Clienti × Spese):</strong> per <code>€ 100</code> spese → <code>€ 572 | € 1.244 | € 1.916 | € 2.588</code>; per <code>€ 180</code> spese → <code>€ 492 | € 1.164 | € 1.836 | € 2.508</code>.</p>
+        <p><strong>Tabella B (Ricavo × Clienti):</strong> prima colonna (<code>€ 5</code>) tutta in perdita: <code>-€ 485 | -€ 665 | -€ 845 | -€ 1.025</code>. Valore massimo (<code>€ 20 × 25 clienti</code>): <strong>€ 3.475,00</strong>.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es2-done"> Esercizio 2 completato: entrambe le matrici 2D e formattazione condizionale pronte</label>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 3 -->
+  <section class="win bevel-out" id="es3">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>⚖️</span><span>Parte B — Esercizio 3: Ricerca Obiettivo &amp; Punto di Pareggio (Break-Even)</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <p>Crea una nuova scheda chiamata <code>Es3_ObiettivoBEP</code> e svolgi entrambi i mini-modelli di calcolo inverso (puoi verificare i risultati con l'estensione gratuita <em>Goal Seek</em> se installata).</p>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Parte 1 — Retribuzione mensile</h3>
+          <ul>
+            <li><code>B2</code> Ore giornaliere: <code>8</code></li>
+            <li><code>B3</code> Paga oraria: <code>€ 6,00</code></li>
+            <li><code>B4</code> Giorni/mese: <code>20</code></li>
+            <li><code>B5</code> Stipendio: <code>=B2*B3*B4</code> (<code>€ 960,00</code>)</li>
+            <li>Crea una tabellina con target <code>€ 1.000</code>, <code>€ 1.300</code>, <code>€ 1.500</code> e calcola le ore necessarie con <code>=Target/($B$3*$B$4)</code>.</li>
+          </ul>
+        </div>
+        <div class="panel accent">
+          <h3>Parte 2 — Break-Even Aziendale</h3>
+          <ul>
+            <li><code>E2</code> Prezzo unitario: <code>€ 80,00</code></li>
+            <li><code>E3</code> Costo unitario: <code>€ 50,00</code></li>
+            <li><code>E4</code> Costi fissi annui: <code>€ 18.000,00</code></li>
+            <li><code>E5</code> Pezzi/mese: <code>40</code> → Utile: <code>=((E2-E3)*E5*12)-E4</code> (<code>-€ 3.600,00</code>)</li>
+            <li>Calcola i pezzi/mese per ottenere <strong>€ 0</strong> (Break-Even), <strong>€ 6.000</strong> e <strong>€ 12.000</strong>.</li>
+            <li>Crea una tabellina con <code>20, 35, 50, 65, 80</code> pezzi/mese, calcola l'utile e inserisci un <strong>grafico a linee</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p><strong>Parte 1 (Ore/giorno):</strong> per € 1.000 → <strong>8,33 h</strong> · per € 1.300 → <strong>10,83 h</strong> · per € 1.500 → <strong>12,50 h</strong>.</p>
+        <p><strong>Parte 2 (Pezzi/mese):</strong> formula inversa <code>=(Target+$E$4)/(($E$2-$E$3)*12)</code> → per € 0 (Break-Even): <strong>50 pezzi</strong> · per € 6.000: <strong>66,67 (67) pezzi</strong> · per € 12.000: <strong>83,33 (84) pezzi</strong>. Grafico: <code>-€ 10.800 | -€ 5.400 | € 0 | € 5.400 | € 10.800</code>.</p>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es3-done"> Esercizio 3 completato: calcoli inversi e grafico Break-Even creati</label>
+    </div>
+  </section>
+
+  <!-- PARTE B: ESERCIZIO 4 -->
+  <section class="win bevel-out" id="es4">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>🗂️</span><span>Parte B — Esercizio 4: EduSub — Gestione Scenari Dinamica</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <p>Crea una nuova scheda chiamata <code>Es4_ScenariCorsi</code>. Inserisci la tabella dei 3 scenari in <code>A2:D8</code>:</p>
+      <table class="sheet-table">
+        <thead><tr><th>A (Parametro)</th><th class="num">B (Base)</th><th class="num">C (Aumento Tariffe)</th><th class="num">D (Aumento Partecipanti)</th></tr></thead>
+        <tbody>
+          <tr><td>Instructor Junior (€/gg)</td><td class="num">190</td><td class="num">250</td><td class="num">190</td></tr>
+          <tr><td>Instructor Senior (€/gg)</td><td class="num">350</td><td class="num">400</td><td class="num">350</td></tr>
+          <tr><td>Instructor Master (€/gg)</td><td class="num">650</td><td class="num">700</td><td class="num">650</td></tr>
+          <tr><td>Affitto Piscina (€/gg)</td><td class="num">550</td><td class="num">550</td><td class="num">700</td></tr>
+          <tr><td>Affitto Aula (€/gg)</td><td class="num">200</td><td class="num">200</td><td class="num">200</td></tr>
+          <tr><td>N. Partecipanti</td><td class="num">20</td><td class="num">20</td><td class="num">30</td></tr>
+        </tbody>
+      </table>
+      <div class="panel accent">
+        <ul>
+          <li>In <code>F1:G8</code> crea il box <strong>Scenario Attivo</strong>: in <code>G2</code> inserisci una <strong>Convalida dati (menu a discesa)</strong> dall'intervallo <code>=B2:D2</code>.</li>
+          <li>In <code>G3:G8</code> estrai i valori dello scenario selezionato con <code>=INDICE($B3:$D3; 1; CONFRONTA($G$2; $B$2:$D$2; 0))</code>.</li>
+          <li>Inserisci sotto (<code>A10:F16</code>) la tabella dei 6 corsi: <code>Corso ABC</code> (Junior, 1g, € 25), <code>Corso base</code> (Junior, 3g, € 100), <code>Corso intermedio</code> (Senior, 5g, € 120), <code>Corso avanzato</code> (Senior, 7g, € 250), <code>Corso Advanced</code> (Master, 9g, € 300), <code>Corso No Limits</code> (Master, 12g, € 300).</li>
+          <li>Calcola <code>Costi complessivi = Durata * (Tariffa_Instructor + Piscina + Aula) + Costi_generali</code> e <code>Quota min. corsista = Costi_complessivi / N_Partecipanti</code> collegati al box <strong>Scenario Attivo</strong>.</li>
+        </ul>
+      </div>
+      <div class="help-lock-box" data-lock-box>
+        <span>🔒 Aiuto / Risultati attesi riservati al docente</span>
+        <button type="button" class="w95-btn" onclick="openPwDialog()">🔑 Sblocca Aiuto</button>
+      </div>
+      <div class="help-content" data-help-content>
+        <h4>💡 Aiuto / Risultati attesi (sbloccato)</h4>
+        <p><strong>Quote minime attese (<code>ABC | base | intermedio | avanzato | Advanced | No Limits</code>):</strong></p>
+        <ul>
+          <li><strong>Base:</strong> <code>€ 48,25 | € 146,00 | € 281,00 | € 397,50 | € 645,00 | € 855,00</code></li>
+          <li><strong>Aumento Tariffe:</strong> <code>€ 51,25 | € 155,00 | € 293,50 | € 415,00 | € 667,50 | € 885,00</code></li>
+          <li><strong>Aumento Partecipanti:</strong> <code>€ 37,17 | € 112,33 | € 212,33 | € 300,00 | € 475,00 | € 630,00</code></li>
+        </ul>
+      </div>
+      <label class="check-row"><input type="checkbox" data-check="es4-done"> Esercizio 4 completato: selettore scenari dinamico e 6 corsi collegati</label>
+    </div>
+  </section>
+
+  <!-- PARTE C: CONSEGNA -->
+  <section class="win bevel-out" id="consegna">
+    <div class="titlebar">
+      <div class="titlebar-left"><span>📤</span><span>Parte C — Procedura Guidata di Consegna su Google Classroom</span></div>
+      <div class="win-ctrls" aria-hidden="true"><span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span></div>
+    </div>
+    <div class="win-body grey">
+      <div class="grid-2">
+        <div class="panel ok">
+          <h3>✅ Controllo Finale prima di consegnare</h3>
+          <label class="check-row"><input type="checkbox" data-check="fin-name"> Il file si chiama <code>Lab6_FogliGoogle_Cognome_Nome_Classe</code> e contiene tutte le 4 schede richieste</label>
+        </div>
+        <div class="panel">
+          <h3>🚀 4 Passi per consegnare</h3>
+          <ol>
+            <li>Apri il compito <strong>Laboratorio 6 — Fogli Google</strong> su Google Classroom.</li>
+            <li>Clicca <strong>«+ Aggiungi o crea» → «Google Drive»</strong>.</li>
+            <li>Seleziona il file <code>Lab6_FogliGoogle_Cognome_Nome_Classe</code> dal tuo Drive.</li>
+            <li>Premi <strong>Consegna</strong> e conferma la finestra di invio.</li>
+          </ol>
+          <p style="font-size:0.8rem;color:#991B1B;font-weight:700;">Non condividere il file con altri compagni via link o email!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = 'tm_lab6_fogli_checks';
+  const HELP_KEY = 'tm_lab6_fogli_teacher';
+  const checkboxes = Array.from(document.querySelectorAll('input[data-check]'));
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+  const imgLightbox = document.getElementById('imgLightbox');
+  const pwDialog = document.getElementById('pwDialog');
+  const pwInput = document.getElementById('pwInput');
+  const pwErr = document.getElementById('pwErr');
+
+  function applyHelpUnlocked(unlocked) {
+    document.querySelectorAll('[data-lock-box]').forEach(el => { el.style.display = unlocked ? 'none' : 'flex'; });
+    document.querySelectorAll('[data-help-content]').forEach(el => { el.classList.toggle('unlocked', unlocked); });
+  }
+  window.openPwDialog = function() {
+    pwInput.value = ''; pwErr.style.display = 'none';
+    if (!pwDialog.open) pwDialog.showModal();
+    setTimeout(() => pwInput.focus(), 40);
+  };
+  window.closePwDialog = function() { if (pwDialog.open) pwDialog.close(); };
+  window.submitTeacherPw = function() {
+    if (pwInput.value.trim() === 'Thomas') {
+      try { sessionStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+      applyHelpUnlocked(true); closePwDialog();
+    } else {
+      pwErr.style.display = 'block'; pwInput.select();
+    }
+  };
+  pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); window.submitTeacherPw(); } });
+  pwDialog.addEventListener('click', (e) => {
+    const r = pwDialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePwDialog();
+  });
+  try { if (sessionStorage.getItem(HELP_KEY) === '1') applyHelpUnlocked(true); } catch (_) {}
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checkboxes.forEach(cb => { cb.checked = Boolean(saved[cb.dataset.check]); });
+    } catch (_) {}
+  }
+  function saveState() {
+    const state = {};
+    checkboxes.forEach(cb => { if (cb.checked) state[cb.dataset.check] = true; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    updateProgress();
+  }
+  function updateProgress() {
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const total = checkboxes.length;
+    progressText.textContent = `Progresso: ${done} / ${total}`;
+    progressFill.style.width = `${total ? (done / total) * 100 : 0}%`;
+  }
+  checkboxes.forEach(cb => cb.addEventListener('change', saveState));
+  document.getElementById('btnResetChecks').addEventListener('click', () => {
+    if (!confirm('Vuoi azzerare tutte le spunte di avanzamento del laboratorio?')) return;
+    checkboxes.forEach(cb => { cb.checked = false; });
+    saveState();
+  });
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() { if (imgLightbox.open) imgLightbox.close(); };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeImgLightbox();
+  });
+
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const th = document.getElementById('theoryLink');
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; back.textContent = '← Torna a 3°L RIM'; th.href = '/informatica/fogli/lezione-6-fogli-google-simulazione-scenari.html?classe=3l'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; back.textContent = '← Torna a 2H AFM'; th.href = '/informatica/fogli/lezione-6-fogli-google-simulazione-scenari.html?classe=2h'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; back.textContent = '← Torna a 2G AFM'; th.href = '/informatica/fogli/lezione-6-fogli-google-simulazione-scenari.html?classe=2g'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  loadState();
+  updateProgress();
+})();
+</script>
+</body>
+</html>

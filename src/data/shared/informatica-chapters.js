@@ -195,6 +195,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "📊 Lezione 6: Teoria LIM — Fogli Google (Analisi What-If, Funzione RATA, Ricerca Obiettivo & Scenari)",
         "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde, senza laser): analisi di simulazione What-If, funzione finanziaria RATA (/12 e segno negativo), tabelle dati a 1 e 2 variabili con screenshot reale, simulatore LIM matrice utili, Ricerca Obiettivo (Goal Seek) e Break-Even con demo LIM, Gestione Scenari con screenshot reale e ponte al Lab 6.",
         "url": `/informatica/fogli/lezione-6-fogli-google-simulazione-scenari.html?classe=${classe}`
+      },
+      {
+        "title": "🧪 Laboratorio 6: Fogli Google al PC — Analisi What-If, RATA, Ricerca Obiettivo & Scenari",
+        "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Finanziamento Ago & Filo con RATA, simulazione 1D e matrice 2D), Esercizio 2 (Matrici utili 2D Inventio con formattazione condizionale), Esercizio 3 (Ricerca Obiettivo e Break-Even con grafico), Esercizio 4 (Gestione Scenari dinamica EduSub con Convalida dati e INDICE+CONFRONTA) e guida consegna su Google Classroom.",
+        "url": `/informatica/fogli/laboratorio-6-fogli-google.html?classe=${classe}`
       }
     ]
   };
