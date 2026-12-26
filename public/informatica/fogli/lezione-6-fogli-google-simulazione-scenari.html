@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lezione 6: Fogli Google — Analisi di Simulazione (What-If), Funzione RATA &amp; Scenari</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     RETRO WINDOWS 95 — GREEN EDITION (LIM 16:9 HIGH READABILITY)
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --desk-bg: #006B4C;
+    --desk-bg-dark: #004E37;
+    --desk-rad: #0C835E;
+    --win-face: #C0C0C0;
+    --win-light: #FFFFFF;
+    --win-hi: #DFDFDF;
+    --win-shadow: #808080;
+    --win-dark: #000000;
+    --title-a: #0A5C36;
+    --title-b: #1E9E63;
+    --accent-deep: #0B4D2C;
+    --accent-soft: #DCEFE4;
+    --accent-pale: #EDF7F1;
+    --code-bg: #E8F2EC;
+    --code-bd: #9EC4AF;
+    --code-ink: #073D24;
+    --btn-hi: #4DD08E;
+    --btn-dark: #032615;
+    --btn-shadow: #053A21;
+    --slide-top: #F6FBF8;
+    --banner-grad: linear-gradient(135deg, #073B23 0%, #0A5C36 52%, #198754 100%);
+    --start-grad: linear-gradient(180deg, #073B23 0%, #198754 100%);
+    --ink: #0F1712;
+    --muted: #3A473F;
+    --warn-bg: #FFF6D6;
+    --warn-bd: #B58900;
+    --err-bg: #FDE8E8;
+    --err-bd: #A80000;
+    --ok-bg: #E0F5E9;
+    --ok-bd: #0A5C36;
+    --font-ui: 'Segoe UI', 'Tahoma', 'MS Sans Serif', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: clamp(16px, 1.12vw, 21px);
+    line-height: 1.4;
+    color: var(--ink);
+    background-color: var(--desk-bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 30% 15%, var(--desk-rad) 0%, var(--desk-bg) 55%, var(--desk-bg-dark) 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    user-select: none;
+  }
+
+  :focus-visible { outline: 2px dotted #000; outline-offset: -3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide { transition: none !important; transform: none !important; }
+    .progress-fill { transition: none !important; }
+  }
+
+  #limCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 2500; pointer-events: none; display: none; touch-action: none;
+  }
+  #limCanvas.active { display: block; pointer-events: auto; cursor: crosshair; }
+  #limCanvas.pass-through { pointer-events: none !important; }
+
+  .bevel-out {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset 1px 1px 0 var(--win-hi), inset -1px -1px 0 var(--win-shadow);
+  }
+  .w95-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; color: var(--ink);
+    background: var(--win-face); padding: 4px 11px;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    box-shadow: inset -1px -1px 0 var(--win-shadow);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .w95-btn:active, .w95-btn.active {
+    border-top-color: var(--win-dark); border-left-color: var(--win-dark);
+    border-right-color: var(--win-light); border-bottom-color: var(--win-light);
+    box-shadow: inset 1px 1px 0 var(--win-shadow);
+    background: var(--accent-soft); padding: 5px 10px 3px 12px;
+  }
+  .w95-btn.accent-primary {
+    background: var(--title-a); color: #FFFFFF;
+    border-top-color: var(--btn-hi); border-left-color: var(--btn-hi);
+    border-right-color: var(--btn-dark); border-bottom-color: var(--btn-dark);
+    box-shadow: inset -1px -1px 0 var(--btn-shadow);
+  }
+  .w95-btn:disabled { color: #666; cursor: not-allowed; text-shadow: 1px 1px 0 #fff; }
+
+  .desktop { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+  .stage-area {
+    flex: 1; min-height: 0; position: relative;
+    padding: clamp(8px, 1.3vh, 16px) clamp(10px, 1.6vw, 24px);
+    display: flex; align-items: stretch; justify-content: center;
+  }
+  .main-window {
+    flex: 1; max-width: 1460px; min-height: 0;
+    display: flex; flex-direction: column; padding: 3px;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+  }
+  .titlebar {
+    background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
+    color: #FFFFFF; padding: 4px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 800; font-size: 0.88rem; flex-shrink: 0;
+  }
+  .titlebar-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .titlebar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titlebar-controls { display: flex; gap: 3px; flex-shrink: 0; }
+  .win-ctrl {
+    width: 22px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--win-face); color: #000; font-size: 0.72rem; font-weight: 900; line-height: 1;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+  }
+  .menubar {
+    display: flex; align-items: center; gap: 14px; padding: 2px 10px;
+    font-size: 0.76rem; background: var(--win-face);
+    border-bottom: 1px solid var(--win-shadow); flex-shrink: 0;
+  }
+  .menubar span.menu-item::first-letter { text-decoration: underline; }
+  .menubar .menu-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .menubar .menu-meta {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--accent-deep); font-weight: 700;
+  }
+  .deck { flex: 1; min-height: 0; position: relative; background: #FFFFFF; margin: 3px; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(12px, 1.8vh, 22px) clamp(16px, 2.2vw, 32px);
+    display: flex; flex-direction: column; gap: clamp(8px, 1.3vh, 14px);
+    opacity: 0; pointer-events: none; transform: translateX(18px);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--slide-top) 0%, #FFFFFF 120px);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+  .statusbar {
+    display: flex; align-items: center; gap: 4px; padding: 2px 3px 0;
+    font-size: 0.72rem; color: var(--ink); flex-shrink: 0;
+  }
+  .status-pane {
+    padding: 2px 8px; background: var(--win-face);
+    border-top: 1px solid var(--win-shadow); border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light); border-bottom: 1px solid var(--win-light);
+    white-space: nowrap;
+  }
+  .status-pane.grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .progress-track {
+    width: 150px; height: 14px; background: #FFFFFF;
+    border-top: 1px solid var(--win-shadow); border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-light); border-bottom: 1px solid var(--win-light);
+    padding: 1px; flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%; width: 11.1%;
+    background: repeating-linear-gradient(90deg, var(--title-a) 0 10px, transparent 10px 12px);
+    transition: width 0.25s ease;
+  }
+
+  .slide-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    border-bottom: 2px solid var(--title-a); padding-bottom: 6px; flex-shrink: 0;
+  }
+  .slide-kicker {
+    display: inline-block; background: var(--title-a); color: #fff;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 8px; margin-bottom: 3px;
+  }
+  .slide-title { font-size: clamp(1.25rem, 1.95vw, 1.82rem); font-weight: 900; color: var(--accent-deep); line-height: 1.15; }
+  .slide-ref {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    background: var(--accent-soft); border: 1px solid var(--title-a); color: var(--accent-deep);
+    padding: 3px 8px; font-weight: 700; white-space: nowrap; align-self: center;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .grid-13-7 { display: grid; grid-template-columns: 1.32fr 0.88fr; gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .grid-13-7 { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #F4F4F4;
+    border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-shadow); border-bottom: 2px solid var(--win-shadow);
+    padding: 10px 13px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel.accent { background: var(--accent-pale); border-right-color: var(--title-a); border-bottom-color: var(--title-a); }
+  .panel.warn { background: var(--warn-bg); border: 2px solid var(--warn-bd); }
+  .panel.err { background: var(--err-bg); border: 2px solid var(--err-bd); }
+  .panel.ok { background: var(--ok-bg); border: 2px solid var(--ok-bd); }
+  .panel h3 { font-size: 0.94rem; font-weight: 800; color: var(--accent-deep); border-bottom: 1px solid #C8C0D6; padding-bottom: 3px; }
+  .panel.warn h3 { color: #6E5000; border-bottom-color: #E2CE8A; }
+  .panel.err h3 { color: #7F0000; border-bottom-color: #E6B3B3; }
+  .panel.ok h3 { color: #064E3B; border-bottom-color: #9EC4AF; }
+  .panel p, .panel li { font-size: 0.85rem; line-height: 1.36; }
+  .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  code {
+    font-family: var(--font-mono); font-size: 0.8rem;
+    background: var(--code-bg); border: 1px solid var(--code-bd); color: var(--code-ink);
+    padding: 1px 5px; font-weight: 700;
+  }
+  .en-tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.66rem;
+    background: #FFFFFF; border: 1px solid #808080; color: var(--muted);
+    padding: 0 5px; font-weight: 700; vertical-align: middle;
+  }
+
+  .cover-banner {
+    background: var(--banner-grad); color: #FFFFFF;
+    padding: clamp(16px, 2.4vh, 26px) clamp(18px, 2.4vw, 30px);
+    border-top: 3px solid var(--btn-hi); border-left: 3px solid var(--btn-hi);
+    border-right: 3px solid var(--btn-dark); border-bottom: 3px solid var(--btn-dark);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cover-badge {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    background: #FFFFFF; color: var(--accent-deep); font-family: var(--font-mono);
+    font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border: 2px solid var(--btn-dark);
+  }
+  .cover-title { font-size: clamp(1.55rem, 2.7vw, 2.35rem); font-weight: 900; line-height: 1.1; text-shadow: 2px 2px 0 rgba(0,0,0,0.45); }
+  .cover-sub { font-size: clamp(0.92rem, 1.14vw, 1.05rem); color: #E2F6EB; max-width: 84ch; }
+
+  .step-card {
+    background: #FFFFFF; border: 2px solid var(--title-a); padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 4px; box-shadow: 3px 3px 0 #C5D5CB;
+  }
+  .step-card .step-num {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 900;
+    color: #FFFFFF; background: var(--title-a); padding: 2px 7px; align-self: flex-start;
+  }
+  .step-card strong { font-size: 0.9rem; color: var(--accent-deep); }
+  .step-card span { font-size: 0.78rem; color: var(--muted); line-height: 1.28; }
+
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; background: #FFFFFF; border: 2px solid #808080; }
+  .sheet-table th { background: var(--accent-soft); color: var(--accent-deep); font-weight: 800; border: 1px solid #9AA0A8; padding: 5px 8px; text-align: left; }
+  .sheet-table td { border: 1px solid #C6C6D0; padding: 4px 8px; vertical-align: middle; }
+  .sheet-table td.num, .sheet-table th.num { text-align: right; font-family: var(--font-mono); }
+  .sheet-table td.fx { font-family: var(--font-mono); font-size: 0.74rem; color: var(--code-ink); }
+  .sheet-table td.bad { background: #FEE2E2; color: #7F1D1D; font-weight: 700; }
+  .sheet-table td.good { background: #DCFCE7; color: #064E3B; font-weight: 700; }
+
+  .shot-wrap { background: #FFFFFF; border: 2px solid #808080; overflow: hidden; line-height: 0; text-align: center; }
+  .shot-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+  .shot-stage img { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; cursor: zoom-in; }
+  .hotspot {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--title-a); color: #FFFFFF; border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 2px #000000, 0 2px 6px rgba(0,0,0,0.45);
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1; z-index: 4;
+  }
+  .hotspot:hover, .hotspot.active { background: #DC2626; transform: translate(-50%, -50%) scale(1.18); }
+  .shot-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 0.76rem; color: var(--muted); }
+
+  .demo-readout { background: #FFFFFF; border: 2px solid var(--title-a); padding: 10px 14px; display: flex; flex-direction: column; gap: 5px; }
+  .demo-big { font-family: var(--font-mono); font-size: clamp(1.1rem, 1.55vw, 1.42rem); font-weight: 900; color: var(--title-a); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .kbd { font-family: var(--font-mono); font-size: 0.76rem; background: #FFFFFF; border: 1px solid #555; border-bottom-width: 2px; padding: 1px 6px; font-weight: 800; }
+
+  .taskbar {
+    height: 44px; background: var(--win-face); border-top: 2px solid var(--win-light);
+    display: flex; align-items: center; gap: 6px; padding: 3px 8px;
+    flex-shrink: 0; z-index: 1200; position: relative;
+  }
+  .taskbar-sep { width: 2px; height: 28px; border-left: 1px solid var(--win-shadow); border-right: 1px solid var(--win-light); margin: 0 2px; }
+  .taskbar-nav { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; }
+  .slide-counter {
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 900;
+    background: #FFFFFF; padding: 3px 10px;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+    white-space: nowrap;
+  }
+  .tray {
+    display: flex; align-items: center; gap: 8px; padding: 3px 10px;
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+    border-top: 2px solid var(--win-shadow); border-left: 2px solid var(--win-shadow);
+    border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light);
+    background: #C0C0C0; flex-shrink: 0;
+  }
+
+  #startMenu {
+    position: fixed; left: 6px; bottom: 46px; width: 350px; max-height: 76vh;
+    z-index: 3000; display: none; padding: 3px; box-shadow: 5px 5px 0 rgba(0,0,0,0.4);
+  }
+  #startMenu.open { display: flex; }
+  .start-banner {
+    width: 30px; background: var(--start-grad); color: #FFFFFF;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    display: flex; align-items: center; justify-content: flex-start;
+    padding: 10px 4px; font-weight: 900; font-size: 0.85rem; letter-spacing: 0.08em; flex-shrink: 0;
+  }
+  .start-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; padding: 2px; }
+  .start-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    background: transparent; border: none; padding: 6px 8px; font-family: var(--font-ui);
+    font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .start-item:hover, .start-item.current { background: var(--title-a); color: #FFFFFF; }
+  .start-item .num { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.85; width: 20px; flex-shrink: 0; }
+
+  #limToolbar {
+    position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+    z-index: 3500; display: none; align-items: center; gap: 5px;
+    padding: 4px 8px; box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+  }
+  #limToolbar.show { display: flex; }
+  .lim-drag-handle { cursor: grab; padding: 0 4px; font-weight: 900; color: var(--muted); }
+  .lim-color-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
+  .lim-color-dot.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--title-a); }
+
+  dialog.win-dialog {
+    padding: 3px; border-top: 2px solid var(--win-light); border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark); border-bottom: 2px solid var(--win-dark);
+    background: var(--win-face); box-shadow: 8px 8px 0 rgba(0,0,0,0.45); margin: auto; color: var(--ink);
+  }
+  dialog.win-dialog::backdrop { background: rgba(0, 40, 28, 0.72); }
+  #imgLightbox { width: min(94vw, 1280px); }
+  .dialog-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 82vh; overflow-y: auto; }
+  #imgLightboxEl { width: 100%; height: auto; border: 2px solid #808080; background: #fff; display: block; }
+</style>
+</head>
+<body>
+
+<canvas id="limCanvas" aria-hidden="true"></canvas>
+
+<div id="limToolbar" class="bevel-out" role="toolbar" aria-label="Strumenti lavagna LIM">
+  <span class="lim-drag-handle" title="Trascina barra">⋮⋮</span>
+  <button type="button" class="w95-btn active" id="toolPen" onclick="setLimTool('pen')">✏️ Penna</button>
+  <button type="button" class="w95-btn" id="toolHigh" onclick="setLimTool('highlighter')">🖍️ Evid.</button>
+  <button type="button" class="w95-btn" id="toolEraser" onclick="setLimTool('eraser')">🧽 Gomma</button>
+  <button type="button" class="lim-color-dot active" style="background:#DC2626" onclick="setLimColor('#DC2626',this)" aria-label="Rosso"></button>
+  <button type="button" class="lim-color-dot" style="background:#0A5C36" onclick="setLimColor('#0A5C36',this)" aria-label="Verde"></button>
+  <button type="button" class="lim-color-dot" style="background:#1D4ED8" onclick="setLimColor('#1D4ED8',this)" aria-label="Blu"></button>
+  <button type="button" class="lim-color-dot" style="background:#000000" onclick="setLimColor('#000000',this)" aria-label="Nero"></button>
+  <button type="button" class="w95-btn" id="toolPass" onclick="togglePassThrough()" title="Clicca sotto l'inchiostro">👆 Passa</button>
+  <button type="button" class="w95-btn" onclick="undoLimDraw()">↩️</button>
+  <button type="button" class="w95-btn" onclick="clearLimCanvas()">🗑️</button>
+  <button type="button" class="w95-btn" onclick="toggleLimDraw()">✖</button>
+</div>
+
+<nav id="startMenu" class="bevel-out" aria-label="Indice delle slide">
+  <div class="start-banner">FOGLI · LEZ. 6</div>
+  <div class="start-list" id="startList"></div>
+</nav>
+
+<dialog id="imgLightbox" class="win-dialog" aria-labelledby="imgLightboxTitle">
+  <div class="titlebar">
+    <div class="titlebar-left"><span id="imgLightboxTitle">Screenshot Fogli Google</span></div>
+    <button type="button" class="win-ctrl" onclick="closeImgLightbox()" aria-label="Chiudi">×</button>
+  </div>
+  <div class="dialog-body">
+    <img id="imgLightboxEl" src="" alt="Screenshot ingrandito di Fogli Google">
+  </div>
+</dialog>
+
+<div class="desktop">
+  <div class="stage-area">
+    <main class="main-window bevel-out" aria-label="Presentazione Lezione 6 Fogli Google">
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <span aria-hidden="true">📊</span>
+          <span class="titlebar-title" id="winTitle">Fogli Google - [Lezione 6 · Analisi di Simulazione (What-If), Funzione RATA &amp; Scenari]</span>
+        </div>
+        <div class="titlebar-controls" aria-hidden="true">
+          <span class="win-ctrl">_</span>
+          <span class="win-ctrl">□</span>
+          <span class="win-ctrl">×</span>
+        </div>
+      </div>
+
+      <div class="menubar">
+        <span class="menu-item" aria-hidden="true">File</span>
+        <span class="menu-item" aria-hidden="true">Modifica</span>
+        <span class="menu-item" aria-hidden="true">Visualizza</span>
+        <span class="menu-item" aria-hidden="true">Inserisci</span>
+        <span class="menu-item" aria-hidden="true">Dati</span>
+        <div class="menu-right">
+          <span class="menu-meta">LEZIONE 6 · TEORIA LIM · 1 ORA</span>
+        </div>
+      </div>
+
+      <div class="deck">
+
+        <!-- SLIDE 1 -->
+        <section class="slide active" data-title="Copertina & Metodo di Lavoro">
+          <div class="cover-banner">
+            <span class="cover-badge">LEZIONE 6 · TEORIA LIM · 1 ORA</span>
+            <h1 class="cover-title">Fogli Google — Analisi di Simulazione (What-If), Funzione RATA &amp; Scenari</h1>
+            <p class="cover-sub">Come passare dai calcoli statici alle decisioni aziendali: simulare tassi e rate, confrontare tabelle a 1 e 2 variabili, calcolare il punto di pareggio e gestire scenari alternativi.</p>
+          </div>
+          <div class="grid-4">
+            <div class="step-card"><span class="step-num">01</span><strong>Modello &amp; RATA</strong><span>Separare parametri e formule per calcolare rate e prestiti.</span></div>
+            <div class="step-card"><span class="step-num">02</span><strong>Tabelle 1D e 2D</strong><span>Confrontare subito decine di combinazioni con <code>$</code> misti.</span></div>
+            <div class="step-card"><span class="step-num">03</span><strong>Ricerca Obiettivo</strong><span>Partire dal risultato voluto per trovare l'input necessario.</span></div>
+            <div class="step-card"><span class="step-num">04</span><strong>Scenari &amp; Decisioni</strong><span>Confrontare budget alternativi con menu a discesa dinamico.</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel accent">
+              <h3>Obiettivi dell'ora</h3>
+              <ul>
+                <li>Capire cos'è l'analisi <strong>What-If</strong> e quando usarla in azienda.</li>
+                <li>Usare correttamente la funzione finanziaria <code>RATA</code> <span class="en-tag">PMT</span>.</li>
+                <li>Costruire matrici di simulazione a 2 variabili con riferimenti misti.</li>
+                <li>Applicare <strong>Ricerca Obiettivo</strong> e <strong>Gestione Scenari</strong> su Fogli Google.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Comandi rapidi LIM</h3>
+              <ul>
+                <li><span class="kbd">←</span> / <span class="kbd">→</span> o <span class="kbd">Spazio</span> — scorri le slide</li>
+                <li><span class="kbd">F</span> — schermo intero per la lavagna</li>
+                <li><strong>Start</strong> — apri l'indice cliccabile delle 9 slide</li>
+                <li><strong>✏️ Penna</strong> — disegna o evidenzia sopra le slide</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide" data-title="Cos'è l'Analisi What-If">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">1 · Concetto Chiave</span>
+              <h2 class="slide-title">Cos'è l'Analisi di Simulazione (What-If)</h2>
+            </div>
+            <span class="slide-ref">Decisioni Aziendali</span>
+          </div>
+          <div class="panel warn">
+            <h3>Il limite della modifica manuale</h3>
+            <p>Cambiare un numero a mano e premere <code>Invio</code> ricalcola la formula, ma <strong>cancella il risultato precedente</strong>: non puoi confrontare più ipotesi affiancate né capire a colpo d'occhio quale scelta conviene di più.</p>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th>Strumento What-If</th>
+                <th>Input variabili</th>
+                <th>Domanda chiave</th>
+                <th>Caso aziendale tipico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tabella dati a 1 variabile</strong></td>
+                <td>1 solo input (riga o colonna)</td>
+                <td>Come cambia la rata se allungo la durata?</td>
+                <td>Finanziamento da 12 a 60 mesi</td>
+              </tr>
+              <tr>
+                <td><strong>Tabella dati a 2 variabili</strong></td>
+                <td>2 input incrociati (riga × colonna)</td>
+                <td>Come varia l'utile tra clienti e prezzo?</td>
+                <td>Matrice ricavi, costi e margini</td>
+              </tr>
+              <tr>
+                <td><strong>Ricerca Obiettivo</strong> <span class="en-tag">Goal Seek</span></td>
+                <td>1 input calcolato all'indietro</td>
+                <td>Quante vendite servono per andare in pareggio?</td>
+                <td>Break-Even Point e target di stipendio</td>
+              </tr>
+              <tr>
+                <td><strong>Gestione Scenari</strong> <span class="en-tag">Scenarios</span></td>
+                <td>3 o più input che cambiano insieme</td>
+                <td>Come cambiano le spese tra ipotesi prudente e ottimistica?</td>
+                <td>Budget annuale e pianificazione eventi</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide" data-title="La Funzione Finanziaria RATA">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">2 · Calcolo Finanziario</span>
+              <h2 class="slide-title">La Funzione <code>RATA</code> <span class="en-tag">PMT</span></h2>
+            </div>
+            <span class="slide-ref">=RATA(tasso; rate; -capitale)</span>
+          </div>
+          <div class="panel accent">
+            <h3>Sintassi obbligatoria</h3>
+            <p style="font-size:1rem;"><code>=RATA(tasso_mensile; numero_rate; -capitale)</code> — calcola la rata costante per rimborsare un prestito o un finanziamento.</p>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr><th>Argomento</th><th>Cosa inserire</th><th>Regola d'oro</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>tasso_mensile</code></td><td>Tasso di interesse del singolo periodo</td><td>Se il tasso è <strong>annuo</strong> e le rate sono mensili, dividi sempre per <code>12</code> (<code>B3/12</code>).</td></tr>
+              <tr><td><code>numero_rate</code></td><td>Numero totale di pagamenti</td><td>Per 3 anni di rate mensili inserisci <code>36</code> (non <code>3</code>).</td></tr>
+              <tr><td><code>-capitale</code></td><td>Importo ricevuto in prestito</td><td>Metti il segno <strong>meno (<code>-</code>)</strong> davanti per ottenere una rata positiva in uscita.</td></tr>
+            </tbody>
+          </table>
+          <div class="grid-2">
+            <div class="panel err">
+              <h3>❌ Errore frequente</h3>
+              <p><code>=RATA(8%; 36; 20000)</code></p>
+              <p>Usa il tasso annuo come se fosse mensile (<strong>12× troppo alto</strong>) e restituisce un importo negativo poco leggibile.</p>
+            </div>
+            <div class="panel ok">
+              <h3>✅ Formula corretta</h3>
+              <p><code>=RATA(8%/12; 36; -20000)</code> → <strong>€ 626,73</strong></p>
+              <p>Tasso coerente con la cadenza mensile e capitale negativo per leggere subito la rata positiva.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide" data-title="Tabelle Dati 1D e 2D (Screenshot Reale)">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">3 · Esempio Reale</span>
+              <h2 class="slide-title">Tabelle Dati 1D e 2D in Fogli Google</h2>
+            </div>
+            <span class="slide-ref">Clicca i numeri 1–4</span>
+          </div>
+          <div class="grid-13-7">
+            <div>
+              <div class="shot-wrap">
+                <div class="shot-stage">
+                  <img src="img/l6_tabella_whatif_rata.png" alt="Screenshot reale di Fogli Google con Modello Finanziamento e Matrice Rata Mensile" onclick="openImgLightbox(this.src,'Tabella What-If a 2 variabili — Funzione RATA')">
+                  <button type="button" class="hotspot active" style="left:11%;top:27%;" onclick="showWifInfo(1,this)" aria-label="Hotspot 1: Parametri fissi">1</button>
+                  <button type="button" class="hotspot" style="left:14%;top:14%;" onclick="showWifInfo(2,this)" aria-label="Hotspot 2: Barra della formula">2</button>
+                  <button type="button" class="hotspot" style="left:26%;top:32%;" onclick="showWifInfo(3,this)" aria-label="Hotspot 3: Colonna durate">3</button>
+                  <button type="button" class="hotspot" style="left:45%;top:23%;" onclick="showWifInfo(4,this)" aria-label="Hotspot 4: Riga tassi">4</button>
+                </div>
+              </div>
+              <div class="shot-caption">
+                <span>Fogli Google reale: Modello Finanziamento + Matrice Durata × Tasso</span>
+                <span>Clicca l'immagine per ingrandire</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="panel accent">
+                <h3 id="wifInfoTitle">1. Parametri fissi del modello (B2:B4)</h3>
+                <p id="wifInfoDesc">Capitale (<code>€ 20.000,00</code>), tasso annuo (<code>8,0%</code>) e durata (<code>36</code>) stanno in un'area separata: la formula in <code>B5</code> e tutta la matrice leggono da qui senza numeri scritti a mano.</p>
+              </div>
+              <div class="panel">
+                <h3>1 variabile vs 2 variabili</h3>
+                <ul>
+                  <li><strong>1 variabile (1D):</strong> una sola colonna (es. 5 durate) o una sola riga (es. 4 tassi).</li>
+                  <li><strong>2 variabili (2D):</strong> una griglia completa che incrocia durata (<code>$D3</code>) e tasso (<code>E$2</code>) con un'unica formula trascinabile in tutta la matrice.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide" data-title="Demo LIM: Matrice Utile a 2 Variabili">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">4 · Simulatore Interattivo LIM</span>
+              <h2 class="slide-title">Matrice Utile Annuo (Clienti × Prezzo)</h2>
+            </div>
+            <span class="slide-ref">((Prezzo − Costo) × Clienti × 12) − Fissi</span>
+          </div>
+          <div class="panel">
+            <div class="pill-row">
+              <strong>Costi Fissi annui:</strong>
+              <button type="button" class="w95-btn active" data-cf="12000" onclick="setProfitCf(12000)">€ 12.000</button>
+              <button type="button" class="w95-btn" data-cf="18000" onclick="setProfitCf(18000)">€ 18.000</button>
+              <button type="button" class="w95-btn" data-cf="24000" onclick="setProfitCf(24000)">€ 24.000</button>
+              <span style="margin-left:14px;"><strong>Costo Unitario:</strong></span>
+              <button type="button" class="w95-btn" data-cu="25" onclick="setProfitCu(25)">€ 25</button>
+              <button type="button" class="w95-btn active" data-cu="35" onclick="setProfitCu(35)">€ 35</button>
+              <button type="button" class="w95-btn" data-cu="45" onclick="setProfitCu(45)">€ 45</button>
+            </div>
+          </div>
+          <table class="sheet-table" id="profitMatrixTable" aria-label="Matrice utile annuo simulata"></table>
+          <div class="demo-readout">
+            <div style="font-family:var(--font-mono);font-size:0.8rem;">Formula trascinata da <code>B2</code>: <code>=((B$1-$F$2)*$A2*12)-$F$1</code></div>
+            <div id="profitNote" style="font-size:0.84rem;"></div>
+          </div>
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section class="slide" data-title="Ricerca Obiettivo & Break-Even">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">5 · Calcolo Inverso + Demo LIM</span>
+              <h2 class="slide-title">Ricerca Obiettivo <span class="en-tag">Goal Seek</span> &amp; Break-Even</h2>
+            </div>
+            <span class="slide-ref">Dal risultato all'input</span>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <h3>A cosa serve</h3>
+              <p>Quando conosci già il <strong>risultato finale desiderato</strong> (es. <code>Utile = 0 €</code> nel punto di pareggio o <code>Stipendio = 1.300 €</code>), Ricerca Obiettivo calcola automaticamente il valore di input necessario.</p>
+              <p><strong>Su Fogli Google:</strong> si installa l'estensione gratuita <code>Goal Seek</code> (<code>Estensioni → Componenti aggiuntivi</code>) oppure si risolve con la formula inversa.</p>
+            </div>
+            <div class="panel accent">
+              <h3>Prova live alla LIM</h3>
+              <div class="pill-row">
+                <button type="button" class="w95-btn active" data-gs-case="salary" onclick="setGsCase('salary')">💼 Retribuzione mensile</button>
+                <button type="button" class="w95-btn" data-gs-case="bep" onclick="setGsCase('bep')">⚖️ Break-Even Aziendale</button>
+              </div>
+              <div class="pill-row" id="gsTargetRow"></div>
+            </div>
+          </div>
+          <div class="demo-readout" id="gsReadout"></div>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide" data-title="Gestione Scenari (Screenshot Reale)">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">6 · Confronto Multi-Variabile</span>
+              <h2 class="slide-title">Gestione Scenari &amp; Riepilogo Dinamico</h2>
+            </div>
+            <span class="slide-ref">Clicca i numeri 1–4</span>
+          </div>
+          <div class="grid-13-7">
+            <div>
+              <div class="shot-wrap">
+                <div class="shot-stage">
+                  <img src="img/l6_gestione_scenari.png" alt="Screenshot reale di Fogli Google con Confronto Scenari e Scenario Attivo" onclick="openImgLightbox(this.src,'Gestione Scenari e Riepilogo Dinamico')">
+                  <button type="button" class="hotspot active" style="left:16%;top:22%;" onclick="showScnInfo(1,this)" aria-label="Hotspot 1: Colonne scenari">1</button>
+                  <button type="button" class="hotspot" style="left:16%;top:40%;" onclick="showScnInfo(2,this)" aria-label="Hotspot 2: Totali automatici">2</button>
+                  <button type="button" class="hotspot" style="left:52%;top:23%;" onclick="showScnInfo(3,this)" aria-label="Hotspot 3: Menu a discesa Scenario Attivo">3</button>
+                  <button type="button" class="hotspot" style="left:52%;top:29%;" onclick="showScnInfo(4,this)" aria-label="Hotspot 4: Riepilogo dinamico e scostamento">4</button>
+                </div>
+              </div>
+              <div class="shot-caption">
+                <span>Fogli Google reale: Confronto Scenari + Riepilogo con menu a discesa</span>
+                <span>Clicca l'immagine per ingrandire</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="panel accent">
+                <h3 id="scnInfoTitle">1. Colonne degli scenari a confronto</h3>
+                <p id="scnInfoDesc">Ogni colonna (<code>Attuale</code>, <code>Prudente</code>, <code>Ottimistico</code>) raccoglie una combinazione completa di valori per tutte le voci di spesa (Affitto, Utenze, Trasporti, Marketing).</p>
+              </div>
+              <div class="panel">
+                <h3>Quando usare gli Scenari</h3>
+                <p>Le tabelle 2D gestiscono al massimo <strong>2 variabili</strong>. Quando cambiano <strong>3, 4 o più voci insieme</strong>, organizza ogni ipotesi in una colonna scenario e collega un riquadro di riepilogo con <code>INDICE</code> + <code>CONFRONTA</code>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section class="slide" data-title="Progettare un Modello Decisionale">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">7 · Metodo Operativo</span>
+              <h2 class="slide-title">Quale Strumento Scelgo? &amp; 3 Regole d'Oro</h2>
+            </div>
+            <span class="slide-ref">Progettazione Pulita</span>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr><th>Situazione</th><th>Strumento migliore</th><th>Output principale</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Varia 1 solo parametro (es. durata)</td><td><strong>Tabella dati 1D</strong></td><td>Elenco verticale/orizzontale dei risultati</td></tr>
+              <tr><td>Variano 2 parametri (es. tasso × durata)</td><td><strong>Tabella dati 2D</strong></td><td>Matrice incrociata con riferimenti misti <code>$</code></td></tr>
+              <tr><td>Conosci già il risultato da raggiungere</td><td><strong>Ricerca Obiettivo</strong></td><td>Valore esatto dell'input mancante</td></tr>
+              <tr><td>Variano 3 o più voci insieme</td><td><strong>Gestione Scenari</strong></td><td>Tabella comparativa + selettore dinamico</td></tr>
+            </tbody>
+          </table>
+          <div class="grid-3">
+            <div class="panel accent">
+              <h3>1. Separa Input e Formule</h3>
+              <p>Metti sempre parametri come capitale, tasso, costi fissi e prezzo in celle dedicate in alto o a lato: mai numeri scritti fissi dentro le formule.</p>
+            </div>
+            <div class="panel ok">
+              <h3>2. Evidenzia Perdite e Utili</h3>
+              <p>Applica la <strong>Formattazione condizionale</strong> (<code>&lt; 0</code> rosso, <code>&ge; 0</code> verde) per leggere subito dove il modello diventa conveniente.</p>
+            </div>
+            <div class="panel">
+              <h3>3. Affianca un Grafico</h3>
+              <p>Un grafico a linee o a colonne rende immediato il punto di pareggio e permette di presentare lo scenario migliore anche a chi non legge le formule.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 9 -->
+        <section class="slide" data-title="Errori Comuni, Riepilogo & Ponte al Lab 6">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">8 · Riepilogo &amp; Laboratorio</span>
+              <h2 class="slide-title">5 Errori Comuni &amp; Ponte al Laboratorio 6</h2>
+            </div>
+            <span class="slide-ref">Fine Teoria LIM</span>
+          </div>
+          <div class="panel err">
+            <h3>5 trappole da evitare</h3>
+            <ul>
+              <li>Dimenticare <code>/12</code> nel tasso annuo dentro <code>RATA</code> con rate mensili.</li>
+              <li>Scrivere il capitale positivo in <code>RATA</code> ottenendo una rata negativa confusa.</li>
+              <li>Invertire i dollari nei riferimenti misti (<code>D$3</code> invece di <code>$D3</code> nella matrice 2D).</li>
+              <li>Scrivere numeri fissi nelle formule invece di collegare la cella dei parametri.</li>
+              <li>Usare una matrice 2D quando cambiano contemporaneamente 4 o più voci (servono gli <strong>Scenari</strong>).</li>
+            </ul>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <h3>Riepilogo rapido</h3>
+              <table class="sheet-table">
+                <thead><tr><th>Strumento / Funzione</th><th>A cosa serve</th></tr></thead>
+                <tbody>
+                  <tr><td><code>=RATA(tasso/12; mesi; -cap)</code></td><td>Calcola la rata costante di un prestito</td></tr>
+                  <tr><td>Matrice 2D (<code>E$2</code>, <code>$D3</code>)</td><td>Confronta due variabili in un colpo solo</td></tr>
+                  <tr><td><strong>Ricerca Obiettivo</strong></td><td>Trova l'input per un target o Break-Even</td></tr>
+                  <tr><td><strong>Gestione Scenari</strong></td><td>Confronta ipotesi multi-variabile con menu</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel accent" style="justify-content:space-between;">
+              <div>
+                <h3>🧪 Prossima ora: Laboratorio 6 al PC</h3>
+                <p>Costruirai il modello di finanziamento con <code>RATA</code> e matrice 2D, la simulazione di utile con formattazione condizionale, il calcolo del punto di pareggio e il confronto scenari con menu a discesa dinamico.</p>
+              </div>
+              <a href="/informatica/fogli/laboratorio-6-fogli-google.html" class="w95-btn accent-primary" id="labLinkSlide" style="align-self:flex-start;padding:7px 14px;">🧪 Vai al Laboratorio 6</a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="statusbar">
+        <div class="status-pane grow" id="statusText">Pronto · Lezione 6: Fogli Google — Analisi di Simulazione (What-If) &amp; Scenari</div>
+        <div class="status-pane" id="statusClass">Fogli Google</div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="taskbar" role="navigation" aria-label="Controlli presentazione">
+    <button type="button" class="w95-btn" id="startBtn" onclick="toggleStartMenu()" aria-expanded="false" aria-controls="startMenu">
+      <span aria-hidden="true">🪟</span> <strong>Start</strong>
+    </button>
+    <div class="taskbar-sep" aria-hidden="true"></div>
+    <div class="taskbar-nav">
+      <button type="button" class="w95-btn" id="prevBtn" onclick="prevSlide()">◀ Indietro</button>
+      <span class="slide-counter" id="slideCounter">1 / 9</span>
+      <button type="button" class="w95-btn accent-primary" id="nextBtn" onclick="nextSlide()">Avanti ▶</button>
+      <div class="taskbar-sep" aria-hidden="true"></div>
+      <button type="button" class="w95-btn" id="drawBtn" onclick="toggleLimDraw()" title="Penna lavagna LIM">✏️ Penna</button>
+      <button type="button" class="w95-btn" onclick="toggleFullscreen()" title="Schermo intero (F)">⛶ Full</button>
+      <a href="/informatica/fogli/laboratorio-6-fogli-google.html" class="w95-btn" id="labLink">🧪 Lab 6</a>
+      <a href="/#3l-relazioni-internazionali" class="w95-btn" id="backLink">← Classe</a>
+    </div>
+    <div class="tray" aria-label="Orologio">
+      <span aria-hidden="true">🔊</span>
+      <span id="trayClock">--:--</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const winTitle = document.getElementById('winTitle');
+  const slideCounter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const statusText = document.getElementById('statusText');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const startMenu = document.getElementById('startMenu');
+  const startBtn = document.getElementById('startBtn');
+  const startList = document.getElementById('startList');
+  const imgLightbox = document.getElementById('imgLightbox');
+
+  window.openImgLightbox = function(src, title) {
+    document.getElementById('imgLightboxEl').src = src;
+    document.getElementById('imgLightboxTitle').textContent = title || 'Screenshot Fogli Google';
+    if (!imgLightbox.open) imgLightbox.showModal();
+  };
+  window.closeImgLightbox = function() { if (imgLightbox.open) imgLightbox.close(); };
+  imgLightbox.addEventListener('click', (e) => {
+    const r = imgLightbox.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeImgLightbox();
+  });
+
+  slides.forEach((s, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'start-item';
+    btn.innerHTML = `<span class="num">${idx + 1}.</span><span>${s.dataset.title || ('Slide ' + (idx + 1))}</span>`;
+    btn.addEventListener('click', () => { goSlide(idx); closeStartMenu(); });
+    startList.appendChild(btn);
+  });
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    const title = slides[current].dataset.title || '';
+    winTitle.textContent = `Fogli Google - [Lezione 6 · Slide ${current + 1}: ${title}]`;
+    slideCounter.textContent = `${current + 1} / ${total}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    statusText.textContent = `Slide ${current + 1} di ${total} · ${title}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    Array.from(startList.children).forEach((el, i) => el.classList.toggle('current', i === current));
+    slides[current].scrollTop = 0;
+  }
+
+  window.goSlide = function(idx) { current = Math.max(0, Math.min(total - 1, idx)); updateUI(); };
+  window.nextSlide = function() { if (current < total - 1) { current++; updateUI(); } };
+  window.prevSlide = function() { if (current > 0) { current--; updateUI(); } };
+
+  function closeStartMenu() {
+    startMenu.classList.remove('open');
+    startBtn.classList.remove('active');
+    startBtn.setAttribute('aria-expanded', 'false');
+  }
+  window.toggleStartMenu = function() {
+    const willOpen = !startMenu.classList.contains('open');
+    startMenu.classList.toggle('open', willOpen);
+    startBtn.classList.toggle('active', willOpen);
+    startBtn.setAttribute('aria-expanded', String(willOpen));
+  };
+  document.addEventListener('click', (e) => {
+    if (startMenu.classList.contains('open') && !startMenu.contains(e.target) && !startBtn.contains(e.target)) closeStartMenu();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (imgLightbox.open) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Home') goSlide(0);
+    else if (e.key === 'End') goSlide(total - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else if (e.key === 'Escape') { closeStartMenu(); if (limActive) toggleLimDraw(); }
+  });
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('trayClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  window.toggleFullscreen = function() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+
+  // Lavagna Penna LIM
+  const limCanvas = document.getElementById('limCanvas');
+  const limCtx = limCanvas.getContext('2d');
+  const limToolbar = document.getElementById('limToolbar');
+  const drawBtn = document.getElementById('drawBtn');
+  let limActive = false, limTool = 'pen', limColor = '#DC2626', isDrawing = false, passThrough = false, history = [], stroke = [];
+
+  function resizeCanvas() { limCanvas.width = window.innerWidth; limCanvas.height = window.innerHeight; redraw(); }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  window.toggleLimDraw = function() {
+    limActive = !limActive;
+    limCanvas.classList.toggle('active', limActive);
+    limToolbar.classList.toggle('show', limActive);
+    drawBtn.classList.toggle('active', limActive);
+    if (!limActive) { passThrough = false; limCanvas.classList.remove('pass-through'); }
+  };
+  window.setLimTool = function(t) {
+    limTool = t;
+    ['toolPen', 'toolHigh', 'toolEraser'].forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById(t === 'pen' ? 'toolPen' : t === 'highlighter' ? 'toolHigh' : 'toolEraser').classList.add('active');
+  };
+  window.setLimColor = function(col, el) {
+    limColor = col;
+    document.querySelectorAll('.lim-color-dot').forEach(d => d.classList.remove('active'));
+    if (el) el.classList.add('active');
+  };
+  window.togglePassThrough = function() {
+    passThrough = !passThrough;
+    limCanvas.classList.toggle('pass-through', passThrough);
+    document.getElementById('toolPass').classList.toggle('active', passThrough);
+  };
+  function drawSeg(a, b) {
+    limCtx.save(); limCtx.lineCap = 'round'; limCtx.lineJoin = 'round';
+    if (b.tool === 'eraser') { limCtx.globalCompositeOperation = 'destination-out'; limCtx.lineWidth = 24; }
+    else if (b.tool === 'highlighter') { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = b.color + '55'; limCtx.lineWidth = 18; }
+    else { limCtx.globalCompositeOperation = 'source-over'; limCtx.strokeStyle = b.color; limCtx.lineWidth = 4; }
+    limCtx.beginPath(); limCtx.moveTo(a.x, a.y); limCtx.lineTo(b.x, b.y); limCtx.stroke(); limCtx.restore();
+  }
+  function redraw() {
+    limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height);
+    for (const s of history) for (let i = 1; i < s.length; i++) drawSeg(s[i - 1], s[i]);
+  }
+  window.undoLimDraw = function() { history.pop(); redraw(); };
+  window.clearLimCanvas = function() { history = []; limCtx.clearRect(0, 0, limCanvas.width, limCanvas.height); };
+
+  limCanvas.addEventListener('pointerdown', (e) => {
+    if (!limActive || passThrough) return;
+    isDrawing = true; stroke = [{ x: e.clientX, y: e.clientY, tool: limTool, color: limColor }];
+    limCanvas.setPointerCapture?.(e.pointerId);
+  });
+  limCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    const pt = { x: e.clientX, y: e.clientY, tool: limTool, color: limColor };
+    drawSeg(stroke[stroke.length - 1], pt); stroke.push(pt);
+  });
+  window.addEventListener('pointerup', () => {
+    if (isDrawing) { isDrawing = false; if (stroke.length > 1) history.push(stroke); stroke = []; }
+  });
+
+  const dragHandle = document.querySelector('.lim-drag-handle');
+  let draggingTb = false, sx = 0, sy = 0, il = 0, it = 0;
+  dragHandle.addEventListener('pointerdown', (e) => {
+    draggingTb = true;
+    const r = limToolbar.getBoundingClientRect();
+    limToolbar.style.transform = 'none'; limToolbar.style.left = r.left + 'px'; limToolbar.style.top = r.top + 'px'; limToolbar.style.bottom = 'auto';
+    sx = e.clientX; sy = e.clientY; il = r.left; it = r.top;
+    dragHandle.setPointerCapture?.(e.pointerId); e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!draggingTb) return;
+    limToolbar.style.left = Math.max(8, Math.min(window.innerWidth - limToolbar.offsetWidth - 8, il + e.clientX - sx)) + 'px';
+    limToolbar.style.top = Math.max(8, Math.min(window.innerHeight - limToolbar.offsetHeight - 8, it + e.clientY - sy)) + 'px';
+  });
+  window.addEventListener('pointerup', () => { draggingTb = false; });
+
+  // Slide 4: Hotspot Tabella What-If RATA
+  const wifInfo = {
+    1: { t: "1. Parametri fissi del modello (B2:B4)", d: "Capitale (<code>€ 20.000,00</code>), tasso annuo (<code>8,0%</code>) e durata (<code>36</code>) stanno in un'area separata: la formula in <code>B5</code> e tutta la matrice leggono da qui senza numeri scritti a mano." },
+    2: { t: "2. Barra della formula (riferimenti misti)", d: "<code>=RATA(F$2/12; $D5; -$B$2)</code> usa tre tipi di riferimento: <code>F$2</code> blocca la riga dei tassi, <code>$D5</code> blocca la colonna delle durate e <code>$B$2</code> blocca il capitale." },
+    3: { t: "3. Colonna Durata in mesi ($D3:$D7)", d: "Ogni riga testa una diversa durata di rimborso (<code>12, 24, 36, 48, 60</code> mesi). Allungando la durata la rata mensile scende." },
+    4: { t: "4. Riga Tassi annui (E$2:H$2)", d: "Ogni colonna testa un diverso tasso annuo (<code>6%, 8%, 10%, 12%</code>). La formula divide sempre per <code>12</code> per ottenere il tasso mensile." }
+  };
+  window.showWifInfo = function(id, btn) {
+    document.getElementById('wifInfoTitle').textContent = wifInfo[id].t;
+    document.getElementById('wifInfoDesc').innerHTML = wifInfo[id].d;
+    btn.closest('.shot-wrap').querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  // Slide 5: Simulatore Matrice Utile Annuo
+  let profitCf = 12000, profitCu = 35;
+  const clientRows = [30, 50, 70, 90];
+  const priceCols = [50, 65, 80, 95];
+  function fmtEur(n) {
+    return (n < 0 ? '-€ ' : '€ ') + Math.abs(Math.round(n)).toLocaleString('it-IT');
+  }
+  function renderProfitMatrix() {
+    document.querySelectorAll('[data-cf]').forEach(b => b.classList.toggle('active', Number(b.dataset.cf) === profitCf));
+    document.querySelectorAll('[data-cu]').forEach(b => b.classList.toggle('active', Number(b.dataset.cu) === profitCu));
+    let negCount = 0, posCount = 0;
+    let html = `<thead><tr><th>Clienti/mese \\ Prezzo</th>${priceCols.map(p => `<th class="num">€ ${p}</th>`).join('')}</tr></thead><tbody>`;
+    clientRows.forEach(c => {
+      html += `<tr><td><strong>${c} clienti</strong></td>`;
+      priceCols.forEach(p => {
+        const profit = ((p - profitCu) * c * 12) - profitCf;
+        if (profit < 0) negCount++; else posCount++;
+        html += `<td class="${profit < 0 ? 'bad' : 'good'} num">${fmtEur(profit)}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    document.getElementById('profitMatrixTable').innerHTML = html;
+    document.getElementById('profitNote').innerHTML =
+      `Con <strong>Costi Fissi ${fmtEur(profitCf)}</strong> e <strong>Costo Unitario € ${profitCu}</strong>: ` +
+      `<strong style="color:#064E3B;">${posCount} combinazioni in utile</strong> · ` +
+      `<strong style="color:#7F1D1D;">${negCount} in perdita</strong>.`;
+  }
+  window.setProfitCf = function(v) { profitCf = v; renderProfitMatrix(); };
+  window.setProfitCu = function(v) { profitCu = v; renderProfitMatrix(); };
+  renderProfitMatrix();
+
+  // Slide 6: Demo Ricerca Obiettivo & Break-Even
+  let gsCase = 'salary', gsTarget = 1300;
+  const gsTargets = {
+    salary: [1000, 1300, 1500],
+    bep: [0, 6000, 12000]
+  };
+  function renderGs() {
+    document.querySelectorAll('[data-gs-case]').forEach(b => b.classList.toggle('active', b.dataset.gsCase === gsCase));
+    const list = gsTargets[gsCase];
+    if (!list.includes(gsTarget)) gsTarget = list[1];
+    document.getElementById('gsTargetRow').innerHTML =
+      `<strong>Obiettivo:</strong> ` +
+      list.map(t => `<button type="button" class="w95-btn ${t === gsTarget ? 'active' : ''}" onclick="setGsTarget(${t})">${fmtEur(t)}</button>`).join('');
+    if (gsCase === 'salary') {
+      const hours = gsTarget / (6 * 20);
+      document.getElementById('gsReadout').innerHTML = `
+        <div style="font-size:0.84rem;">Modello: <code>Stipendio = Ore_Giorno × € 6/h × 20 giorni</code> · Obiettivo: <strong>${fmtEur(gsTarget)}</strong></div>
+        <div class="demo-big">Input trovato: ${hours.toFixed(2).replace('.', ',')} ore / giorno</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Verifica: ${hours.toFixed(2).replace('.', ',')} × 6 × 20 = <strong>${fmtEur(hours * 120)}</strong></div>
+      `;
+    } else {
+      const fixed = 18000, margin = 30;
+      const qtyMonth = (gsTarget + fixed) / (margin * 12);
+      document.getElementById('gsReadout').innerHTML = `
+        <div style="font-size:0.84rem;">Modello: <code>Utile = (€ 30 margine × Pezzi_Mese × 12) − € 18.000 fissi</code> · Obiettivo: <strong>${fmtEur(gsTarget)}</strong></div>
+        <div class="demo-big">Input trovato: ${Math.ceil(qtyMonth)} pezzi / mese (${qtyMonth.toFixed(1).replace('.', ',')})</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Verifica a ${Math.ceil(qtyMonth)} pezzi: (${margin} × ${Math.ceil(qtyMonth)} × 12) − 18.000 = <strong>${fmtEur(margin * Math.ceil(qtyMonth) * 12 - fixed)}</strong></div>
+      `;
+    }
+  }
+  window.setGsCase = function(c) { gsCase = c; gsTarget = gsTargets[c][1]; renderGs(); };
+  window.setGsTarget = function(t) { gsTarget = t; renderGs(); };
+  renderGs();
+
+  // Slide 7: Hotspot Gestione Scenari
+  const scnInfo = {
+    1: { t: "1. Colonne degli scenari a confronto", d: "Ogni colonna (<code>Attuale</code>, <code>Prudente</code>, <code>Ottimistico</code>) raccoglie una combinazione completa di valori per tutte le voci di spesa (Affitto, Utenze, Trasporti, Marketing)." },
+    2: { t: "2. Totali mensili e annui automatici", d: "La riga <code>Totale Mensile</code> usa <code>=SOMMA(B3:B6)</code>; la riga <code>Totale Annuo</code> moltiplica per <code>12</code> così da confrontare subito l'impatto annuale." },
+    3: { t: "3. Selettore Scenario Attivo (menu a discesa)", d: "In <code>G2</code> una <strong>Convalida dati</strong> permette di scegliere lo scenario con un clic senza toccare la tabella originale." },
+    4: { t: "4. Riepilogo dinamico e scostamento", d: "<code>=INDICE($B$8:$D$8; 1; CONFRONTA(G2; $B$2:$D$2; 0))</code> estrae il totale annuo dello scenario scelto; <code>=G3-B8</code> mostra il risparmio (<code>-€ 3.600,00</code>)." }
+  };
+  window.showScnInfo = function(id, btn) {
+    document.getElementById('scnInfoTitle').textContent = scnInfo[id].t;
+    document.getElementById('scnInfoDesc').innerHTML = scnInfo[id].d;
+    btn.closest('.shot-wrap').querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  // Gestione dinamica ?classe= e link al Lab 6
+  (function initClasse() {
+    const c = new URLSearchParams(window.location.search).get('classe');
+    const back = document.getElementById('backLink');
+    const sc = document.getElementById('statusClass');
+    const lab = document.getElementById('labLink');
+    const labS = document.getElementById('labLinkSlide');
+    const labUrl = c ? `/informatica/fogli/laboratorio-6-fogli-google.html?classe=${c}` : `/informatica/fogli/laboratorio-6-fogli-google.html`;
+    if (lab) lab.href = labUrl;
+    if (labS) labS.href = labUrl;
+    if (c === '3l') { back.href = '/#3l-relazioni-internazionali'; sc.textContent = '3°L RIM'; }
+    else if (c === '2h') { back.href = '/#2h-finanza-marketing'; sc.textContent = '2H AFM'; }
+    else if (c === '2g') { back.href = '/#2g-finanza-marketing'; sc.textContent = '2G AFM'; }
+    else { back.href = '/#informatica'; }
+  })();
+
+  updateUI();
+})();
+</script>
+</body>
+</html>

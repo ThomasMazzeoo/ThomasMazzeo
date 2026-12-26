@@ -190,6 +190,11 @@ export function createFogliGoogleChapter(classe) {
         "title": "🧪 Laboratorio 5: Fogli Google al PC — Ricerca Dati, Riferimenti Misti, Formati & Tabelle Pivot",
         "desc": "Laboratorio operativo individuale in stile Retro Windows 95 verde con 4 screenshot reali: Esercizio 1 guidato passo-passo (Listino e modulo ordine con CERCA.VERT, SE.ERRORE, Contabilità e Colori alternati), Esercizio 2 (Matrice sconti con riferimenti misti e grafico avanzato), Esercizio 3 (INDICE+CONFRONTA, CERCA.X, CERCA.ORIZZ e grafico combinato), Esercizio 4 (Tabella Pivot vendite per Articolo/Venditore/Città) e guida consegna su Google Classroom.",
         "url": `/informatica/fogli/laboratorio-5-fogli-google.html?classe=${classe}`
+      },
+      {
+        "title": "📊 Lezione 6: Teoria LIM — Fogli Google (Analisi What-If, Funzione RATA, Ricerca Obiettivo & Scenari)",
+        "desc": "1ª Ora Teoria LIM (9 slide in stile Retro Windows 95 verde, senza laser): analisi di simulazione What-If, funzione finanziaria RATA (/12 e segno negativo), tabelle dati a 1 e 2 variabili con screenshot reale, simulatore LIM matrice utili, Ricerca Obiettivo (Goal Seek) e Break-Even con demo LIM, Gestione Scenari con screenshot reale e ponte al Lab 6.",
+        "url": `/informatica/fogli/lezione-6-fogli-google-simulazione-scenari.html?classe=${classe}`
       }
     ]
   };
